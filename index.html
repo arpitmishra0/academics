@@ -272,7 +272,7 @@ body.out header,body.out main,body.out nav{display:none}
     <button class="hb" id="thBtn" title="Light / dark / follow the phone" aria-label="Theme"></button>
     <button class="hb" id="pwBtn" title="Change password"></button><button class="hb" id="outBtn" title="Sign out"></button></span>
 </header>
-<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="notices">Notices</button><button data-t="rules" class="on">Rules</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
+<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="notices">Notices</button><button data-t="ttdev">Timetable maker</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
 <div id="login" hidden></div><div id="pwDlg" hidden></div>
 <main>
 <div class="bar warn" id="pwBar" hidden>You are still using your first password (date of birth, or the one from the office). Choose your own so nobody else can open your account. <button class="btn" id="pwBar2" style="margin-left:8px">Choose a password</button></div>
@@ -284,8 +284,75 @@ body.out header,body.out main,body.out nav{display:none}
 <!-- ======================= EXAMS AND RESULTS ======================= -->
 <section id="tab-exams" hidden><div id="examsView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 
-<!-- ======================= RULES ======================= -->
-<section id="tab-rules">
+<!-- ======================= DATA: the institute workbook (Excel) import ======================= -->
+<!-- the data summary, "can it work?" checks and the JSON editor are on the Timetable maker tab (dev_view.html) -->
+<section id="tab-data" hidden>
+  <div class="card" id="impCard" hidden></div>
+</section>
+
+<!-- ======================= TIMETABLE ======================= -->
+<section id="tab-tt" hidden>
+  <!-- the timetable is uploaded from Excel / CSV; making it automatically (Generate, rules, solver) is on the
+       Super Admin's "Timetable maker" tab, under development (timetable/dev_view.html) -->
+  <div class="card row" id="ttTools">
+    <span class="row" style="gap:6px" id="ttUpWrap"><button class="btn" id="ttUpBtn" title="Excel (.xlsx, .xls) or CSV: a list (Batch, Day, Period, Subject, Teacher) or a grid (one row per batch, columns Mon P1, Mon P2 …)">Upload from Excel / CSV</button><input type="file" id="ttFile" accept=".xlsx,.xls,.ods,.csv,.txt" hidden><button class="btn ghost" id="ttTpl">Excel template</button><label class="row note" style="gap:4px" hidden><input type="checkbox" id="ttLock" checked>lock uploaded lectures</label></span>
+    <button class="btn ghost" id="csv">Export CSV</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <div class="card row" id="pubWrap" hidden><b>Publish</b><span id="pubNote"></span><button class="btn" id="pubBtn">Publish to everyone</button><select id="verSel" title="Load an earlier published version onto the board"></select><span class="note">Changes on the board are a draft: teachers, students and parents see the timetable only after you publish. Approving leave publishes its re-plan at once.</span></div>
+  <div class="card" id="ttUpBox" hidden></div>
+  <div class="card" id="boardCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Board: batches × time slots</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="clashBar"></div>
+    <p class="muted">The week as uploaded. A lecture that breaks a rule (teacher booked twice, room too small, travel too tight) is marked red; correct it in the Excel file and upload again. Grey cells are outside the batch's time window.</p>
+    <div class="tw"><table class="grid" id="gridB"></table></div>
+  </div>
+  <div class="card" id="teacherCard">
+    <h2>Teachers × time slots</h2>
+    <p class="muted">Hatched red cells are approved leave or fixed unavailable times (hover for the reason). Admins can click a cell to mark the teacher unavailable on the spot; formal leave goes through the Leave tab. Only the affected part of the timetable is re-planned, and you are told what moved. "2!" means a teacher is booked twice.</p>
+    <div class="tw"><table class="grid" id="gridT"></table></div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Weekly card</h2><select id="cardSel"></select></div>
+      <div class="tw" id="cardView"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TIMETABLE MAKER (Super Admin only, under development) =======================
+     Arpit 2026-12-02: keep timetable making and everything about it in one tab marked "under development";
+     the Timetable tab only uploads (Excel / CSV), shows and publishes. Results of these buttons show on the
+     Timetable tab (it opens after each one). -->
+<section id="tab-ttdev" hidden>
+  <div class="bar warn"><b>Under development.</b> Making the timetable automatically is not finished. Use <b>Upload from Excel / CSV</b> on the Timetable tab for the real timetable. Anything made here is only a draft until you press Publish there.</div>
+  <div class="card row" id="ttDevTools">
+    <button class="btn" id="gen">Generate timetable</button>
+    <button class="btn ghost" id="another">Another version</button>
+    <button class="btn ghost" id="replay">Replay</button>
+    <button class="btn ghost" id="unlock">Clear locks</button>
+    <label class="row" style="gap:6px" id="modeWrap">Click a lecture on the board to <select id="clickMode"><option value="lock">lock it</option><option value="move">move it by hand</option></select></label>
+    <button class="btn" id="fixClash" hidden>Fix clashes</button>
+    <span class="note">Each button opens the Timetable tab to show the result.</span>
+  </div>
+  <div class="cols">
+    <div class="card" id="checkCard">
+      <h2>Rule check</h2>
+      <div id="checks"></div>
+      <h2 style="margin-top:14px">How it was solved</h2>
+      <div id="stats"></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="card">
+      <h2>Before solving: can it work?</h2>
+      <div id="prechecks"></div>
+      <h2 style="margin-top:14px">Centres, teachers and batches</h2>
+      <div id="dataSummary"></div>
+    </div>
+  </div>
   <div class="cols">
     <div class="card">
       <h2>The sudoku method</h2>
@@ -311,69 +378,10 @@ body.out header,body.out main,body.out nav{display:none}
       <div id="softRules"></div>
     </div>
   </div>
-</section>
-
-<!-- ======================= DATA ======================= -->
-<section id="tab-data" hidden>
-  <div class="card" id="impCard" hidden></div>
-  <div class="cols">
-    <div class="card">
-      <h2>Centres, teachers and batches</h2>
-      <div id="dataSummary"></div>
-    </div>
-    <div class="card">
-      <h2>Before solving: can it work?</h2>
-      <div id="prechecks"></div>
-    </div>
-  </div>
   <div class="card">
     <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Edit data (JSON)</h2><button class="btn" id="applyJson">Apply</button><button class="btn ghost" id="resetData">Reset to demo data</button><span id="jsonMsg" class="muted"></span></div>
     <p class="muted">Each batch lists its weekly needs as [subject, lectures per week, teacher id]. Teacher "off" lists slots like "Wed-P5" when the teacher cannot teach. Batch "periods" is the batch's time window.</p>
     <textarea id="json" spellcheck="false"></textarea>
-  </div>
-</section>
-
-<!-- ======================= TIMETABLE ======================= -->
-<section id="tab-tt" hidden>
-  <div class="card row" id="ttTools">
-    <button class="btn" id="gen">Generate timetable</button>
-    <button class="btn ghost" id="another">Another version</button>
-    <button class="btn ghost" id="replay">Replay</button>
-    <button class="btn ghost" id="unlock">Clear locks</button>
-    <button class="btn ghost" id="csv">Export CSV</button>
-    <span class="row" style="gap:6px" id="ttUpWrap"><button class="btn ghost" id="ttUpBtn" title="Excel (.xlsx, .xls) or CSV: a list (Batch, Day, Period, Subject, Teacher) or a grid (one row per batch, columns Mon P1, Mon P2 …)">Upload from Excel</button><input type="file" id="ttFile" accept=".xlsx,.xls,.ods,.csv,.txt" hidden><button class="btn ghost" id="ttTpl">Excel template</button><label class="row note" style="gap:4px" title="Locked lectures stay where they are when you press Generate timetable, which then only fills the empty slots"><input type="checkbox" id="ttLock" checked>lock uploaded lectures</label></span>
-    <label class="row" style="gap:6px" id="modeWrap">Click a lecture to <select id="clickMode"><option value="lock">lock it</option><option value="move">move it by hand</option></select></label>
-    <button class="btn" id="fixClash" hidden>Fix clashes</button>
-    <span id="msg" class="muted"></span>
-  </div>
-  <div class="card row" id="pubWrap" hidden><b>Publish</b><span id="pubNote"></span><button class="btn" id="pubBtn">Publish to everyone</button><select id="verSel" title="Load an earlier published version onto the board"></select><span class="note">Changes on the board are a draft: teachers, students and parents see the timetable only after you publish. Approving leave publishes its re-plan at once.</span></div>
-  <div class="card" id="ttUpBox" hidden></div>
-  <div class="card" id="boardCard">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0">Board: batches × time slots</h2>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div id="clashBar"></div>
-    <p class="muted">Lock: click a lecture to keep it in place (orange frame) when you generate again. Move by hand: click a lecture, then another slot in the same row; a lecture already there swaps. Any rule a move breaks is marked red at once (orange = travel is tight, set to warn only). Grey cells are outside the batch's time window.</p>
-    <div class="tw"><table class="grid" id="gridB"></table></div>
-  </div>
-  <div class="card" id="teacherCard">
-    <h2>Teachers × time slots</h2>
-    <p class="muted">Hatched red cells are approved leave or fixed unavailable times (hover for the reason). Admins can click a cell to mark the teacher unavailable on the spot; formal leave goes through the Leave tab. Only the affected part of the timetable is re-planned, and you are told what moved. "2!" means a teacher is booked twice.</p>
-    <div class="tw"><table class="grid" id="gridT"></table></div>
-  </div>
-  <div class="cols">
-    <div class="card">
-      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Weekly card</h2><select id="cardSel"></select></div>
-      <div class="tw" id="cardView"></div>
-    </div>
-    <div class="card" id="checkCard">
-      <h2>Rule check</h2>
-      <div id="checks"></div>
-      <h2 style="margin-top:14px">How it was solved</h2>
-      <div id="stats"></div>
-      <div class="log" id="log"></div>
-    </div>
   </div>
 </section>
 
@@ -562,7 +570,7 @@ const ICON={
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
 const TAB_ICON={attn:'alert',home:'home',today:'clock',tt:'cal',cal:'flag',att:'checksq',req:'inbox',notices:'bell',rules:'layers',data:'upload',
-  people:'users',leave:'plane',topics:'book',exams:'chart',hw:'edit',settings:'gear',privacy:'shield'};
+  people:'users',leave:'plane',topics:'book',exams:'chart',hw:'edit',settings:'gear',privacy:'shield',ttdev:'layers'};
 
 /* ---------- language: English / ગુજરાતી / हिंदी (subject names, codes and digits stay as they are) ---------- */
 const TR={
@@ -1062,7 +1070,7 @@ function renderClashBar(M,CL){
   $('#clashBar').innerHTML=h;$('#fixClash').hidden=!bad.length||!canEdit();
 }
 function cellClick(b,s){
-  if(!SOL||!SOL.ok||!canEdit())return;const {M,st}=SOL,J=lessonAt(M,st,b,s);
+  if(!SOL||!SOL.ok||ROLE!=='sa')return;   /* locking / moving by hand belongs to the Timetable maker (Super Admin, under development) */const {M,st}=SOL,J=lessonAt(M,st,b,s);
   if($('#clickMode').value==='lock'){if(!J)return;const k=`${M.B[b].id}|${M.key(s)}|${jKey(J)}`;LOCKS.has(k)?LOCKS.delete(k):LOCKS.add(k);save();renderGrid();return;}
   if(!SELCELL){if(!J)return;SELCELL={b,s};renderGrid();$('#msg').textContent=`Selected ${M.B[b].name} ${J.sub} on ${M.key(s)}. Click the new slot in the same row.`;return;}
   if(SELCELL.b!==b){SELCELL=J?{b,s}:null;renderGrid();return;}
@@ -1203,7 +1211,7 @@ function renderLeave(){
     <div class="row" style="margin-bottom:8px"><label>From <input type="date" id="lfD1" value="${LFORM.dFrom}"></label><label>to <input type="date" id="lfD2" value="${LFORM.dTo}"></label>
       <label>Periods <select id="lfF">${per}</select></label><label>to <select id="lfTo">${per}</select></label><button class="btn ghost" id="lfAll" type="button">Whole day</button></div>
     <div class="row" style="margin-bottom:8px"><input type="text" id="lfN" placeholder="Note (required for Other)" style="flex:1"></div>
-    <p class="note">${aff==null?'Generate a timetable to see which lectures this affects.':aff.length?`<b>${aff.length} lecture(s) affected:</b> ${aff.slice(0,12).map(esc).join(', ')}${aff.length>12?' …':''}`:'No lectures in these dates and periods.'}</p>
+    <p class="note">${aff==null?'Upload a timetable to see which lectures this affects.':aff.length?`<b>${aff.length} lecture(s) affected:</b> ${aff.slice(0,12).map(esc).join(', ')}${aff.length>12?' …':''}`:'No lectures in these dates and periods.'}</p>
     <p class="note">${ap==='auto'?'This reason applies at once; the Centre Admin arranges cover afterwards.':needsSA(LFORM)?'Needs Super Admin approval.':'Goes to the Centre Admin for approval.'} Students and parents only see the changed lectures, never the reason.</p>
     <button class="btn" id="lfSend">Send request</button> <span class="note" id="lfMsg"></span>`;
   if(!me)$('#lfT').value=LFORM.t;$('#lfR').value=LFORM.reason;$('#lfF').value=LFORM.from;$('#lfTo').value=LFORM.to;$('#lfN').value=LFORM.note;
@@ -1279,7 +1287,7 @@ function lectures(M,st){const out=[];M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++)
 function slotLabel(M,s){const p=DATA.periods[s%M.P];return`${DATA.days[Math.floor(s/M.P)]} ${p.n} <span class="note">${p.s}</span>`;}
 function renderTopics(){
   const me=myT(),lb=myStudentBatches();
-  if(!SOL||!SOL.ok){$('#topicsView').innerHTML='<p class="muted">Generate a timetable first (Timetable tab).</p>';$('#topicsKpi').innerHTML='';return;}
+  if(!SOL||!SOL.ok){$('#topicsView').innerHTML='<p class="muted">Upload a timetable first (Timetable tab).</p>';$('#topicsKpi').innerHTML='';return;}
   const {M,st}=SOL,ns=nowSlot(M),fsel=$('#topicFilter'),cur=fsel.value;
   if(me)fsel.hidden=true;else{fsel.hidden=false;const ids=lb||M.B.map(b=>b.id);fsel.innerHTML=(lb?'':'<option value="all">All batches</option>')+ids.map(id=>`<option value="${id}">${esc(M.B.find(b=>b.id===id).name)}</option>`).join('');if([...fsel.options].some(o=>o.value===cur))fsel.value=cur;}
   let rows=lectures(M,st);
@@ -1425,7 +1433,7 @@ function renderSettings(){
 }
 function settingsChanged(what){save();renderSettings();renderRules();renderData();
   if(SOL&&SOL.ok){SOL.M=model();renderAll();const n=[...clashCells(SOL.M,SOL.st).values()].filter(l=>l.some(x=>x.sev==='bad')).length;
-    $('#setMsg').innerHTML=`${esc(what)}. ${n?`<b style="color:var(--bad)">${n} lecture(s) now clash.</b> Open the Timetable tab and press Fix clashes.`:'The current timetable still fits every rule.'}`;$('#msg').textContent=$('#setMsg').textContent;}
+    $('#setMsg').innerHTML=`${esc(what)}. ${n?`<b style="color:var(--bad)">${n} lecture(s) now clash.</b> Open the Timetable tab to see the red marks, then correct the Excel file and upload it again.`:'The current timetable still fits every rule.'}`;$('#msg').textContent=$('#setMsg').textContent;}
   else $('#setMsg').textContent=what+'.';}
 function renderRoomsCard(){
   const ed=ROLE==='sa'||ROLE==='ca'?'':'disabled';
@@ -1456,7 +1464,7 @@ function renderCombosCard(){
       <label>Teacher <select id="cgT">${tch.map(t=>`<option value="${t.id}" ${t.id===CGFORM.t?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
       <label>Lectures a week <input type="number" id="cgN" value="${CGFORM.n}" min="1" max="6"></label>
       <button class="btn" id="cgAdd">Add combined class</button><span class="note" id="cgMsg"></span></div></div>`:''}`;
-  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{DATA.combos=DATA.combos.filter(c=>c.id!==b.dataset.cx);[...LOCKS].forEach(k=>{if(k.endsWith('+'+b.dataset.cx))LOCKS.delete(k);});SOL=null;save();renderAll();renderSettings();$('#setMsg').textContent='Combined class removed. Generate the timetable again.';});
+  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{DATA.combos=DATA.combos.filter(c=>c.id!==b.dataset.cx);[...LOCKS].forEach(k=>{if(k.endsWith('+'+b.dataset.cx))LOCKS.delete(k);});SOL=null;save();renderAll();renderSettings();$('#setMsg').textContent='Combined class removed. Upload the timetable again.';});
   if(!ed)return;
   document.querySelectorAll('[data-cb]').forEach(i=>i.onchange=()=>{CGFORM.batches=[...document.querySelectorAll('[data-cb]')].filter(x=>x.checked).map(x=>x.dataset.cb);renderCombosCard();});
   $('#cgS').onchange=()=>{CGFORM.sub=$('#cgS').value;renderCombosCard();};$('#cgT').onchange=()=>{CGFORM.t=$('#cgT').value;};$('#cgN').onchange=()=>{CGFORM.n=+$('#cgN').value||1;};
@@ -1465,7 +1473,7 @@ function renderCombosCard(){
     if(!CGFORM.batches.every(id=>DATA.batches.find(b=>b.id===id).needs.some(n=>n[0]===CGFORM.sub))){$('#cgMsg').textContent='Every batch must study this subject.';return;}
     const id='C'+(Math.max(0,...(DATA.combos||[]).map(c=>+c.id.slice(1)))+1),names=CGFORM.batches.map(x=>DATA.batches.find(b=>b.id===x).name);
     DATA.combos=(DATA.combos||[]).concat([{id,name:names.join(' + ')+' · '+CGFORM.sub,batches:[...CGFORM.batches],sub:CGFORM.sub,t:CGFORM.t,n:CGFORM.n}]);
-    CGFORM={batches:[],sub:'',t:'',n:1};SOL=null;save();renderAll();renderData();renderSettings();$('#setMsg').textContent='Combined class added. Generate the timetable again to place it.';};
+    CGFORM={batches:[],sub:'',t:'',n:1};SOL=null;save();renderAll();renderData();renderSettings();$('#setMsg').textContent='Combined class added. Put it in the Excel file and upload the timetable again.';};
 }
 function renderChoices(){
   const sa=ROLE==='sa',dis=sa?'':'disabled';
@@ -1575,7 +1583,7 @@ function renderBatchForm(){
     const rec={name,cls:f.cls,course:f.course,centre:f.centre,periods:DATA.periods.map(p=>p.n).filter(n=>f.periods.includes(n)),strength:f.strength,needs:f.needs.map(x=>[x[0],+x[1],x[2]])};
     if(f._edit){const b=DATA.batches.find(x=>x.id===f.id),moved=b.centre!==rec.centre;Object.assign(b,rec);
       const dropped=(DATA.combos||[]).filter(c=>c.batches.includes(b.id)&&(moved||!rec.needs.some(n=>n[0]===c.sub)));DATA.combos=(DATA.combos||[]).filter(c=>!dropped.includes(c));
-      BFORM=null;peopleChanged(`Batch ${name} saved.${dropped.length?' Removed combined class: '+dropped.map(c=>c.name).join(', ')+'.':''} Generate the timetable again.`);}
+      BFORM=null;peopleChanged(`Batch ${name} saved.${dropped.length?' Removed combined class: '+dropped.map(c=>c.name).join(', ')+'.':''} Upload the timetable again.`);}
     else{let id=name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,12)||'B';let k=id,i=2;while(DATA.batches.some(b=>b.id===k))k=id+'-'+i++;
       DATA.batches.push({id:k,...rec});BFORM=null;peopleChanged(`Batch ${name} created with ${tot} lectures a week. Add its students below, then generate the timetable again.`);}
   };
@@ -1673,13 +1681,14 @@ $('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
 
 /* ======================= who sees what: tabs per role ======================= */
 /* order = order in the menu; on a phone the first 4 sit in the bottom bar, the rest under "More" */
-const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics','exams','notices','people','data','rules','settings','privacy'],
+const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics','exams','notices','people','data','settings','privacy','ttdev'],
   teacher:['home','att','exams','leave','tt','topics','cal','notices'],
   student:['home','tt','exams','hw','att','req','topics','cal','notices'],
   parent:['home','att','exams','notices','tt','req','hw','topics','cal','privacy']};
 const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
-function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics')));}
+/* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
+function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&((t!=='ttdev'&&t!=='data')||ROLE==='sa'));}
 let WARD=null;
 function myWards(){const s=myStudent(),p=myParent();if(s)return[s];if(p){const P=DATA.parents.find(x=>x.id===p);return P?P.wards.filter(w=>DATA.students.some(x=>x.id===w)):[];}return[];}
 function curWard(){const w=myWards();if(!w.includes(WARD))WARD=w[0]||null;return WARD;}
@@ -2385,7 +2394,7 @@ function renderTTUpload(){const box=$('#ttUpBox');if(!TTUP||!canEdit()){box.hidd
     $('#ttUpNo').onclick=()=>{TTUP=null;renderTTUpload();};return;}
   const {res,skip}=TTUP,all=[...skip,...res.probs];
   box.innerHTML=`<h2 style="margin:0 0 6px">Timetable from ${esc(TTUP.name)}</h2>
-    <div class="bar ${res.n?(all.length||res.clash?'warn':'ok'):'bad'}" style="margin-bottom:8px">${res.n} lecture(s) can be placed.${all.length?` ${all.length} line(s) cannot (listed below).`:''}${res.clash?` ${res.clash} teacher clash(es): they are marked red on the board.`:''}${res.left?` ${res.left} lecture(s) of the weekly plans are not in the file: those slots stay empty${$('#ttLock').checked?'; Generate timetable fills them around the uploaded lectures':''}.`:''}
+    <div class="bar ${res.n?(all.length||res.clash?'warn':'ok'):'bad'}" style="margin-bottom:8px">${res.n} lecture(s) can be placed.${all.length?` ${all.length} line(s) cannot (listed below).`:''}${res.clash?` ${res.clash} teacher clash(es): they are marked red on the board.`:''}${res.left?` ${res.left} lecture(s) of the weekly plans are not in the file: those slots stay empty${$('#ttLock').checked?'; add them to the file and upload again':''}.`:''}
     ${all.length?`<ul>${all.slice(0,40).map(p=>`<li>${esc(p)}</li>`).join('')}${all.length>40?`<li>… and ${all.length-40} more</li>`:''}</ul>`:''}</div>
     <div class="row">${res.n?'<button class="btn" id="ttUpGo">Use this timetable</button>':''}<button class="btn ghost" id="ttUpNo">Cancel</button><span class="note">It replaces the timetable on the board${LIVE?' for everyone':''}.</span></div>`;
   $('#ttUpNo').onclick=()=>{TTUP=null;renderTTUpload();};
@@ -2471,7 +2480,7 @@ function pruneDaily(){const cut=addDays(-60);Object.keys(DATA.daily||{}).forEach
 /* ======================= Today: the morning board for admins ======================= */
 let TDATE=null,TCEN='all',TMSG='';
 function renderToday(){const el=$('#todayView');if(!canEdit()){el.innerHTML='';return;}TDATE=TDATE||addDays(0);if(adminCentre())TCEN=adminCentre();
-  if(!SOL||!SOL.ok){el.innerHTML='<div class="card"><p class="muted">Generate and publish a timetable first (Timetable tab).</p></div>';return;}
+  if(!SOL||!SOL.ok){el.innerHTML='<div class="card"><p class="muted">Upload and publish a timetable first (Timetable tab).</p></div>';return;}
   const all=lessonsOn(TDATE),ls=all.filter(L=>TCEN==='all'||L.centre===TCEN),past=TDATE<addDays(0),isToday=TDATE===addDays(0),now=nowM();
   const running=ls.filter(liveLesson),noClass=ls.filter(L=>!liveLesson(L)),subs=ls.filter(L=>L.subReq),asked=subs.filter(L=>L.subOk==='pending'),declined=subs.filter(L=>L.subOk==='declined');
   const due=running.filter(L=>past||(isToday&&L.b<=now)),taken=due.filter(L=>attOf(L.id)),notTaken=due.filter(L=>!attOf(L.id));
@@ -2863,7 +2872,7 @@ function renderImport(){const el=$('#impCard');if(!el)return;if(ROLE!=='sa'){el.
   if($('#impNo'))$('#impNo').onclick=()=>{IMP=null;renderImport();};
   if($('#impSure'))$('#impSure').onchange=()=>{$('#impGo').disabled=!$('#impSure').checked;};
   if($('#impGo'))$('#impGo').onclick=()=>{const D=IMP.D;applyInstituteData(D);IMP=null;
-    IMPMSG=`Imported ${D.centres.length} centres, ${D.teachers.length} teachers, ${D.batches.length} batches, ${D.students.length} students. Next: Timetable → Generate, check it, then Publish.`;renderImport();};}
+    IMPMSG=`Imported ${D.centres.length} centres, ${D.teachers.length} teachers, ${D.batches.length} batches, ${D.students.length} students. Next: Timetable → Upload from Excel / CSV, check it, then Publish.`;renderImport();};}
 
 /* the current data in the template's layout (no checks or dropdowns: for a backup, or to edit and import again) */
 async function exportInstituteWorkbook(){const X=await loadXlsx(),wb=X.utils.book_new(),add=(key,note,rows)=>{const ws=X.utils.aoa_to_sheet([[note],WB_HEAD[key],...rows]);X.utils.book_append_sheet(wb,ws,WB_SHEETS[key]);};
@@ -3105,13 +3114,15 @@ function demoSeed2(){if(LIVE||DATA.demo4||!SOL||!SOL.ok)return;DATA.demo4=true;l
   save();}
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
-const TAB_RENDER={data:()=>{renderData();renderImport();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
+const TAB_RENDER={data:()=>renderImport(),ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
   home:()=>renderHome(),exams:()=>renderExams(),today:()=>renderToday(),cal:()=>renderCal(),att:()=>renderAtt(),notices:()=>renderNotices(),
   attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
 function showTab(t){CURTAB=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
   document.querySelectorAll('main > section[id^="tab-"]').forEach(s=>s.hidden=s.id!=='tab-'+t);
   if(TAB_RENDER[t])TAB_RENDER[t]();window.scrollTo(0,0);}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+/* Timetable maker buttons show their result on the Timetable tab */
+['#gen','#another','#replay','#unlock','#fixClash'].forEach(x=>$(x).addEventListener('click',()=>showTab('tt')));
 ensureData();if(!LIVE)save();renderRoles();renderRules();renderData();renderSide();$('#outBtn').onclick=signOutNow;$('#pwBtn').onclick=pwDialog;$('#pwBar2').onclick=pwDialog;
 const okRole=r=>r==='sa'||r==='ca'||(r.startsWith('t:')&&DATA.teachers.some(t=>'t:'+t.id===r))||(r.startsWith('s:')&&activeStudents().some(s=>'s:'+s.id===r))||(r.startsWith('p:')&&DATA.parents.some(p=>'p:'+p.id===r));
 if(LIVE){ss.del('acSession');SESSION=null;showLogin();liveBoot();}
