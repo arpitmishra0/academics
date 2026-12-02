@@ -581,7 +581,7 @@ const TR={
     'Next class':'આગલો વર્ગ','Trend':'પ્રગતિ','This month':'આ મહિને','Batch average':'બેચ સરેરાશ','Top 25% of batch':'બેચના ટોચના 25%',
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
-    'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ'},
+    'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -589,7 +589,7 @@ const TR={
     'Next class':'अगली कक्षा','Trend':'प्रगति','This month':'इस महीने','Batch average':'बैच औसत','Top 25% of batch':'बैच के शीर्ष 25%',
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
-    'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें'}};
+    'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';
@@ -891,7 +891,8 @@ function renderData(){
   if(document.activeElement!==$('#json'))$('#json').value=JSON.stringify(DATA,null,1);
 }
 $('#applyJson').onclick=()=>{try{const d=JSON.parse($('#json').value);if(!d.days||!d.periods||!d.batches||!d.teachers||!d.centres)throw new Error('needs days, periods, centres, teachers, batches');DATA=d;ensureData();save();renderRoles();renderData();renderSettings();$('#jsonMsg').textContent='Applied. Generate again on the Timetable tab.';}catch(e){$('#jsonMsg').textContent='Not applied: '+e.message;}};
-$('#resetData').onclick=()=>{DATA=structuredClone(DEMO);R={...DEF_R};LOCKS.clear();ensureData();save();SOL=null;renderRoles();renderRules();renderData();renderSettings();renderAll();$('#jsonMsg').textContent='Demo data restored.';};
+if(LIVE)$('#resetData').hidden=true;   /* never in the live app: it would replace the institute's data with the demo */
+$('#resetData').onclick=()=>{if(LIVE)return;DATA=structuredClone(DEMO);R={...DEF_R};LOCKS.clear();ensureData();save();SOL=null;renderRoles();renderRules();renderData();renderSettings();renderAll();$('#jsonMsg').textContent='Demo data restored.';};
 
 /* ======================= timetable UI ======================= */
 function lessonAt(M,st,b,s){const v=st.grid[b*M.S+s];return v>=0?M.B[b].J[v]:null;}
@@ -1308,6 +1309,7 @@ function renderTopics(){
     keys.forEach(x=>DATA.topics[x]={ch,topic:t,by:roleName(),at:nowStr()});save();renderTopics();renderCard();});
 }
 $('#topicFilter').onchange=renderTopics;$('#asOf').onchange=()=>{renderTopics();renderHW();};
+if(LIVE)$('#asOf').closest('label').hidden=true;   /* "end of week" is a demo shortcut; live = real time only */
 
 /* ======================= homework tracker: the student's own list and day plan ======================= */
 const EST=[15,30,45,60,90,120,180];
@@ -1685,7 +1687,7 @@ const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics
   teacher:['home','att','exams','leave','tt','topics','cal','notices'],
   student:['home','tt','exams','hw','att','req','topics','cal','notices'],
   parent:['home','att','exams','notices','tt','req','hw','topics','cal','privacy']};
-const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
+const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
 function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&((t!=='ttdev'&&t!=='data')||ROLE==='sa'));}
@@ -1821,6 +1823,11 @@ function bindMarks(){if($('#exSel'))$('#exSel').onchange=()=>{EXSEL=$('#exSel').
   if($('#mkPub'))$('#mkPub').onclick=()=>{e.published=true;e.pubAt=nowStr()+' by '+roleName();e.pubIso=new Date().toISOString();save();EMSG=`"${e.name}" published.`;renderExams();};
   if($('#mkUnpub'))$('#mkUnpub').onclick=()=>{e.published=false;save();EMSG='Taken back; students and parents no longer see it until it is published again.';renderExams();};}
 
+/* students and parents: the syllabus of the next test(s), per subject when the syllabus lists one part per subject */
+function upcomingSylCard(list){const up=list.filter(e=>dayDiff(e.date)>=0).slice(0,2);if(!up.length)return'';
+  return`<div class="card nowcard"><h2>${tr('Next test: syllabus')}</h2>${up.map((e,i)=>{const parts=String(e.syl||'').split(/;\s*/).map(s=>s.trim()).filter(Boolean),per=parts.length===e.subjects.length;
+    return`<div${i?' style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"':''}><div class="row" style="justify-content:space-between"><div><b style="font-size:17px">${esc(e.name)}</b> ${modeTag(e.mode)}<div class="muted">${fmtD(e.date)} · ${e.from}–${e.to}</div></div><span class="nowpill">${esc(inDays(dayDiff(e.date)))}</span></div>
+      <table class="list" style="margin-top:8px"><tr><th>Subject</th><th>Marks</th><th>${tr('Syllabus')}</th></tr>${e.subjects.map(([s,m],j)=>`<tr><td><span class="chip" style="background:${subColor(s)}"></span>${esc(s)}</td><td>${m}</td><td>${per?esc(parts[j]):j===0?esc(e.syl||'Not given yet'):''}</td></tr>`).join('')}</table></div>`;}).join('')}</div>`;}
 function resultDetail(x){const {e,res,me}=x,avgOn=visOn('ClassAvg'),rankOn=visOn('Rank'),sv=s=>res.sub[s]||{avg:0,top:0};
   return`<div class="row" style="margin-bottom:8px"><span class="big">${me.ab?'Absent':pctS(me.pct)}</span><span class="muted">${me.ab?'':`${me.tot} / ${res.max}`}</span>${avgOn?bandTag(bandOf(res,me)):''}</div>
     <table class="list"><tr><th>Subject</th><th>Marks</th>${avgOn?`<th>${tr('Batch average')}</th><th>Highest</th>`:''}</tr>${e.subjects.map(([s,m])=>{const v=me.m[s],n=isAB(v)?null:+v;
@@ -1834,8 +1841,9 @@ function resultsHistory(rs){if(!rs.length)return'<p class="muted">No results pub
 function renderExams(){const k=roleKind(),el=$('#examsView'),list=examsForRole();if(!DATA.exams)return;
   if(k==='student'||k==='parent'){const sid=curWard(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No ward linked.</p></div>';return;}
     const rs=learnerResults(sid),last=rs.at(-1);
-    if(k==='parent'&&!visOn('Marks')){el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(S.name)}: exams</h2>${wardSelHtml()}</div><p class="muted">The centre shares test marks with parents at parent meetings, not in the app.</p></div><div class="card"><h2>Exam schedule</h2>${scheduleTable(list,false)}</div>`;bindWard(renderExams);return;}
-    el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${k==='student'?'My exams and results':esc(S.name)+': exams and results'}</h2>${wardSelHtml()}</div><p class="muted">${esc(bName(S.batch))} · results appear here once the institute publishes them.</p></div>
+    if(k==='parent'&&!visOn('Marks')){el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(S.name)}: exams</h2>${wardSelHtml()}</div><p class="muted">The centre shares test marks with parents at parent meetings, not in the app.</p></div>${upcomingSylCard(list)}<div class="card"><h2>Exam schedule</h2>${scheduleTable(list,false)}</div>`;bindWard(renderExams);return;}
+    el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${tr('Results & analysis')}${k==='parent'?': '+esc(S.name):''}</h2>${wardSelHtml()}</div><p class="muted">${esc(bName(S.batch))} · results appear here once the institute publishes them.</p></div>
+      ${upcomingSylCard(list)}
       <div class="card"><h2>Exam schedule</h2>${scheduleTable(list,false)}</div>
       <div class="cols"><div class="card"><h2>${last?'Latest result: '+esc(last.e.name):'Latest result'}</h2>${last?resultDetail(last):'<p class="muted">No results published yet.</p>'}</div>
       <div class="card"><h2>All results</h2>${resultsHistory(rs)}</div></div>${progressCard(rs)}${keyLearnerCard(sid,rs)}`;
@@ -2039,7 +2047,7 @@ function startSession(role,keep,viaDob){SESSION={role,at:Date.now(),dob:!!viaDob
   document.body.classList.remove('out');$('#login').hidden=true;renderRoles();applyRole(true);renderWho();}
 function signOutNow(){if(LIVE&&SB){flushNow().finally(()=>SB.auth.signOut().finally(()=>location.reload()));return;}ss.del('acSession');SESSION=null;EFORM=null;showLogin();}
 function renderWho(){if(!SESSION)return;const sa=SESSION.role==='sa',me=SESSION.role===ROLE;
-  $('#whoName').textContent=sa&&!me?`Super Admin · viewing as ${roleName()}`:roleName();$('#viewAs').hidden=!sa;$('#pwBtn').hidden=!LIVE&&SESSION.role.startsWith('p:');
+  $('#whoName').textContent=sa&&!me?`Super Admin · viewing as ${roleName()}`:roleName();$('#viewAs').hidden=!sa||LIVE;   /* "View as" is for the demo only: in the live app everyone sees just their own role */$('#pwBtn').hidden=!LIVE&&SESSION.role.startsWith('p:');
   const s=myStudent();$('#pwBar').hidden=!(me&&SESSION.dob&&(LIVE||s));}
 function showLogin(){document.body.classList.add('out');const el=$('#login');el.hidden=false;const lk=lockState(LMODE+':'+($('#lgId')?.value||'').trim().toLowerCase());
   const tabs=[['student','Student'],['parent','Parent'],['staff','Teacher / admin']];
