@@ -2043,9 +2043,9 @@ function showLogin(){document.body.classList.add('out');const el=$('#login');el.
       <label class="row" style="gap:6px;font-weight:400"><input type="checkbox" id="lgKeep"> Keep me signed in on this device</label>
       <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:6px">${!LIVE&&LMODE==='parent'&&!OTP?'Send code':'Sign in'}</button>
       <p class="note" id="lgMsg" style="color:var(--bad);min-height:18px">${esc(LMSG)}</p></form>
-    <details class="lgDemo"><summary>Demo logins</summary><table class="list">${LMODE==='student'?activeStudents().filter(s=>s.dob).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td><td>${s.pw?'own password':dobPw(s)}</td><td><button type="button" class="btn ghost" data-lf="${esc(s.roll)}|${s.pw?'':dobPw(s)}">Fill</button></td></tr>`).join('')
+    ${LIVE?'':`<details class="lgDemo"><summary>Demo logins</summary><table class="list">${LMODE==='student'?activeStudents().filter(s=>s.dob).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td><td>${s.pw?'own password':dobPw(s)}</td><td><button type="button" class="btn ghost" data-lf="${esc(s.roll)}|${s.pw?'':dobPw(s)}">Fill</button></td></tr>`).join('')
       :LMODE==='parent'?DATA.parents.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.mobile)}</td><td>${p.wards.length} ward(s)</td><td><button type="button" class="btn ghost" data-lf="${esc(p.mobile)}|">Fill</button></td></tr>`).join('')
-      :DATA.staff.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.login)}</td><td>${esc(x.pw)}</td><td><button type="button" class="btn ghost" data-lf="${esc(x.login)}|${esc(x.pw)}">Fill</button></td></tr>`).join('')}</table></details></div>`;
+      :DATA.staff.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.login)}</td><td>${esc(x.pw)}</td><td><button type="button" class="btn ghost" data-lf="${esc(x.login)}|${esc(x.pw)}">Fill</button></td></tr>`).join('')}</table></details>`}</div>`;   /* demo logins: demo copy only, never in the live app */
   document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{LMODE=b.dataset.lm;LMSG='';OTP=null;showLogin();});
   document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{const [a,p]=b.dataset.lf.split('|');$('#lgId').value=a;if($('#lgPw'))$('#lgPw').value=p;});
   if($('#lgShow'))$('#lgShow').onclick=()=>{const i=$('#lgPw'),v=i.type==='password';i.type=v?'text':'password';$('#lgShow').textContent=v?'Hide':'Show';};
@@ -2066,7 +2066,7 @@ function showLogin(){document.body.classList.add('out');const el=$('#login');el.
     const X=DATA.staff.find(x=>x.login.toLowerCase()===id.toLowerCase());if(!X||X.pw!==pw)return wrong('Staff ID or password is wrong.');
     if(X.role.startsWith('t:')&&!DATA.teachers.some(t=>'t:'+t.id===X.role))return say('This teacher account is no longer active.');
     cleared(k);startSession(X.role,keep);};
-  if(LIVE){el.querySelector('.lgDemo')?.remove();$('#lgForm').onsubmit=liveSubmit;}}
+  if(LIVE)$('#lgForm').onsubmit=liveSubmit;}
 function pwDialog(){if(LIVE)return livePw();const real=SESSION.role,S=real.startsWith('s:')?DATA.students.find(x=>'s:'+x.id===real):null,X=S?null:DATA.staff.find(x=>x.role===real);if(!S&&!X)return;
   const d=$('#pwDlg');d.hidden=false;d.innerHTML=`<div class="lgBox"><h2>Change password</h2><p class="muted">At least 8 characters, with letters and numbers.${S?' It cannot be your date of birth.':''}</p>
     <label>Current password<input type="password" id="pw0"></label><label>New password<input type="password" id="pw1"></label><label>New password again<input type="password" id="pw2"></label>
