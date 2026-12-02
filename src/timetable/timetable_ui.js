@@ -46,12 +46,32 @@ function renderCard(){
   for(let d=0;d<M.D;d++){h+=`<tr><th>${DATA.days[d]}</th>`;
     for(let p=0;p<M.P;p++){const s=d*M.P+p;
       const room=(b)=>{const r=roomOf(M,st,b,s);return r?` · ${esc(r.name)}`:'';},comb=J=>J.cg?`<br><span class="tt-topic">Combined: ${esc(M.CG[J.cg].name)}</span>`:'';
-      if(kind==='b'){const J=lessonAt(M,st,ix,s);h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b>${J.sub}</b><br>${esc(M.T[J.t].name)}${room(ix)}${comb(J)}${topic(ix,s,J)}</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
+      if(kind==='b'){const J=lessonAt(M,st,ix,s);
+        /* a free period: the student plans it themself (self study, school, tuition…); parents see it read-only */
+        const own=ownOf(M.B[ix].id),mine=own&&own.p.own[M.key(s)];
+        h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b><span class="sfull">${J.sub}</span><span class="sshort">${subShort(J.sub)}</span></b><br><span class="sfull">${esc(M.T[J.t].name)}</span><span class="sshort">${esc(String(M.T[J.t].name).split(/[\s.]+/).filter(Boolean).pop())}</span><span class="sfull">${room(ix)}${comb(J)}</span>${topic(ix,s,J)}</td>`
+          :mine?`<td class="own" ${own.edit?`data-own="${s}"`:''} title="${own.edit?'Your own plan: tap to change':'Planned by the student'}">✎ ${esc(mine)}</td>`
+          :own&&own.edit?`<td class="ownadd" data-own="${s}" title="Free: tap to plan it">+</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
       else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
         else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
     h+='</tr>';}
-  $('#cardView').innerHTML=h+'</table>';
+  $('#cardView').innerHTML=h+'</table>'+(kind==='b'&&ownOf(M.B[ix].id)&&ownOf(M.B[ix].id).edit?'<p class="note" style="margin-top:6px">+ = a free period. Tap it to plan your own study, school or tuition time.</p>':'');
+  document.querySelectorAll('#cardView [data-own]').forEach(td=>td.onclick=()=>planOwn(+td.dataset.own));
 }
+/* short subject names for the phone's weekly card */
+const subShort=s=>({Physics:'Phy',Chemistry:'Chem',Maths:'Math',Mathematics:'Math',Biology:'Bio',Science:'Sci',English:'Eng',School:'Sch'})[s]||String(s).slice(0,4);
+/* the student's own plan for free periods (Arpit 2026-12-03): kept in their homework planner, DATA.plan[sid].own['Mon-P2'] */
+function ownOf(bid){const sid=myStudent()||(roleKind()==='parent'&&(R.parentHw!==false)?curWard():null),S=sid&&DATA.students.find(x=>x.id===sid);
+  if(!S||S.batch!==bid)return null;const p=planOf(sid);p.own=p.own||{};return{sid,p,edit:!!myStudent()};}
+function planOwn(s){const M=SOL.M,k=M.key(s),o=ownOf(DATA.students.find(x=>x.id===myStudent()).batch);if(!o||!o.edit)return;const cur=o.p.own[k]||'';
+  const sh=sheet(`<h2>${esc(DATA.days[Math.floor(s/M.P)])} ${esc(DATA.periods[s%M.P].n)} <span class="muted">${DATA.periods[s%M.P].s}–${DATA.periods[s%M.P].e}</span></h2>
+    <p class="muted">No class here. What will you do?</p>
+    <div class="row" style="gap:6px;margin-bottom:10px">${['Self study','School','Tuition','Revision','Sports','Rest'].map(x=>`<button class="btn ghost sm" data-q="${x}">${x}</button>`).join('')}</div>
+    <input type="text" id="ownT" value="${esc(cur)}" maxlength="40" placeholder="e.g. Physics: DPP 4" style="width:100%">
+    <div class="row" style="margin-top:12px"><button class="btn" id="ownOk">Save</button>${cur?'<button class="btn ghost" id="ownDel">Clear</button>':''}</div>`);
+  sh.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{sh.querySelector('#ownT').value=b.dataset.q;});
+  sh.querySelector('#ownOk').onclick=()=>{const v=sh.querySelector('#ownT').value.trim();if(v)o.p.own[k]=v;else delete o.p.own[k];save();closeSheet();renderCard();toast(v?`Planned: ${esc(v)}`:'Cleared');};
+  if(sh.querySelector('#ownDel'))sh.querySelector('#ownDel').onclick=()=>{delete o.p.own[k];save();closeSheet();renderCard();toast('Cleared');};}
 function renderSide(note){
   if(!SOL){$('#checks').innerHTML='<p class="muted">Not generated yet.</p>';$('#stats').innerHTML='';$('#log').innerHTML='';return;}
   if(!SOL.ok){$('#checks').innerHTML=`<p><span class="tag t-bad">No timetable</span></p><p>${esc(SOL.why)}</p>${SOL.list.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join('')}`;$('#stats').innerHTML='';$('#log').innerHTML='';return;}

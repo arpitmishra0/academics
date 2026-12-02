@@ -18,17 +18,20 @@ function renderTopics(){
   $('#topicsTitle').textContent=me?'My lectures: topics covered':'Topics covered';
   $('#topicsHelp').textContent=me?'After each lecture, pick the chapter and write the topic you covered, the same day. A substitute fills it for lectures they took. Students and parents see it on the weekly card.':lb?'What was taught in each lecture, written by the teacher after class.':'Every lecture taken needs its topic by the end of the day. Missing ones show as "topic due" here and to the teacher.';
   $('#topicsKpi').innerHTML=`<div><b>${done.length}</b><span>topic(s) filled</span></div><div><b style="color:var(--bad)">${due.length}</b><span>topic(s) due</span></div><div><b>${rows.length-past.length}</b><span>lecture(s) to come</span></div>`;
-  $('#topicsView').innerHTML=rows.length?`<table class="list"><tr><th>When</th><th>Batch</th><th>Subject</th><th>Teacher</th><th>Chapter and topic covered</th><th>Status</th></tr>${rows.map(r=>{const b=M.B[r.bi],tp=DATA.topics[r.k],isPast=r.s<ns,mine=me&&M.T[r.J.t].id===me;
+  /* pages of 20 (Arpit 2026-12-03); the first time it opens on the page with the latest lecture */
+  const PER=20;if(PAGE.topics==null)PAGE.topics=Math.max(1,Math.ceil(Math.max(1,past.length)/PER));const all=rows;rows=pageSlice('topics',rows,PER);
+  $('#topicsView').innerHTML=all.length?`<table class="list"><tr><th>When</th><th>Batch</th><th>Subject</th><th>Teacher</th><th>Chapter and topic covered</th><th>Status</th></tr>${rows.map(r=>{const b=M.B[r.bi],tp=DATA.topics[r.k],isPast=r.s<ns,mine=me&&M.T[r.J.t].id===me;
     const cell=mine&&isPast?`<div class="row" style="gap:6px"><select data-tc="${r.k}">${(SYL[r.J.sub]||['General']).map(c=>`<option ${tp&&tp.ch===c?'selected':''}>${c}</option>`).join('')}</select><input type="text" data-tt="${r.k}" value="${tp?esc(tp.topic):''}" placeholder="e.g. Projectile motion: range and height"><button class="btn ghost" data-ts="${r.k}">Save</button></div>`
       :tp?`<b>${esc(tp.ch)}</b> – ${esc(tp.topic)}<br><span class="note">by ${esc(tp.by)}, ${esc(tp.at)}</span>`:isPast?'<span class="note">not filled yet</span>':'<span class="note">after the lecture</span>';
     const stt=tp?'<span class="tag t-ok">filled</span>':isPast?'<span class="tag t-bad">topic due</span>':'<span class="tag">upcoming</span>';
-    return`<tr><td>${slotLabel(M,r.s)}</td><td>${esc(r.J.cg?M.CG[r.J.cg].name:b.name)}<br><span class="note">${esc(M.C[b.c].name)}</span></td><td><span class="chip" style="background:${subColor(r.J.sub)}"></span>${r.J.sub}</td><td>${esc(M.T[r.J.t].name)}</td><td>${cell}</td><td>${stt}</td></tr>`;}).join('')}</table>`:'<p class="muted">No lectures to show.</p>';
+    return`<tr><td>${slotLabel(M,r.s)}</td><td>${esc(r.J.cg?M.CG[r.J.cg].name:b.name)}<br><span class="note">${esc(M.C[b.c].name)}</span></td><td><span class="chip" style="background:${subColor(r.J.sub)}"></span>${r.J.sub}</td><td>${esc(M.T[r.J.t].name)}</td><td>${cell}</td><td>${stt}</td></tr>`;}).join('')}</table>${pager('topics',all.length,PER)}`:'<p class="muted">No lectures to show.</p>';
+  bindPager('topics',renderTopics);
   document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts,inp=document.querySelector(`[data-tt="${CSS.escape(k)}"]`),t=inp.value.trim(),ch=document.querySelector(`[data-tc="${CSS.escape(k)}"]`).value;
     if(t.length<3){inp.placeholder='Write the topic first';inp.focus();return;}
     /* a combined lecture: one entry fills every batch of the group */
     const [bid,sk,jk]=k.split('|'),cg=jk.includes('+')?jk.split('+')[1]:null,keys=cg?SOL.M.CG[cg].members.map(([mb])=>`${SOL.M.B[mb].id}|${sk}|${jk}`):[k];
     keys.forEach(x=>DATA.topics[x]={ch,topic:t,by:roleName(),at:nowStr()});save();renderTopics();renderCard();});
 }
-$('#topicFilter').onchange=renderTopics;$('#asOf').onchange=()=>{renderTopics();renderHW();};
+$('#topicFilter').onchange=()=>{PAGE.topics=null;renderTopics();};$('#asOf').onchange=()=>{renderTopics();renderHW();};
 if(LIVE)$('#asOf').closest('label').hidden=true;   /* "end of week" is a demo shortcut; live = real time only */
 

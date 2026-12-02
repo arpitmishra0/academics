@@ -169,6 +169,37 @@ table{border-collapse:collapse}
 .nowpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--primary-tint);color:var(--primary)}
 .statusline{border-left:4px solid var(--success);padding-left:12px}
 .statusline.A{border-color:var(--danger)}.statusline.L{border-color:var(--warning)}.statusline.N{border-color:var(--ctl)}
+/* ---------- 2026-12-03 (Arpit): ovals not squares, cards in a row end level, tables fit (no sideways scroll), headings stay in view ---------- */
+.btn,select,input[type=text],input[type=number],input[type=date],input[type=time],input[type=password],input[type=tel],.hb{border-radius:999px}
+.btn{padding:0 16px}.btn.sm{padding:0 12px}
+.st{border-radius:999px}
+.cols{align-items:stretch}
+.cols>.card{display:flex;flex-direction:column}
+.tw:has(>table.list){overflow-x:visible}
+.list{table-layout:auto}
+.list td{overflow-wrap:anywhere}
+.list th{position:sticky;top:calc(var(--top) + 3px);z-index:5;background:var(--surface-2);box-shadow:0 1px 0 var(--line)}
+.ntc>div{overflow-wrap:anywhere;min-width:0}
+/* the weekly card fits a phone: compact cells, words wrap, topic lines hidden on small screens */
+@media (max-width:700px){
+  .tw:has(>table.card-tt){overflow-x:visible}
+  .card-tt{table-layout:fixed;width:100%;font-size:9.5px;line-height:1.2;letter-spacing:-.1px}
+  .card-tt th,.card-tt td{padding:3px 1px;overflow-wrap:break-word;word-break:normal}
+  .card-tt th:first-child{width:40px;white-space:nowrap}
+  .card-tt tr:first-child th span{font-size:8.5px}
+  .card-tt td.les b{font-size:10px}
+  .card-tt .tt-topic,.card-tt .sfull{display:none}
+}
+@media (min-width:701px){.card-tt .sshort{display:none}}
+main,section,.card{min-width:0;max-width:100%}
+.pager{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+.pager button{min-width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;padding:0 10px}
+.pager button[aria-current="page"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pv{margin-bottom:2px}
+td.own{background:var(--primary-tint);border:2px dashed var(--primary)!important;color:var(--text);cursor:pointer;font-size:12px}
+td.ownadd{cursor:pointer;color:var(--muted);text-align:center}
+td.ownadd:hover{background:var(--surface-2);color:var(--primary)}
 /* less text: help folds behind an ⓘ, buttons carry a symbol */
 .infobtn{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:middle;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;padding:0}
 .infobtn .i{width:18px;height:18px}

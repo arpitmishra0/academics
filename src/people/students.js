@@ -13,14 +13,15 @@ function renderStudents(){
   /* 5,000 students: parents looked up once, and at most SHOW_MAX rows drawn (pick a batch or search for the rest) */
   const pIdx=memo('parIdx',()=>{const m=new Map();(DATA.parents||[]).forEach(p=>(p.wards||[]).forEach(w=>(m.get(w)||m.set(w,[]).get(w)).push(p)));return m;}),par=s=>pIdx.get(s.id)||[];
   if(q)L=L.filter(s=>[s.name,s.roll,s.phone,...par(s).map(p=>p.mobile+' '+p.name)].join(' ').toLowerCase().includes(q));
-  const SHOW_MAX=100,total=L.length;L=L.slice(0,SHOW_MAX);
+  const PER=50,total=L.length,key='stu|'+fb+'|'+q;L=pageSlice(key,L,PER);   /* pages of 50 (Arpit 2026-12-03) */
   const moveOpts=ed?DATA.batches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''):'';
-  $('#studentList').innerHTML=(total>SHOW_MAX?`<p class="note">Showing ${SHOW_MAX} of ${total}. Pick a batch above or search by name, roll number or parent's mobile.</p>`:'')+(L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
+  $('#studentList').innerHTML=(L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
     <td class="note" style="white-space:nowrap">${esc(s.roll||'')}</td><td><b>${esc(s.name)}</b>${s.phone?`<br><span class="note">${esc(s.phone)}</span>`:''}${s.status==='left'?'<br><span class="tag t-bad">left</span>':''}</td>
     <td>${esc(bName(s.batch))}${(s.history||[]).length?`<br><span class="note">moved from ${s.history.map(h=>esc(bName(h.from))).join(', ')}</span>`:''}</td>
     <td>${esc(s.dob||'–')}<br><span class="note">${esc(s.school||'')}</span></td>
     <td>${par(s).map(p=>`${esc(p.name)} <span class="note">${esc(p.rel||'')} · ${esc(p.mobile||'')}${p.wards.length>1?' · '+p.wards.length+' wards':''}</span>`).join('<br>')||'<span class="note">none linked</span>'}</td>
-    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${moveOpts}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>`:'<p class="muted">No students here yet.</p>');
+    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${moveOpts}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>${pager(key,total,PER)}`:'<p class="muted">No students here yet.</p>');
+  bindPager(key,renderStudents);
   document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>openStudent(b.dataset.se));
   document.querySelectorAll('[data-sm]').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const s=DATA.students.find(x=>x.id===sel.dataset.sm),from=s.batch;if(sel.value===from){sel.value='';return;}
     (s.history=s.history||[]).push({from,to:sel.value,on:nowStr()});s.batch=sel.value;save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} moved from ${bName(from)} to ${bName(sel.value)}. Old homework stays in the record; new homework comes from the new batch.`;});
