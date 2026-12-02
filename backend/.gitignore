@@ -1,0 +1,4 @@
+admin/.env
+admin/backups/
+admin/logins_to_hand_out_*.csv
+localtest/pgdata/

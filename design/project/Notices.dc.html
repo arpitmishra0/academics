@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notices and updates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+.f{display:flex;flex-direction:column;gap:6px}
+.f > label{font-size:13px;font-weight:600}
+select,input[type=text],textarea{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:40px}
+textarea{min-height:96px;resize:vertical}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #C8CFDC;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px;box-sizing:border-box}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;padding:8px 10px;border-bottom:1px solid #DDE2EC;font-weight:600}
+td{padding:9px 10px;border-bottom:1px solid #EBEEF4}
+</style>
+</helmet>
+<div class="w" style="background: #F2F4F9; min-height: 1000px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Start.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="centre" style="font-size: 12px; color: #C8CFDC">Centre</label>
+      <select id="centre"><option>Alkapuri</option><option>All centres</option><option>Vasna</option><option>Manjalpur</option><option>Anand</option></select>
+      <span style="font-size: 13px; color: #C8CFDC">Centre Admin · Alkapuri</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Modules" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a href="DashSuperAdmin.dc.html">← Dashboard</a>
+      <a href="Main.dc.html">Ops board</a>
+      <a href="Timetable.dc.html">Timetable</a>
+      <a class="on" href="Notices.dc.html">Notices</a>
+      <a href="#">Attendance</a>
+      <a href="#">Leave and backups</a>
+      <a href="Student360.dc.html">Students</a>
+      <a href="Exams.dc.html">Exams and results</a>
+      <a href="#">Sheet checking</a>
+      <a href="CRM.dc.html">Admissions</a>
+      <a href="#">Audit log</a>
+      <a href="#">Settings</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div>
+        <div class="lbl">Everyone reads it in the app · nothing to screenshot</div>
+        <h1 style="margin: 4px 0 0; font-size: 26px">Notices and updates</h1>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 17px">New notice</h2>
+          <div class="f"><label for="ntitle">Title</label><input id="ntitle" type="text" value="Diwali holidays"></div>
+          <div class="f"><label for="nbody">Message</label><textarea id="nbody">Classes are off from 9 to 12 Nov. Regular timetable resumes on Friday 13 Nov.</textarea></div>
+          <fieldset style="border: 0; margin: 0; padding: 0">
+            <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px">Who sees it</legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <label class="chip"><input type="checkbox" checked> Students</label>
+              <label class="chip"><input type="checkbox" checked> Parents</label>
+              <label class="chip"><input type="checkbox"> Faculty</label>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px">
+              <select aria-label="Class"><option>All classes</option><option>Class 11 · JEE</option></select>
+              <select aria-label="Batch"><option>All batches</option><option>11 JEE-A</option></select>
+            </div>
+          </fieldset>
+          <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox"> Also send to parents on WhatsApp (paid per message)</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="btn" type="button">Attach file</button><button class="btn pri" type="button">Send in app</button></div>
+        </section>
+
+        <div style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <section class="panel">
+            <h2 style="margin: 0 0 6px; font-size: 17px">Automatic updates</h2>
+            <p style="margin: 0 0 10px; color: #5B6476; font-size: 13px">Built from data already entered; each person sees only what concerns them, on their own screen.</p>
+            <div style="overflow-x: auto">
+              <table>
+                <thead><tr><th>Update</th><th>Comes from</th><th>Who sees it</th><th>When</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Doubt hours</b></td><td>Timetable, minus faculty on leave</td><td>Students, parents</td><td>9:00 AM the day before</td></tr>
+                  <tr><td><b>Class changes and backups</b></td><td>Timetable, backup tracker</td><td>Affected students, parents, faculty</td><td>As soon as saved</td></tr>
+                  <tr><td><b>Homework</b></td><td>Teacher posts after class (text or board photo)</td><td>Batch students, parents</td><td>After class</td></tr>
+                  <tr><td><b>Exam syllabus</b></td><td>Exam setup</td><td>Batches sitting the exam</td><td>When the exam is created</td></tr>
+                  <tr><td><b>Results</b></td><td>Exams and results, once published</td><td>Each student and their parents</td><td>On publish</td></tr>
+                  <tr><td><b>Teacher schedule</b></td><td>Timetable</td><td>Each faculty member</td><td>9:00 AM the day before</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <h2 style="margin: 0 0 8px; font-size: 17px">Sent notices</h2>
+            <div style="overflow-x: auto">
+              <table>
+                <thead><tr><th>Notice</th><th>To</th><th>Read</th></tr></thead>
+                <tbody>
+                  <tr><td>Diwali holidays<br><span style="font-size: 12px; color: #5B6476">05 Nov · A. Mehta</span></td><td>All students and parents</td><td><span class="num">1,812 / 2,140</span> <span class="pill good">85%</span></td></tr>
+                  <tr><td>Anand timings change from Monday<br><span style="font-size: 12px; color: #5B6476">16 Nov · Centre Admin</span></td><td>Anand · all batches</td><td><span class="num">201 / 486</span> <span class="pill warn">41%</span></td></tr>
+                  <tr><td>Faculty meeting Saturday 17:00<br><span style="font-size: 12px; color: #5B6476">16 Nov · A. Mehta</span></td><td>Faculty</td><td><span class="num">38 / 44</span> <span class="pill good">86%</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <a href="#" style="display: inline-flex; min-height: 44px; align-items: center; font-weight: 600">Remind those who have not read it</a>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

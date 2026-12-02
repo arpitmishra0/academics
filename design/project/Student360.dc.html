@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student 360 record</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+select{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:40px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;padding:8px 10px;border-bottom:1px solid #DDE2EC;font-weight:600}
+td{padding:9px 10px;border-bottom:1px solid #EBEEF4}
+.bar{height:120px;display:flex;align-items:flex-end;gap:14px;padding:0 4px;border-bottom:1px solid #DDE2EC}
+.bar div{flex:1;background:#0D2A62;border-radius:4px 4px 0 0;position:relative}
+.bar div.avg{background:#C8CFDC}
+.tl{display:flex;flex-direction:column;gap:12px;border-left:2px solid #DDE2EC;padding-left:14px;margin-left:4px}
+</style>
+</helmet>
+<div class="w" style="background: #F2F4F9; min-height: 1080px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Start.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="centre" style="font-size: 12px; color: #C8CFDC">Centre</label>
+      <select id="centre"><option>Anand</option><option>All centres</option><option>Alkapuri</option><option>Vasna</option><option>Manjalpur</option></select>
+      <span style="font-size: 13px; color: #C8CFDC">Centre Admin · Anand</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Modules" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a href="DashSuperAdmin.dc.html">← Dashboard</a>
+      <a href="Main.dc.html">Ops board</a>
+      <a href="Timetable.dc.html">Timetable</a>
+      <a href="Notices.dc.html">Notices</a>
+      <a href="#">Attendance</a>
+      <a href="#">Leave and backups</a>
+      <a class="on" href="Student360.dc.html">Students</a>
+      <a href="Exams.dc.html">Exams and results</a>
+      <a href="#">Sheet checking</a>
+      <a href="CRM.dc.html">Admissions</a>
+      <a href="#">Audit log</a>
+      <a href="#">Settings</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section class="panel" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+        <div style="display: flex; gap: 14px; align-items: center">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #E8EDF7; color: #0D2A62; display: grid; place-items: center; font-weight: 700; font-size: 18px">KM</div>
+          <div>
+            <h1 style="margin: 0; font-size: 22px">Kavya Mehta</h1>
+            <div style="color: #5B6476">STU-ANA-2614 · Class 11 · Batch 11 JEE-A · Anand</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><span class="pill good">Parent consent on file</span><span class="pill info">2 parents linked</span><span class="pill info">School: Shreyas Vidyalaya</span></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button class="btn" type="button">Move to another batch</button>
+          <button class="btn" type="button">Reset password</button>
+          <button class="btn pri" type="button">Add note</button>
+        </div>
+      </section>
+
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px" aria-label="Summary">
+        <div class="panel"><div class="lbl">Attendance · Nov</div><div class="num" style="font-size: 28px">92%</div><div style="font-size: 13px; color: #5B6476">3 classes missed</div></div>
+        <div class="panel"><div class="lbl">Last test · CPT-4</div><div class="num" style="font-size: 28px">212 / 300</div><div style="font-size: 13px; color: #5B6476">Rank 12 of 140</div></div>
+        <div class="panel"><div class="lbl">Backups</div><div class="num" style="font-size: 28px">2 / 3</div><div style="font-size: 13px; color: #5B6476">1 still running</div></div>
+        <div class="panel"><div class="lbl">Sheets submitted</div><div class="num" style="font-size: 28px">18 / 20</div><div style="font-size: 13px; color: #5B6476">2 due this week</div></div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <div style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <section class="panel">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 style="margin: 0; font-size: 17px">Test scores</h2><span style="font-size: 13px; color: #5B6476">% of maximum · student vs class average</span></div>
+            <div class="bar" role="img" aria-label="Scores rising from 58 to 71 percent over five tests; class average around 55 percent" style="margin-top: 16px">
+              <div style="height: 58%"></div><div class="avg" style="height: 54%"></div>
+              <div style="height: 61%"></div><div class="avg" style="height: 55%"></div>
+              <div style="height: 64%"></div><div class="avg" style="height: 53%"></div>
+              <div style="height: 66%"></div><div class="avg" style="height: 56%"></div>
+              <div style="height: 71%"></div><div class="avg" style="height: 55%"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px; color: #5B6476; margin-top: 6px; text-align: center"><span>CPT-1 · OMR</span><span>UT-1 · written</span><span>CPT-2 · online</span><span>CPT-3 · OMR</span><span>CPT-4 · online</span></div>
+            <div style="display: flex; gap: 16px; font-size: 12px; margin-top: 10px"><span><i style="display: inline-block; width: 10px; height: 10px; background: #0D2A62; border-radius: 2px"></i> Kavya</span><span><i style="display: inline-block; width: 10px; height: 10px; background: #C8CFDC; border-radius: 2px"></i> Class average</span></div>
+          </section>
+          <section class="panel">
+            <h2 style="margin: 0 0 8px; font-size: 17px">Missed topics and backups</h2>
+            <div style="overflow-x: auto">
+              <table>
+                <thead><tr><th>Date</th><th>Class</th><th>Topic missed</th><th>Backup</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">05 Nov</td><td>Physics</td><td>Rotational motion · torque</td><td><span class="pill good">Done 08 Nov</span></td></tr>
+                  <tr><td class="num">11 Nov</td><td>Chemistry</td><td>Chemical bonding · VSEPR</td><td><span class="pill good">Done 13 Nov</span></td></tr>
+                  <tr><td class="num">16 Nov</td><td>Maths</td><td>Sequences · AP and GP</td><td><span class="pill warn">Running · Wed 16:00</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <section class="panel">
+            <h2 style="margin: 0 0 10px; font-size: 17px">Notes</h2>
+            <div class="tl">
+              <div><div class="lbl">Mentorship · 12 Nov · R. Desai</div><p style="margin: 4px 0 0">Strong in mechanics; rushes numericals. Practise 10 timed problems daily.</p><span class="pill info">Shared with parents</span></div>
+              <div><div class="lbl">Parent–teacher meeting · 02 Nov</div><p style="margin: 4px 0 0">Mother asked about school exam clash on 4 Dec; practice class planned.</p></div>
+            </div>
+          </section>
+          <section class="panel">
+            <h2 style="margin: 0 0 10px; font-size: 17px">Batch history</h2>
+            <div class="tl">
+              <div><div class="lbl">02 Oct 2026</div><p style="margin: 4px 0 0">Promoted 11 JEE-B → 11 JEE-A by A. Mehta</p></div>
+              <div><div class="lbl">10 Apr 2026</div><p style="margin: 4px 0 0">Joined 11 JEE-B (admission from inquiry #A-231)</p></div>
+            </div>
+            <p style="margin: 10px 0 0; font-size: 13px; color: #5B6476">Results from the old batch stay on this record.</p>
+          </section>
+          <section class="panel">
+            <h2 style="margin: 0 0 8px; font-size: 17px">Parents</h2>
+            <p style="margin: 0">Mother · app user since Apr · also parent of STU-ANA-2902 (Class 8)</p>
+            <p style="margin: 6px 0 0">Father · invite sent, not joined</p>
+            <button class="btn" type="button" style="margin-top: 10px">Resend invite key</button>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

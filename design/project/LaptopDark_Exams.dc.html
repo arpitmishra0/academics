@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark · Exam setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#A9BCEB}a:hover{color:#C9D6F5}
+.w{font-family:Roboto,system-ui,sans-serif;color:#E6EAF3;font-size:14px;line-height:1.45}
+.panel{background:#131C31;border:1px solid #26324D;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9AA4BA;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#3B1C19;color:#F07467}.warn{background:#3A2A12;color:#F0A640}.good{background:#163124;color:#5BCB8A}.info{background:#1B2A4E;color:#A9BCEB}.gray{background:#1E2940;color:#C3CAD9}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #34405E;background:#131C31;color:#E6EAF3;min-height:44px;cursor:pointer}
+.pri{background:#2B4C8C;border-color:#2B4C8C;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#C3CAD9;text-decoration:none;font-weight:500}
+.nav a.on{background:#1B2A4E;color:#A9BCEB;font-weight:700}
+.f{display:flex;flex-direction:column;gap:6px}
+.f > label{font-size:13px;font-weight:600}
+select,input[type=text],input[type=date],input[type=number]{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #34405E;background:#131C31;color:#E6EAF3;min-height:40px}
+.kind{border:1px solid #26324D;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#131C31}
+.kind.on{border:2px solid #2B4C8C;background:#152038}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;color:#9AA4BA}
+.step b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#1E2940;color:#C3CAD9;font-size:12px}
+.step.on{color:#E6EAF3;font-weight:600}.step.on b{background:#2B4C8C;color:#fff}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9AA4BA;text-align:left;padding:8px 10px;border-bottom:1px solid #26324D;font-weight:600}
+td{padding:9px 10px;border-bottom:1px solid #1E2940}
+
+.lap{width:1440px;height:880px;position:relative}
+.lid{position:absolute;left:64px;top:0;width:1312px;height:848px;box-sizing:border-box;padding:16px 16px 32px;border-radius:26px 26px 8px 8px;background:linear-gradient(160deg,#30353D,#121418);box-shadow:inset 0 0 0 2px #3C424C,0 26px 50px rgba(13,42,98,.20)}
+.cam{position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0A0B0D;box-shadow:0 0 0 1px #3C424C}
+.scr{width:1280px;height:800px;overflow:hidden;border-radius:6px;background:#0B1222;display:flex;flex-direction:column}
+.bbar{height:38px;flex:none;background:#1A2236;border-bottom:1px solid #34405E;display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 Roboto,system-ui,sans-serif;color:#C3CAD9}
+.bbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.url{flex:1;max-width:620px;margin:0 auto;background:#131C31;border:1px solid #34405E;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;color:#9AA4BA}
+.view{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.base{position:absolute;left:0;top:848px;width:1440px;height:24px;border-radius:2px 2px 20px 20px;background:linear-gradient(#D5D9E0,#9BA2AE)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 10px 10px;background:#B3B9C3}
+</style>
+</helmet>
+<div class="lap"><div class="lid"><span class="cam"></span><div class="scr"><div class="bbar"><span style="display:flex;gap:7px"><i style="background:#E5534B"></i><i style="background:#E8A317"></i><i style="background:#5BCB8A"></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5BCB8A" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Academic Platform · Exam setup</span></span><span style="width:52px"></span></div><div class="view"><div class="w" style="background: #0B1222; min-height: 1080px">
+  <header style="background: #0A1F4A; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Cover.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="centre" style="font-size: 12px; color: #AEB8CC">Centre</label>
+      <select id="centre"><option>All centres</option><option>Alkapuri</option><option>Vasna</option><option>Manjalpur</option><option>Anand</option></select>
+      <span style="font-size: 13px; color: #AEB8CC">Super Admin · A. Mehta</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Modules" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a href="LaptopDark_DashSuperAdmin.dc.html">← Dashboard</a>
+      <a href="LaptopDark_Main.dc.html">Ops board</a>
+      <a href="LaptopDark_Timetable.dc.html">Timetable</a>
+      <a href="LaptopDark_Notices.dc.html">Notices</a>
+      <a href="#">Attendance</a>
+      <a href="#">Leave and backups</a>
+      <a href="LaptopDark_Student360.dc.html">Students</a>
+      <a class="on" href="LaptopDark_Exams.dc.html">Exams and results</a>
+      <a href="#">Sheet checking</a>
+      <a href="LaptopDark_CRM.dc.html">Admissions</a>
+      <a href="#">Audit log</a>
+      <a href="#">Settings</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div>
+        <div class="lbl">Exams and results</div>
+        <h1 style="margin: 4px 0 0; font-size: 26px">New exam</h1>
+      </div>
+      <ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px">
+        <li class="step on"><b>1</b>Details and who sits</li>
+        <li class="step"><b>2</b>Answer key or max marks</li>
+        <li class="step"><b>3</b>Results in</li>
+        <li class="step"><b>4</b>Check and publish</li>
+      </ol>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+            <div class="f"><label for="ename">Exam name</label><input id="ename" type="text" value="CPT-5"></div>
+            <div class="f"><label for="edate">Date</label><input id="edate" type="date" value="2026-11-21"></div>
+            <div class="f"><label for="eclass">Class</label><select id="eclass"><option>Class 11 · JEE</option><option>Class 11 · NEET</option><option>Class 10 · CBSE</option><option>Class 9 · Foundation</option></select></div>
+          </div>
+
+          <fieldset style="border: 0; margin: 0; padding: 0">
+            <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px">Exam type</legend>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+              <label class="kind"><span style="display: flex; gap: 8px; align-items: center; font-weight: 700"><input type="radio" name="kind"> Online</span><span style="font-size: 13px; color: #9AA4BA">Answer key here; results from the test site's export sheet.</span></label>
+              <label class="kind on"><span style="display: flex; gap: 8px; align-items: center; font-weight: 700"><input type="radio" name="kind" checked> OMR</span><span style="font-size: 13px; color: #9AA4BA">Answer key here; results from the OMR scanner's Excel or CSV.</span></label>
+              <label class="kind"><span style="display: flex; gap: 8px; align-items: center; font-weight: 700"><input type="radio" name="kind"> Written</span><span style="font-size: 13px; color: #9AA4BA">No key; marks per subject typed in or uploaded from a sheet.</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset style="border: 0; margin: 0; padding: 0">
+            <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px">Who sits the exam</legend>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label style="display: flex; gap: 8px; align-items: flex-start"><input type="radio" name="who" checked style="margin-top: 3px"><span><b>All batches of Class 11 · JEE</b><br><span style="font-size: 13px; color: #9AA4BA">6 batches across 4 centres, 212 students, one combined rank list plus a rank within each batch</span></span></label>
+              <label style="display: flex; gap: 8px; align-items: flex-start"><input type="radio" name="who" style="margin-top: 3px"><span><b>Chosen batches only</b></span></label>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; padding-left: 26px; opacity: .6">
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE-A · Alkapuri · 38</label>
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE-B · Alkapuri · 35</label>
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE-A · Vasna · 34</label>
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE · Manjalpur · 36</label>
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE-A · Anand · 38</label>
+                <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" disabled> 11 JEE-B · Anand · 31</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div style="background: #182238; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <div class="lbl">OMR: next step</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+              <span>Marking scheme</span>
+              <label style="display: flex; gap: 6px; align-items: center">Correct <input type="number" value="4" style="width: 64px"></label>
+              <label style="display: flex; gap: 6px; align-items: center">Wrong <input type="number" value="-1" style="width: 64px"></label>
+              <label style="display: flex; gap: 6px; align-items: center">Left <input type="number" value="0" style="width: 64px"></label>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: #9AA4BA">Each question in the key carries its topic, sub-topic, type (Apply, Analyze …) and difficulty, so test analysis can go down to the sub-topic. A double-bubbled answer counts as not attempted.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+            <button class="btn" type="button">Save draft</button>
+            <button class="btn pri" type="button">Next: answer key</button>
+          </div>
+        </section>
+
+        <aside class="panel" style="flex: 2 1 300px; min-width: 0">
+          <h2 style="margin: 0 0 8px; font-size: 17px">Recent exams</h2>
+          <div style="overflow-x: auto">
+            <table>
+              <thead><tr><th>Exam</th><th>Type</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>CPT-4 · Class 11 JEE<br><span style="font-size: 12px; color: #9AA4BA">14 Nov · all batches</span></td><td><span class="pill gray">Online</span></td><td><span class="pill good">Published</span></td></tr>
+                <tr><td>Unit test 3 · Class 10 CBSE<br><span style="font-size: 12px; color: #9AA4BA">13 Nov · 10 CBSE-A only</span></td><td><span class="pill gray">Written</span></td><td><span class="pill warn">Marks 31 / 40</span></td></tr>
+                <tr><td>NEET mock 2 · Class 12 NEET<br><span style="font-size: 12px; color: #9AA4BA">10 Nov · all batches</span></td><td><span class="pill gray">OMR</span></td><td><span class="pill info">Results in, not published</span></td></tr>
+                <tr><td>Khoj practice · Class 9<br><span style="font-size: 12px; color: #9AA4BA">08 Nov · Anand</span></td><td><span class="pill gray">OMR</span></td><td><span class="pill good">Published</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div></div></div></div><div class="base"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

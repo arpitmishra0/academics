@@ -1,0 +1,704 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Cover.dc.html": {
+      "h": 932,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Overview",
+      "w": 1200,
+      "x": 0,
+      "y": 0
+    },
+    "Doc_RoleRules.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Rules for each stakeholder · one sign-in",
+      "w": 1280,
+      "x": 0,
+      "y": 3416
+    },
+    "Doc_StuSpec.dc.html": {
+      "h": 2160,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Design system · colours, text, parts, behaviour",
+      "w": 1280,
+      "x": 1400,
+      "y": 3416
+    },
+    "LaptopDark_CRM.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Admissions CRM",
+      "w": 1440,
+      "x": 16990,
+      "y": 7380
+    },
+    "LaptopDark_DashCentreAdmin.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Centre Admin · dashboard",
+      "w": 1440,
+      "x": 3130,
+      "y": 7380
+    },
+    "LaptopDark_DashCounselor.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Counselor · follow-ups today",
+      "w": 1440,
+      "x": 15470,
+      "y": 7380
+    },
+    "LaptopDark_DashFaculty.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Faculty · web dashboard",
+      "w": 1440,
+      "x": 13860,
+      "y": 7380
+    },
+    "LaptopDark_DashSuperAdmin.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Super Admin · dashboard, all centres",
+      "w": 1440,
+      "x": 0,
+      "y": 7380
+    },
+    "LaptopDark_Exams.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Exam setup · online, OMR, written",
+      "w": 1440,
+      "x": 10730,
+      "y": 7380
+    },
+    "LaptopDark_LegoBuilder.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Super Admin · dashboard builder (blocks per role)",
+      "w": 1440,
+      "x": 1520,
+      "y": 7380
+    },
+    "LaptopDark_Main.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Morning ops board",
+      "w": 1440,
+      "x": 4650,
+      "y": 7380
+    },
+    "LaptopDark_Notices.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Notices and updates",
+      "w": 1440,
+      "x": 7690,
+      "y": 7380
+    },
+    "LaptopDark_Student360.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Student 360 record",
+      "w": 1440,
+      "x": 9210,
+      "y": 7380
+    },
+    "LaptopDark_TestAnalysis.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Test analysis",
+      "w": 1440,
+      "x": 12250,
+      "y": 7380
+    },
+    "LaptopDark_Timetable.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Timetable and clashes",
+      "w": 1440,
+      "x": 6170,
+      "y": 7380
+    },
+    "Laptop_CRM.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Admissions CRM",
+      "w": 1440,
+      "x": 16990,
+      "y": 2236
+    },
+    "Laptop_DashCentreAdmin.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Centre Admin · dashboard",
+      "w": 1440,
+      "x": 3130,
+      "y": 2236
+    },
+    "Laptop_DashCounselor.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Counselor · follow-ups today",
+      "w": 1440,
+      "x": 15470,
+      "y": 2236
+    },
+    "Laptop_DashFaculty.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Faculty · web dashboard",
+      "w": 1440,
+      "x": 13860,
+      "y": 2236
+    },
+    "Laptop_DashSuperAdmin.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Super Admin · dashboard, all centres",
+      "w": 1440,
+      "x": 0,
+      "y": 2236
+    },
+    "Laptop_Exams.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Exam setup · online, OMR, written",
+      "w": 1440,
+      "x": 10730,
+      "y": 2236
+    },
+    "Laptop_LegoBuilder.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Super Admin · dashboard builder (blocks per role)",
+      "w": 1440,
+      "x": 1520,
+      "y": 2236
+    },
+    "Laptop_Main.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Morning ops board",
+      "w": 1440,
+      "x": 4650,
+      "y": 2236
+    },
+    "Laptop_Notices.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Notices and updates",
+      "w": 1440,
+      "x": 7690,
+      "y": 2236
+    },
+    "Laptop_Student360.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Student 360 record",
+      "w": 1440,
+      "x": 9210,
+      "y": 2236
+    },
+    "Laptop_TestAnalysis.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Test analysis",
+      "w": 1440,
+      "x": 12250,
+      "y": 2236
+    },
+    "Laptop_Timetable.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Timetable and clashes",
+      "w": 1440,
+      "x": 6170,
+      "y": 2236
+    },
+    "PhoneDark_AddChild.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 2 · Add a child · 3 ways",
+      "w": 390,
+      "x": 5729,
+      "y": 6336
+    },
+    "PhoneDark_AddChildDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 3 · Verify and confirm",
+      "w": 390,
+      "x": 6199,
+      "y": 6336
+    },
+    "PhoneDark_Attendance.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 3 · Mark attendance",
+      "w": 390,
+      "x": 8079,
+      "y": 6336
+    },
+    "PhoneDark_LegoFaculty.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 1 · Home · class now + homework",
+      "w": 390,
+      "x": 7139,
+      "y": 6336
+    },
+    "PhoneDark_LegoParent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 1 · Home · switch child",
+      "w": 390,
+      "x": 5259,
+      "y": 6336
+    },
+    "PhoneDark_LegoStudent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 1 · Home · timetable + homework first",
+      "w": 390,
+      "x": 470,
+      "y": 6336
+    },
+    "PhoneDark_Parent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 4 · Child results",
+      "w": 390,
+      "x": 6669,
+      "y": 6336
+    },
+    "PhoneDark_StuHomework.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 3 · Homework list",
+      "w": 390,
+      "x": 1410,
+      "y": 6336
+    },
+    "PhoneDark_StuHomeworkDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 4 · Homework · upload and submit",
+      "w": 390,
+      "x": 1880,
+      "y": 6336
+    },
+    "PhoneDark_StuLogin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · Sign in · same for everyone",
+      "w": 390,
+      "x": 0,
+      "y": 6336
+    },
+    "PhoneDark_StuMe.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 9 · Me · profile and settings",
+      "w": 390,
+      "x": 4230,
+      "y": 6336
+    },
+    "PhoneDark_StuNotices.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 8 · Notices",
+      "w": 390,
+      "x": 3760,
+      "y": 6336
+    },
+    "PhoneDark_StuResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 6 · Result and analysis",
+      "w": 390,
+      "x": 2820,
+      "y": 6336
+    },
+    "PhoneDark_StuSolutions.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 7 · Answer key and solutions",
+      "w": 390,
+      "x": 3290,
+      "y": 6336
+    },
+    "PhoneDark_StuStates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 10 · Loading, offline, empty, error",
+      "w": 390,
+      "x": 4700,
+      "y": 6336
+    },
+    "PhoneDark_StuTests.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 5 · Tests · next test and past",
+      "w": 390,
+      "x": 2350,
+      "y": 6336
+    },
+    "PhoneDark_StuTimetable.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 2 · Timetable · day view",
+      "w": 390,
+      "x": 940,
+      "y": 6336
+    },
+    "PhoneDark_TeacherDay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Dark · 2 · My day",
+      "w": 390,
+      "x": 7609,
+      "y": 6336
+    },
+    "Phone_AddChild.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "2 · Add a child · 3 ways",
+      "w": 390,
+      "x": 5729,
+      "y": 1192
+    },
+    "Phone_AddChildDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "3 · Verify and confirm",
+      "w": 390,
+      "x": 6199,
+      "y": 1192
+    },
+    "Phone_Attendance.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "3 · Mark attendance",
+      "w": 390,
+      "x": 8079,
+      "y": 1192
+    },
+    "Phone_LegoFaculty.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "1 · Home · class now + homework",
+      "w": 390,
+      "x": 7139,
+      "y": 1192
+    },
+    "Phone_LegoParent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "1 · Home · switch child",
+      "w": 390,
+      "x": 5259,
+      "y": 1192
+    },
+    "Phone_LegoStudent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "1 · Home · timetable + homework first",
+      "w": 390,
+      "x": 470,
+      "y": 1192
+    },
+    "Phone_Parent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "4 · Child results",
+      "w": 390,
+      "x": 6669,
+      "y": 1192
+    },
+    "Phone_StuHomework.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "3 · Homework list",
+      "w": 390,
+      "x": 1410,
+      "y": 1192
+    },
+    "Phone_StuHomeworkDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "4 · Homework · upload and submit",
+      "w": 390,
+      "x": 1880,
+      "y": 1192
+    },
+    "Phone_StuLogin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "Sign in · same for everyone",
+      "w": 390,
+      "x": 0,
+      "y": 1192
+    },
+    "Phone_StuMe.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "9 · Me · profile and settings",
+      "w": 390,
+      "x": 4230,
+      "y": 1192
+    },
+    "Phone_StuNotices.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "8 · Notices",
+      "w": 390,
+      "x": 3760,
+      "y": 1192
+    },
+    "Phone_StuResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "6 · Result and analysis",
+      "w": 390,
+      "x": 2820,
+      "y": 1192
+    },
+    "Phone_StuSolutions.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "7 · Answer key and solutions",
+      "w": 390,
+      "x": 3290,
+      "y": 1192
+    },
+    "Phone_StuStates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "10 · Loading, offline, empty, error",
+      "w": 390,
+      "x": 4700,
+      "y": 1192
+    },
+    "Phone_StuTests.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "5 · Tests · next test and past",
+      "w": 390,
+      "x": 2350,
+      "y": 1192
+    },
+    "Phone_StuTimetable.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "2 · Timetable · day view",
+      "w": 390,
+      "x": 940,
+      "y": 1192
+    },
+    "Phone_TeacherDay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "overview",
+      "title": "2 · My day",
+      "w": 390,
+      "x": 7609,
+      "y": 1192
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-17T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "web",
+    "signin",
+    "dark",
+    "modeL",
+    "modeD"
+  ],
+  "notes": {
+    "dark": {
+      "fill": "purple",
+      "page": "overview",
+      "text": "Dark mode: the Light mode group comes first and the Dark mode group below it, in the same order and layout. The phone follows the system setting, or the user picks Light / Dark / Auto in Me.",
+      "w": 360,
+      "x": 1700,
+      "y": 0
+    },
+    "modeD": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "overview",
+      "text": "Dark mode",
+      "w": 240,
+      "x": 0,
+      "y": 6076
+    },
+    "modeL": {
+      "kind": "title1",
+      "maxW": 3000,
+      "page": "overview",
+      "text": "Light mode",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "signin": {
+      "fill": "teal",
+      "page": "overview",
+      "text": "One sign-in for students, parents and teachers. The account decides the role, so nobody picks who they are. First time: set a password and pick English, हिन्दी or ગુજરાતી.",
+      "w": 360,
+      "x": 1300,
+      "y": 0
+    },
+    "web": {
+      "fill": "purple",
+      "page": "overview",
+      "text": "Staff use the web on a laptop: same sign-in, same colours, menu on the left. Super Admin switches centre; Centre Admin sees only their centre. Every page scrolls inside the laptop in Play.",
+      "w": 380,
+      "x": 18470,
+      "y": 2236
+    }
+  },
+  "order": [
+    "Cover.dc.html",
+    "Phone_StuLogin.dc.html",
+    "Phone_LegoStudent.dc.html",
+    "Phone_StuTimetable.dc.html",
+    "Phone_StuHomework.dc.html",
+    "Phone_StuHomeworkDetail.dc.html",
+    "Phone_StuTests.dc.html",
+    "Phone_StuResult.dc.html",
+    "Phone_StuSolutions.dc.html",
+    "Phone_StuNotices.dc.html",
+    "Phone_StuMe.dc.html",
+    "Phone_StuStates.dc.html",
+    "Phone_LegoParent.dc.html",
+    "Phone_AddChild.dc.html",
+    "Phone_AddChildDone.dc.html",
+    "Phone_Parent.dc.html",
+    "Phone_LegoFaculty.dc.html",
+    "Phone_TeacherDay.dc.html",
+    "Phone_Attendance.dc.html",
+    "Laptop_DashSuperAdmin.dc.html",
+    "Laptop_LegoBuilder.dc.html",
+    "Laptop_DashCentreAdmin.dc.html",
+    "Laptop_Main.dc.html",
+    "Laptop_Timetable.dc.html",
+    "Laptop_Notices.dc.html",
+    "Laptop_Student360.dc.html",
+    "Laptop_Exams.dc.html",
+    "Laptop_TestAnalysis.dc.html",
+    "Laptop_DashFaculty.dc.html",
+    "Laptop_DashCounselor.dc.html",
+    "Laptop_CRM.dc.html",
+    "Doc_RoleRules.dc.html",
+    "Doc_StuSpec.dc.html",
+    "PhoneDark_StuLogin.dc.html",
+    "PhoneDark_LegoStudent.dc.html",
+    "PhoneDark_StuTimetable.dc.html",
+    "PhoneDark_StuHomework.dc.html",
+    "PhoneDark_StuHomeworkDetail.dc.html",
+    "PhoneDark_StuTests.dc.html",
+    "PhoneDark_StuResult.dc.html",
+    "PhoneDark_StuSolutions.dc.html",
+    "PhoneDark_StuNotices.dc.html",
+    "PhoneDark_StuMe.dc.html",
+    "PhoneDark_StuStates.dc.html",
+    "PhoneDark_LegoParent.dc.html",
+    "PhoneDark_AddChild.dc.html",
+    "PhoneDark_AddChildDone.dc.html",
+    "PhoneDark_Parent.dc.html",
+    "PhoneDark_LegoFaculty.dc.html",
+    "PhoneDark_TeacherDay.dc.html",
+    "PhoneDark_Attendance.dc.html",
+    "LaptopDark_DashSuperAdmin.dc.html",
+    "LaptopDark_LegoBuilder.dc.html",
+    "LaptopDark_DashCentreAdmin.dc.html",
+    "LaptopDark_Main.dc.html",
+    "LaptopDark_Timetable.dc.html",
+    "LaptopDark_Notices.dc.html",
+    "LaptopDark_Student360.dc.html",
+    "LaptopDark_Exams.dc.html",
+    "LaptopDark_TestAnalysis.dc.html",
+    "LaptopDark_DashFaculty.dc.html",
+    "LaptopDark_DashCounselor.dc.html",
+    "LaptopDark_CRM.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "name": "Overview"
+    }
+  ],
+  "title": "Academic Platform · Smartphone and web app"
+}

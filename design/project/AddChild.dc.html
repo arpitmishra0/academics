@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent · Add a child</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:12px 14px;text-decoration:none;color:#1F232C}
+.opt .r{width:18px;height:18px;border-radius:50%;border:2px solid #8A93A3;box-sizing:border-box;margin-top:2px}
+.opt.on{border:2px solid #0D2A62}
+.opt.on .r{border:5px solid #0D2A62}
+.opt b{font-size:15px}
+.opt small{display:block;font-size:13px;color:#5B6476;margin-top:2px}
+.f{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.f label{font-size:13px;font-weight:600}
+.f .in{border:1px solid #C8CFDC;border-radius:8px;padding:10px 12px;min-height:44px;box-sizing:border-box;font-size:15px;background:#fff;display:flex;align-items:center}
+.btn{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:12px 14px;border:1px solid #0D2A62;background:#0D2A62;color:#fff;min-height:48px;width:100%;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #F2F4F9; font-family: Roboto, system-ui, sans-serif; color: #1F232C; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #0D2A62; color: #fff; border-bottom: 3px solid #CB3438; padding: 10px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="LegoParent.dc.html" aria-label="Back to home" style="color: #fff; min-width: 44px; min-height: 44px; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="font-size: 18px; font-weight: 700">Add a child</div>
+  </div>
+
+  <div style="flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; color: #3B4458">Link another child who studies at any centre. One login shows each child's timetable, homework, results and fees.</p>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="pill gray">Kavya · 11 JEE-A</span><span class="pill gray">Aarav · 8 Found.</span><span class="pill info">+ new</span></div>
+
+    <div class="lbl" style="margin-top: 4px">Choose how to link</div>
+
+    <!-- Option 1: selected, expanded -->
+    <div class="opt on" role="radio" aria-checked="true">
+      <span class="r"></span>
+      <div>
+        <b>Student ID and OTP</b> <span class="pill info" style="font-size: 11px">fastest</span>
+        <small>Works when this mobile number was given at admission.</small>
+        <div class="f"><label>Student ID</label><div class="in" style="font-family: 'JetBrains Mono', monospace">ANA-26-0418</div><span style="font-size: 12px; color: #5B6476">On the ID card and fee receipt</span></div>
+        <div class="f"><label>Child's date of birth</label><div class="in">12 / 03 / 2012</div></div>
+        <div style="margin-top: 12px"><a class="btn" href="AddChildDone.dc.html">Send OTP to 98•••••234</a></div>
+      </div>
+    </div>
+
+    <!-- Option 2 -->
+    <div class="opt" role="radio" aria-checked="false">
+      <span class="r"></span>
+      <div><b>Link code from the centre</b><small>6-letter code on the admission form, or ask the front desk. The code works once and expires in 7 days.</small></div>
+    </div>
+
+    <!-- Option 3 -->
+    <div class="opt" role="radio" aria-checked="false">
+      <span class="r"></span>
+      <div><b>Ask the centre to approve</b><small>If your number isn't on file, or the other parent registered. Add the child's name, class and a photo of the ID card. The centre head approves, usually within 1 working day.</small></div>
+    </div>
+
+    <div style="background: #fff; border: 1px dashed #C8CFDC; border-radius: 14px; padding: 12px 14px">
+      <b>Child not studying with us yet?</b>
+      <div style="font-size: 13px; color: #5B6476">Book a visit or a free demo class. A counselor will call you.</div>
+      <a href="#" style="font-weight: 600; display: inline-flex; min-height: 44px; align-items: center">Enquire about admission</a>
+    </div>
+
+    <div style="background: #F1F4FB; border: 1px solid #C7D2EA; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3B4458">
+      <b>Your child's data stays safe.</b> Nothing about a child shows until the link is verified. Each link is recorded and the child's other registered parent is told. Five wrong tries lock linking for 24 hours.
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

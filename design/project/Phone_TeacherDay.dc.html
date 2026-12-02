@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher · My day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.cls{display:flex;gap:12px;padding:12px;border:1px solid #DDE2EC;border-radius:12px;background:#fff;text-decoration:none;color:#1F232C;min-height:44px}
+.cls.now{border:2px solid #0D2A62}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5B6476;text-decoration:none;min-width:56px;min-height:44px;justify-content:center}
+.tb.on{color:#0D2A62;font-weight:700}
+
+.dev{width:390px;height:844px}
+.scr{width:390px;height:844px;border-radius:30px;overflow:hidden;position:relative;background:#F2F4F9;box-shadow:0 0 0 1px #DDE2EC,0 18px 40px rgba(13,42,98,.16)}
+.sbar{height:47px;background:#0D2A62;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 15px/1 Roboto,system-ui,sans-serif;position:relative}
+.isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1F232C;opacity:.85;pointer-events:none}
+.scroll{overflow-y:auto !important;min-height:0;scrollbar-width:none}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div class="dev"><div class="scr">
+<div class="sbar"><span>9:41</span><span class="isl"></span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 00-4.4 0zM3.4 6.4a6.6 6.6 0 019.2 0l-1.4 1.7a4.4 4.4 0 00-6.4 0zM.6 3.3a10.6 10.6 0 0114.8 0L14 5a8.4 8.4 0 00-12 0z" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+<div style="width: 390px; height: 797px; box-sizing: border-box; background: #F2F4F9; font-family: Roboto, system-ui, sans-serif; color: #1F232C; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #0D2A62; color: #fff; border-bottom: 3px solid #CB3438; padding: 20px 16px 16px">
+    <div style="font-size: 12px; color: #C8CFDC">Tuesday 17 Nov · Alkapuri</div>
+    <div style="font-size: 22px; font-weight: 700">Good morning, R. Desai</div>
+    <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap">
+      <span class="pill info">4 classes</span><span class="pill warn">2 sheets due</span><span class="pill gray">Doubt hours 14:00</span>
+    </div>
+  </div>
+  <div class="scroll" style="flex: 1; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div class="lbl">Today</div>
+    <a class="cls" href="#" style="opacity: .75">
+      <div class="num" style="width: 48px; font-size: 13px; color: #5B6476">08:00</div>
+      <div style="flex: 1"><b>11 JEE-A · Physics</b><div style="font-size: 13px; color: #5B6476">Room 3 · Rotational motion</div></div>
+      <span class="pill good" style="align-self: center">Marked</span>
+    </a>
+    <a class="cls now" href="Phone_Attendance.dc.html">
+      <div class="num" style="width: 48px; font-size: 13px; color: #0D2A62; font-weight: 700">10:30</div>
+      <div style="flex: 1"><b>11 JEE-B · Physics</b><div style="font-size: 13px; color: #5B6476">Room 2 · now</div></div>
+      <span class="pill warn" style="align-self: center">Mark attendance</span>
+    </a>
+    <a class="cls" href="#">
+      <div class="num" style="width: 48px; font-size: 13px; color: #5B6476">12:00</div>
+      <div style="flex: 1"><b>Lunch</b><div style="font-size: 13px; color: #5B6476">Staff room</div></div>
+    </a>
+    <a class="cls" href="#">
+      <div class="num" style="width: 48px; font-size: 13px; color: #5B6476">14:00</div>
+      <div style="flex: 1"><b>Doubt counter</b><div style="font-size: 13px; color: #5B6476">Room 1 · until 15:30</div></div>
+    </a>
+    <a class="cls" href="#">
+      <div class="num" style="width: 48px; font-size: 13px; color: #5B6476">16:00</div>
+      <div style="flex: 1"><b>Backup · 11 JEE-A</b><div style="font-size: 13px; color: #5B6476">6 students missed torque on 05 Nov</div></div>
+    </a>
+    <div class="lbl" style="margin-top: 6px">To do</div>
+    <div style="background: #fff; border: 1px solid #DDE2EC; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; gap: 8px"><span>CPT-4 answer sheets · 11 JEE-A</span><span class="pill warn">Due tomorrow</span></div>
+      <div style="display: flex; justify-content: space-between; gap: 8px"><span>Post homework · 11 JEE-B</span><span class="pill gray">After class</span></div>
+    </div>
+    <a href="#" style="font-weight: 600; min-height: 44px; display: flex; align-items: center">Apply for leave or early leave</a>
+  </div>
+  <nav aria-label="Teacher app" style="display: flex; justify-content: space-around; border-top: 1px solid #DDE2EC; background: #fff; padding: 6px 0 10px">
+    <a class="tb on" href="Phone_TeacherDay.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Timetable</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4"/></svg>Sheets</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Leave</a>
+    <a class="tb" href="Laptop_DashFaculty.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+  </nav>
+</div>
+<div class="home"></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

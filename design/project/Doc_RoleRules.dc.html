@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rules for each stakeholder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}
+.w{width:1280px;box-sizing:border-box;background:#F2F4F9;font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45;padding:40px;display:flex;flex-direction:column;gap:20px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.sec{background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:20px}
+.role{background:#fff;border:1px solid #DDE2EC;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.rh{background:#0D2A62;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.rh b{font-size:17px}
+.rh span{font-size:12px;color:#C8CFDC}
+.rb{padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.k{display:grid;grid-template-columns:92px 1fr;gap:8px}
+.k>span:first-child{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600;padding-top:2px}
+.big{display:flex;flex-wrap:wrap;gap:6px}
+.big span{background:#E8EDF7;color:#0D2A62;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
+.no{color:#C0392B}
+.go{margin-top:auto;padding:10px 16px;border-top:1px solid #EBEEF4;font-weight:700;text-decoration:none;display:block}
+.step{background:#fff;border:1px solid #DDE2EC;border-radius:12px;padding:14px 16px;flex:1}
+.arr{font-size:22px;color:#5B6476;align-self:center}
+.rule{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.rule b.n{width:30px;height:30px;border-radius:50%;background:#0D2A62;color:#fff;display:grid;place-items:center;font-size:13px}
+</style>
+</helmet>
+<div class="w">
+  <div>
+    <div class="lbl">Rules for each stakeholder</div>
+    <h1 style="margin: 4px 0 0; font-size: 32px">One sign-in. Each person gets their own simple app.</h1>
+    <p style="margin: 6px 0 0; color: #5B6476; max-width: 900px">Nobody picks a role. The ID decides who you are and what you may see, and the app opens straight on that person's home with only the buttons they need.</p>
+  </div>
+
+  <div style="display: flex; gap: 12px">
+    <a class="step" href="Phone_StuLogin.dc.html" style="text-decoration: none; color: #1F232C"><div class="lbl">1 · Sign in</div><b>ID or mobile + password</b><div style="font-size: 13px; color: #5B6476">Same screen for everyone</div></a>
+    <span class="arr">→</span>
+    <div class="step"><div class="lbl">2 · The server checks the role</div><b>Role and centre come from the account</b><div style="font-size: 13px; color: #5B6476">Set by the admin; the phone can't change it</div></div>
+    <span class="arr">→</span>
+    <div class="step"><div class="lbl">3 · Own home opens</div><b>Only that role's menu and data</b><div style="font-size: 13px; color: #5B6476">Same home every time; nothing to learn</div></div>
+    <span class="arr">→</span>
+    <div class="step"><div class="lbl">4 · First time only</div><b>Set password, pick language</b><div style="font-size: 13px; color: #5B6476">English, हिन्दी, ગુજરાતી</div></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px">
+    <div class="role">
+      <div class="rh"><b>Student</b><span>Phone</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>Home: Timetable and Homework on top</span></div>
+        <div class="k"><span>Menu</span><span>Home · Timetable · Homework · Tests · Me</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Upload homework</span><span>See result</span><span>Book doubt slot</span></div></div>
+        <div class="k"><span>Sees</span><span>Own timetable, homework, marks, ranks, answer keys, class averages</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Other students' marks, fees, staff screens</span></div>
+        <div class="k"><span>Can change</span><span>Own homework, password, language, hide unpinned blocks</span></div>
+      </div>
+      <a class="go" href="Phone_LegoStudent.dc.html">Open student home →</a>
+    </div>
+    <div class="role">
+      <div class="rh"><b>Parent</b><span>Phone</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>Home for the first child; switch child at the top</span></div>
+        <div class="k"><span>Menu</span><span>Home · Timetable · Homework · Results · Me</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Switch child</span><span>Pay fees</span><span>Ask for a call</span></div></div>
+        <div class="k"><span>Sees</span><span>Each linked child: attendance, timetable, homework status, results, fees, notices</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Other children, class lists, teachers' notes before approval</span></div>
+        <div class="k"><span>Can change</span><span>Add or remove own children (verified), password, language</span></div>
+      </div>
+      <a class="go" href="Phone_LegoParent.dc.html">Open parent home →</a>
+    </div>
+    <div class="role">
+      <div class="rh"><b>Faculty</b><span>Phone in class · web at desk</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>My timetable with the class running now</span></div>
+        <div class="k"><span>Menu</span><span>Home · My day · Homework · Attendance · Me</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Mark attendance</span><span>Post homework</span><span>Check sheets</span></div></div>
+        <div class="k"><span>Sees</span><span>Own classes and students, own subject's results, doubt bookings</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Fees, admissions, other teachers' classes, salary</span></div>
+        <div class="k"><span>Can change</span><span>Attendance (same day), homework, marks for own tests, leave requests</span></div>
+      </div>
+      <a class="go" href="Phone_LegoFaculty.dc.html">Open faculty home →</a>
+    </div>
+    <div class="role">
+      <div class="rh"><b>Centre Admin</b><span>Web</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>Today at my centre: absentees, clashes, approvals</span></div>
+        <div class="k"><span>Menu</span><span>Dashboard · Timetable · Attendance · Students · Exams · Notices · Approvals</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Approve</span><span>Publish results</span><span>Send notice</span></div></div>
+        <div class="k"><span>Sees</span><span>Everything at their own centre</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Other centres, global settings, role changes</span></div>
+        <div class="k"><span>Can change</span><span>Timetable, students, batches, link codes, parent requests, notices (all logged)</span></div>
+      </div>
+      <a class="go" href="Laptop_DashCentreAdmin.dc.html">Open centre admin home →</a>
+    </div>
+    <div class="role">
+      <div class="rh"><b>Counselor</b><span>Web and phone</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>Follow-ups due today, overdue first</span></div>
+        <div class="k"><span>Menu</span><span>My day · My leads · New inquiry · Demo classes · My numbers</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Log call</span><span>New inquiry</span><span>Book demo</span></div></div>
+        <div class="k"><span>Sees</span><span>Own leads and their history, demo class seats</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Student marks, fees paid, other counselors' leads</span></div>
+        <div class="k"><span>Can change</span><span>Own leads and follow-ups</span></div>
+      </div>
+      <a class="go" href="Laptop_DashCounselor.dc.html">Open counselor home →</a>
+    </div>
+    <div class="role">
+      <div class="rh"><b>Super Admin</b><span>Web</span></div>
+      <div class="rb">
+        <div class="k"><span>Opens on</span><span>All four centres at a glance; centre switcher on every screen</span></div>
+        <div class="k"><span>Menu</span><span>Dashboard · Operations · Students · Exams · Admissions · Notices · Dashboard builder · Roles · Audit</span></div>
+        <div class="k"><span>Big buttons</span><div class="big"><span>Switch centre</span><span>Approve</span><span>Build dashboards</span></div></div>
+        <div class="k"><span>Sees</span><span>Everything, plus the audit log with before and after values</span></div>
+        <div class="k"><span>Never sees</span><span class="no">Passwords (only resets them)</span></div>
+        <div class="k"><span>Can change</span><span>Roles and access, blocks per role, settings; can revert any change</span></div>
+      </div>
+      <a class="go" href="Laptop_DashSuperAdmin.dc.html">Open super admin home →</a>
+    </div>
+  </div>
+
+  <section class="sec">
+    <h2 style="margin: 0 0 12px; font-size: 20px">Rules that keep every app easy</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px">
+      <div class="rule"><b class="n">1</b><div><b>No role picker, no extra menus.</b> A person only ever sees their own menu. Buttons they can't use are not shown at all (not greyed).</div></div>
+      <div class="rule"><b class="n">2</b><div><b>What needs action comes first.</b> Due homework, absent students, overdue calls and approvals sit at the top of each home.</div></div>
+      <div class="rule"><b class="n">3</b><div><b>Short menus.</b> Phone apps have 5 tabs. Web menus have at most 9 items, in the same order for every role that has them.</div></div>
+      <div class="rule"><b class="n">4</b><div><b>One main button per screen,</b> big (at least 48 px), with a plain verb: "Mark attendance", "Submit homework", "Approve".</div></div>
+      <div class="rule"><b class="n">5</b><div><b>Same colour means the same thing for everyone:</b> navy for timetable and main actions, gold for homework, blue for tests, green done, red needs attention.</div></div>
+      <div class="rule"><b class="n">6</b><div><b>Undo instead of "Are you sure?"</b> Most actions can be undone for 10 seconds; deleting and publishing ask once.</div></div>
+      <div class="rule"><b class="n">7</b><div><b>Language and text size per person,</b> set once on first sign-in; numbers and times always stay in digits.</div></div>
+      <div class="rule"><b class="n">8</b><div><b>Access is enforced on the server,</b> not just hidden in the app. Every change records who did it, and the admin can revert it.</div></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

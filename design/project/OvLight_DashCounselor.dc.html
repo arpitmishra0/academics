@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Counselor dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;padding:8px 10px;border-bottom:1px solid #DDE2EC;font-weight:600}
+td{padding:10px;border-bottom:1px solid #EBEEF4;vertical-align:middle}
+.hb{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;font-size:13px}
+.hb .t{height:10px;background:#EBEEF4;border-radius:5px;position:relative}
+.hb .t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#0D2A62}
+
+.lap{width:1440px;height:880px;position:relative}
+.lid{position:absolute;left:64px;top:0;width:1312px;height:848px;box-sizing:border-box;padding:16px 16px 32px;border-radius:26px 26px 8px 8px;background:linear-gradient(160deg,#30353D,#121418);box-shadow:inset 0 0 0 2px #3C424C,0 26px 50px rgba(13,42,98,.20)}
+.cam{position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0A0B0D;box-shadow:0 0 0 1px #3C424C}
+.scr{width:1280px;height:800px;overflow:hidden;border-radius:6px;background:#F2F4F9;display:flex;flex-direction:column}
+.bbar{height:38px;flex:none;background:#E4E8F0;border-bottom:1px solid #C8CFDC;display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 Roboto,system-ui,sans-serif;color:#3B4458}
+.bbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.url{flex:1;max-width:620px;margin:0 auto;background:#fff;border:1px solid #C8CFDC;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;color:#5B6476}
+.view{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.base{position:absolute;left:0;top:848px;width:1440px;height:24px;border-radius:2px 2px 20px 20px;background:linear-gradient(#D5D9E0,#9BA2AE)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 10px 10px;background:#B3B9C3}
+</style>
+</helmet>
+<div class="lap"><div class="lid"><span class="cam"></span><div class="scr"><div class="bbar"><span style="display:flex;gap:7px"><i style="background:#E5534B"></i><i style="background:#E8A317"></i><i style="background:#1E8A4C"></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E8A4C" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Academic Platform · Counselor dashboard</span></span><span style="width:52px"></span></div><div class="view"><div class="w" style="background: #F2F4F9; min-height: 1000px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Cover.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span class="pill info">Counselor</span><span style="font-size: 13px; color: #C8CFDC">H. Trivedi · Alkapuri</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Counselor menu" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a class="on" href="Laptop_DashCounselor.dc.html">My day</a>
+      <a href="Laptop_CRM.dc.html">My leads</a>
+      <a href="Laptop_CRM.dc.html">New inquiry</a>
+      <a href="#">Demo classes</a>
+      <a href="#">My numbers</a>
+      <a href="#">Leave</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div><div class="lbl">Tuesday 17 Nov · your leads only</div><h1 style="margin: 4px 0 0; font-size: 26px">Follow-ups today</h1></div>
+        <button class="btn pri" type="button">New inquiry</button>
+      </div>
+
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px" aria-label="My pipeline">
+        <div class="panel" style="border-color: #E8A39C"><div class="lbl">Due today</div><div class="num" style="font-size: 28px; color: #C0392B">7</div><div style="font-size: 13px; color: #5B6476">2 overdue</div></div>
+        <div class="panel"><div class="lbl">Hot</div><div class="num" style="font-size: 28px">5</div><div style="font-size: 13px; color: #5B6476">ready to decide</div></div>
+        <div class="panel"><div class="lbl">Warm</div><div class="num" style="font-size: 28px">14</div><div style="font-size: 13px; color: #5B6476">need a demo or visit</div></div>
+        <div class="panel"><div class="lbl">Admitted · Nov</div><div class="num" style="font-size: 28px">9</div><div style="font-size: 13px; color: #5B6476">from 41 leads · 22%</div></div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 3 1 480px; min-width: 0">
+          <h2 style="margin: 0 0 8px; font-size: 17px">Call or meet today</h2>
+          <div style="overflow-x: auto">
+            <table>
+              <thead><tr><th>Lead</th><th>Status</th><th>Last contact</th><th>Today</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><b>Dev Parmar</b><div style="font-size: 12px; color: #5B6476">Class 9 Foundation · Seminar</div></td><td><span class="pill crit">Hot</span></td><td>Visited 15 Nov</td><td><span class="pill crit">Overdue 1 day</span></td><td><button class="btn" type="button">Log call</button></td></tr>
+                <tr><td><b>Aarohi Shah</b><div style="font-size: 12px; color: #5B6476">Class 11 JEE · Friends</div></td><td><span class="pill crit">Hot</span></td><td>Fee query 16 Nov</td><td>17:00 call</td><td><button class="btn" type="button">Log call</button></td></tr>
+                <tr><td><b>Mira Desai</b><div style="font-size: 12px; color: #5B6476">Class 10 CBSE · Social</div></td><td><span class="pill warn">Warm</span></td><td>Asked for demo</td><td>Confirm Sat 10:00 demo</td><td><button class="btn" type="button">Log call</button></td></tr>
+                <tr><td><b>Ishaan Rao</b><div style="font-size: 12px; color: #5B6476">Class 11 NEET · Web</div></td><td><span class="pill crit">Hot</span></td><td>Comparing institutes</td><td>Send scholarship test date</td><td><button class="btn" type="button">Log call</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <aside style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <section class="panel">
+            <div class="lbl">Where my leads come from · Nov</div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px">
+              <div class="hb"><span>Friends</span><div class="t"><i style="width: 39%"></i></div><span class="num">16</span></div>
+              <div class="hb"><span>School seminar</span><div class="t"><i style="width: 27%"></i></div><span class="num">11</span></div>
+              <div class="hb"><span>Web</span><div class="t"><i style="width: 22%"></i></div><span class="num">9</span></div>
+              <div class="hb"><span>Social</span><div class="t"><i style="width: 12%"></i></div><span class="num">5</span></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="lbl">Demo classes this week</div>
+            <p style="margin: 6px 0 0">Sat 10:00 · Class 10 CBSE Maths · 3 leads invited</p>
+          </section>
+          <section class="panel" style="background: #F5F7FB">
+            <div class="lbl">What you can't see</div>
+            <p style="margin: 6px 0 0; font-size: 13px">Other counselors' leads, student marks and fees. Your supervisor sees all leads.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div></div></div></div><div class="base"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

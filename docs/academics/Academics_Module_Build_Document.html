@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Academics Module · Build Document</title>
+<style>
+@page{size:A4;margin:16mm 15mm 16mm 15mm}
+@page :first{margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:10pt;line-height:1.45;color:#1F232C}
+h1,h2,h3{font-family:"Segoe UI Semibold","Segoe UI",Arial,sans-serif;color:#0D2A62;margin:0}
+h1{font-size:24pt;line-height:1.15}
+h2{font-size:15pt;margin:0 0 6pt;padding-top:2pt;border-bottom:2pt solid #CB3438;padding-bottom:3pt}
+h3{font-size:11.5pt;margin:12pt 0 4pt}
+p{margin:0 0 6pt}
+ul,ol{margin:0 0 6pt;padding-left:16pt}
+li{margin:0 0 2pt}
+.sec{break-before:page}
+.keep{break-inside:avoid}
+table{width:100%;border-collapse:collapse;margin:4pt 0 8pt;font-size:9pt}
+th,td{border:0.6pt solid #C9CFDB;padding:3.5pt 5pt;vertical-align:top;text-align:left}
+th{background:#E8EDF7;color:#0D2A62;font-weight:600}
+tr{break-inside:avoid}
+.muted{color:#5B6476}
+.small{font-size:8.5pt}
+.tag{display:inline-block;border-radius:8pt;padding:0 6pt;font-size:8pt;font-weight:600}
+.must{background:#FBE3E4;color:#A2262A}
+.should{background:#FDF0D8;color:#8A5300}
+.box{border:0.8pt solid #C9CFDB;border-left:3pt solid #0D2A62;border-radius:3pt;padding:6pt 9pt;margin:6pt 0 8pt;background:#F6F8FC}
+.box.warn{border-left-color:#B26A00;background:#FFF8EC}
+.cover{height:296mm;display:flex;flex-direction:column;background:#0D2A62;color:#fff;margin:0;padding:34mm 26mm 24mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cover h1{color:#fff;font-size:30pt}
+.cover .stripe{width:70pt;height:5pt;background:#CB3438;border-radius:3pt;margin-bottom:14pt}
+.cover .lbl{color:#E8A317;font-size:9pt;letter-spacing:1.2pt;text-transform:uppercase;font-weight:600;margin-bottom:8pt}
+.cover p{color:#D5DBE7;font-size:12pt;max-width:150mm}
+.cover .meta{margin-top:auto;font-size:9.5pt;color:#C8CFDC;border-top:0.8pt solid rgba(255,255,255,.3);padding-top:8pt}
+.cover table{color:#fff;font-size:9.5pt;margin-top:14pt;max-width:150mm}
+.cover td{border-color:rgba(255,255,255,.25)}
+.flow{display:flex;flex-wrap:wrap;gap:4pt;align-items:center;margin:4pt 0 8pt}
+.flow span{background:#E8EDF7;border:0.6pt solid #C9CFDB;border-radius:4pt;padding:2.5pt 6pt;font-size:8.5pt;color:#0D2A62;font-weight:600}
+.flow i{font-style:normal;color:#5B6476}
+.step{border:0.8pt solid #C9CFDB;border-radius:4pt;margin:0 0 7pt;break-inside:avoid}
+.step .hd{background:#0D2A62;color:#fff;padding:4pt 8pt;font-weight:600;display:flex;justify-content:space-between}
+.step .bd{padding:5pt 8pt}
+.step .bd b{color:#0D2A62}
+.toc td{border:none;border-bottom:0.5pt dotted #C9CFDB;padding:3pt 2pt}
+.foot{font-size:8pt;color:#5B6476;margin-top:10pt}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="stripe"></div>
+  <div class="lbl">Academic Platform · Build document · Part 1</div>
+  <h1>Academics module<br>step by step</h1>
+  <p style="margin-top:14pt">The first part we build is everything about teaching: the timetable, teachers' leave and the changes it causes, attendance, homework, and tests with results. Parents see all of it for each of their wards with one login. Fees, admissions and the dashboard builder come later and are not in this document.</p>
+  <table>
+    <tr><td>What this document gives</td><td>Scope, roles, the data we need, the timetable rules, every teacher-leave reason and how it changes the timetable, each workflow broken into steps, and the build order with a "done when" for every step.</td></tr>
+    <tr><td>Who reads it</td><td>Management, centre heads (coordinators), the build team.</td></tr>
+    <tr><td>Status</td><td>Draft for sign-off. Durations are estimates for two developers.</td></tr>
+  </table>
+  <div class="meta">Version 1.0 · 24 Nov 2026 · Prepared by Arpit Mishra · Rules marked <b>must</b> are never broken by the app; <b>should</b> rules are followed when possible.</div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="sec">
+<h2>Contents</h2>
+<table class="toc">
+<tr><td>1. Scope of the academics module</td><td style="text-align:right">2</td></tr>
+<tr><td>2. Who does what</td><td style="text-align:right">3</td></tr>
+<tr><td style="padding-left:14pt">2.1 Parents and their wards</td><td style="text-align:right">3</td></tr>
+<tr><td style="padding-left:14pt">2.2 What each person sees</td><td style="text-align:right">4</td></tr>
+<tr><td>3. Data we need before we start</td><td style="text-align:right">6</td></tr>
+<tr><td>4. Timetable: the sudoku method and its rules</td><td style="text-align:right">7</td></tr>
+<tr><td style="padding-left:14pt">4.1 Choices the institute makes (Settings)</td><td style="text-align:right">8</td></tr>
+<tr><td>5. Teacher leave and every other reason a lecture changes</td><td style="text-align:right">9</td></tr>
+<tr><td>6. How a change is handled: the re-plan ladder</td><td style="text-align:right">11</td></tr>
+<tr><td>7. Workflows, broken into steps</td><td style="text-align:right">12</td></tr>
+<tr><td>8. Notifications</td><td style="text-align:right">16</td></tr>
+<tr><td>9. Build order: what we make, step by step</td><td style="text-align:right">17</td></tr>
+<tr><td>10. Data tables for the academics module</td><td style="text-align:right">19</td></tr>
+<tr><td>11. Acceptance checklist</td><td style="text-align:right">20</td></tr>
+<tr><td>12. Questions for the institute</td><td style="text-align:right">20</td></tr>
+</table>
+
+<h2 style="margin-top:16pt">1. Scope of the academics module</h2>
+<p>This part covers what happens between a teacher and a batch, from the weekly timetable to the test result. Each item is listed with the people who use it.</p>
+<table>
+<tr><th style="width:26%">Area</th><th>What it does</th><th style="width:24%">Used by</th></tr>
+<tr><td><b>Master data</b></td><td>Centres, rooms, periods, subjects, batches, students, teachers, and who teaches which subject to which batch.</td><td>Super Admin, Centre Admin</td></tr>
+<tr><td><b>Timetable</b></td><td>Builds the week for all centres with the sudoku method, checks every rule, lets the coordinator lock lectures and publish.</td><td>Centre Admin builds; everyone sees</td></tr>
+<tr><td><b>Teacher availability and leave</b></td><td>Fixed unavailable times, leave requests with a reason, approval, and the automatic re-plan of the affected lectures.</td><td>Faculty requests; Centre Admin approves</td></tr>
+<tr><td><b>Substitutes and backup classes</b></td><td>Finds a substitute or a new slot for each affected lecture, or schedules a backup class.</td><td>Centre Admin, Faculty</td></tr>
+<tr><td><b>Attendance</b></td><td>One-tap attendance per lecture; absence alert to parents; feeds backup classes.</td><td>Faculty; parents and students see</td></tr>
+<tr><td><b>Homework tracker</b></td><td>The student's own planner: the student writes down each homework, how long it takes and when it is due, and "Plan my day" fits it into free time around school and classes. Teachers do not use it. Parents can see it read-only if the institute chooses.</td><td>Student (Parent views)</td></tr>
+<tr><td><b>Tests and results</b></td><td>Test set-up (online, OMR, written), marks typed or uploaded from Excel/CSV (including the result file of an OMR machine or online test), ranks, analysis, answer keys and solutions. Checking OMR sheets inside the app is not in this phase.</td><td>Centre Admin, Faculty, Student, Parent</td></tr>
+<tr><td><b>Academic notices</b></td><td>Every change above reaches the right people as an in-app notice and push alert.</td><td>All</td></tr>
+<tr><td><b>Parent view of wards</b></td><td>One parent login shows each linked ward's timetable and changes, attendance, homework, tests and results, with a switcher between wards (section 2.1).</td><td>Parent</td></tr>
+</table>
+<p class="muted small">Not in this part: fees, admissions CRM, counselor app, dashboard builder, management analytics across centres. They follow once the academics module is in daily use.</p>
+
+<h2 style="margin-top:14pt">2. Who does what</h2>
+<table>
+<tr><th style="width:22%">Task</th><th>Super Admin</th><th>Centre Admin (coordinator)</th><th>Faculty</th><th>Student</th><th>Parent</th></tr>
+<tr><td>Set periods, subjects, rules</td><td>Owns</td><td>Suggests</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Enter batches, rooms, assignments</td><td>Checks</td><td>Owns, own centre</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Generate and publish timetable</td><td>Sees all centres</td><td>Owns, own centre</td><td>Sees own</td><td>Sees own batch</td><td>Sees child's</td></tr>
+<tr><td>Mark fixed unavailable times</td><td>–</td><td>Approves</td><td>Requests</td><td>–</td><td>–</td></tr>
+<tr><td>Leave request</td><td>Approves for centre heads</td><td>Approves</td><td>Requests</td><td>–</td><td>–</td></tr>
+<tr><td>Choose substitute or new slot</td><td>–</td><td>Confirms the app's proposal</td><td>Accepts a substitution</td><td>Notified</td><td>Notified</td></tr>
+<tr><td>Attendance</td><td>–</td><td>Corrects</td><td>Takes</td><td>Sees own</td><td>Gets alert</td></tr>
+<tr><td>Homework tracker</td><td>Sets the parent-view choice</td><td>–</td><td>–</td><td>Owns and plans</td><td>Views, if allowed</td></tr>
+<tr><td>Tests and results</td><td>Sees all</td><td>Sets up, uploads result files, publishes</td><td>Answer key, written marks</td><td>Sees result</td><td>Sees result</td></tr>
+</table>
+<div class="box">Every action above is written to the audit log with who, when, and the before and after values. The Centre Admin can only see and change their own centre; the server enforces this, not the screen.</div>
+
+<h3>2.1 Parents and their wards</h3>
+<p>Parents are users of the academics module, not an afterthought. A parent signs in once and sees every ward linked to them, even when the wards study in different batches or centres. A ward can have two parent accounts (mother and father), and each sees the same data.</p>
+<table>
+<tr><th style="width:20%">For each ward, the parent sees</th><th>What exactly</th></tr>
+<tr><td><b>Timetable</b></td><td>Today and the week; changed lectures highlighted with the new time or the substitute teacher's name; backup classes; test days. Never a teacher's leave reason.</td></tr>
+<tr><td><b>Attendance</b></td><td>Present or absent for every lecture, the month's percentage per subject, and an alert on the day of an absence.</td></tr>
+<tr><td><b>Homework tracker</b></td><td>The ward's own homework list (to do, due today, overdue, done) and day plan, read only. Shown only if the institute allows it (section 4.1).</td></tr>
+<tr><td><b>Tests and results</b></td><td>Upcoming tests; marks, batch rank, subject-wise analysis, answer key and solutions once published.</td></tr>
+<tr><td><b>Notices</b></td><td>Notices for the ward's batch and centre, and every change that affects the ward.</td></tr>
+</table>
+<ul>
+<li><b>Ward switcher.</b> The parent home opens on "Today for all wards" (each ward's next lecture, pending homework, today's attendance), and a switcher at the top opens one ward's full view.</li>
+<li><b>Linking.</b> A parent adds a ward by student ID + date of birth + OTP to the registered mobile, by a one-time code from the centre, or by Centre Admin approval with proof. Nothing about the ward is shown before the link is verified.</li>
+<li><b>Notices name the ward.</b> With two or more wards, every notice starts with the ward's name: "Aarav: Physics moved to Thu P5". A parent can choose one evening summary instead of separate alerts (absence alerts always go at once).</li>
+</ul>
+<table>
+<tr><th style="width:7%">No.</th><th>Parent rule</th><th style="width:12%"></th></tr>
+<tr><td>P1</td><td>A parent sees only wards linked to them and verified; the server checks the link on every request, not the screen.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>P2</td><td>A parent never sees another student's name, marks, attendance or homework; only the ward's rank and batch averages.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>P3</td><td>A parent never sees a teacher's leave or its reason; only the change to the ward's lecture.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>P4</td><td>Parents view; they do not change timetable, attendance, marks or the ward's homework tracker.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>P5</td><td>Unlinking is done by the Centre Admin, logged, and takes effect at once on every device.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>P6</td><td>Each ward's data loads on its own, so a parent with three wards on a slow connection sees the first ward without waiting for all.</td><td><span class="tag should">should</span></td></tr>
+</table>
+
+<h3>2.2 What each person sees</h3>
+<p>Each person sees only the screens they use, with their own data. Students, parents and teachers open on a home page made for them; admins open on the timetable. Rules, raw data, batches and settings are admin screens only.</p>
+<table>
+<tr><th style="width:16%">Who</th><th style="width:30%">Menu (in this order)</th><th>The home page shows</th></tr>
+<tr><td><b>Student</b></td><td>Home · My timetable · Exams &amp; results · Homework tracker · What was taught</td><td>Today's classes (time, subject, teacher, room, topic taught, done / now), the next exam with its syllabus and days left, the latest result (marks per subject against class average and highest, total, %, rank, up or down from the last test), homework due today and overdue.</td></tr>
+<tr><td><b>Parent</b></td><td>Home · Timetable · Exams &amp; results · Homework tracker (if allowed) · What was taught</td><td>The same as the student, for one ward at a time, with a ward switcher. Read only.</td></tr>
+<tr><td><b>Teacher</b></td><td>My day · My timetable · My leave · Topics I covered · Exams &amp; marks</td><td>Today's lectures (batch, centre, room, done / now), travel between centres today with the time it takes, topics still to write, marks still to enter, exams of their batches, their leave requests and status, and the batches and subjects assigned to them.</td></tr>
+<tr><td><b>Centre Admin, Super Admin</b></td><td>Rules · Data · Batches &amp; students · Timetable · Leave · Topics covered · Exams &amp; results · Settings</td><td>The whole timetable board with its tools; the Centre Admin only for their own centre.</td></tr>
+</table>
+<ul>
+<li><b>Exams and results.</b> The admin plans an exam (name, online / OMR / written, date and time, one or more batches, subjects with maximum marks, syllabus). The app refuses a second exam for the same batch at the same time, and warns if the exam overlaps a class. After the exam, each teacher enters marks only for the subject they teach in their own batches (AB for absent; negative marks allowed). For OMR and online tests, the result file from the OMR machine or the test platform is uploaded from Excel or CSV. The admin publishes when no mark is missing, and the screen names which teacher still owes marks. Students and parents see a result only after it is published; the admin can take it back to correct a mark.</li>
+<li><b>A teacher's timetable</b> is their own week only, never the whole board. A student's or parent's is the ward's batch only.</li>
+</ul>
+</div>
+
+<!-- ============ DATA ============ -->
+<div class="sec">
+<h2>3. Data we need before we start</h2>
+<p>The timetable can only be as good as this data. Each centre fills one Excel template per item; the app checks every row on import and lists the bad rows instead of loading them.</p>
+<table>
+<tr><th style="width:22%">Item</th><th>Fields</th><th style="width:30%">Example</th></tr>
+<tr><td><b>Periods</b></td><td>Name, start, end, and whether a break follows</td><td>P1 07:30–09:00 … P4 15:00–16:30; lunch after P3</td></tr>
+<tr><td><b>Days</b></td><td>Teaching days of the week; institute holidays for the term</td><td>Mon–Sat; holidays from the academic calendar</td></tr>
+<tr><td><b>Centres and classrooms</b></td><td>Name, city; each classroom with its seats; travel minutes to each other centre (normal and peak hours)</td><td>Alkapuri: Room 1 45, Room 2 45, Room 3 50, Hall 90; Vasna 30 min (45 at peak)</td></tr>
+<tr><td><b>Subjects</b></td><td>Name, short code, colour</td><td>Physics (P), Chemistry (C), Maths (M), Biology (B)</td></tr>
+<tr><td><b>Batches</b></td><td>Name, class, course, centre, time window (allowed periods), strength (number of students), students</td><td>XI JEE A, Alkapuri, P4–P6 (school students), 40 students</td></tr>
+<tr><td><b>Combined classes</b></td><td>Batches taught together (same centre), subject, teacher, lectures per week; their total strength needs one room</td><td>XI JEE A + B · Physics · K. Mehta · 1 a week · 78 students → Hall</td></tr>
+<tr><td><b>Weekly plan</b></td><td>For each batch and subject: lectures per week, and the teacher</td><td>XI JEE A · Physics · 4 a week · R. Rao</td></tr>
+<tr><td><b>Teachers</b></td><td>Name, subjects, centres, daily maximum, weekly maximum, fixed unavailable times</td><td>S. Shah, Chemistry, Alkapuri + Vasna, max 3 a day, not Wed evening (school duty)</td></tr>
+<tr><td><b>Students and parents</b></td><td>Roll number, name, batch, parents' mobiles</td><td>From the existing records</td></tr>
+<tr><td><b>Term calendar</b></td><td>Term dates, test days, holidays, events that close a centre</td><td>Unit test every 4th Sunday</td></tr>
+</table>
+<div class="box warn"><b>Before the first timetable is generated</b>, the app runs capacity checks: does each batch's window have enough slots for its lectures, does each teacher have enough free hours for their load, does each centre have enough rooms. Any failure is shown in plain words with the batch or teacher named, so the data can be fixed first.</div>
+
+<h3>Weekly plan: who teaches what</h3>
+<p>Each batch-subject has one main teacher for the whole term, so students see the same face every week. A teacher can be assigned only to subjects they teach and centres they go to; the import refuses anything else. A second, "backup" teacher per subject and centre is recorded too: the app offers them first when the main teacher is on leave.</p>
+</div>
+
+<!-- ============ TIMETABLE RULES ============ -->
+<div class="sec">
+<h2>4. Timetable: the sudoku method and its rules</h2>
+<p>The week is a board: <b>rows are batches</b>, <b>columns are time slots</b> (6 days × 6 periods = 36). Each cell holds one lecture or stays free. A working prototype already fills the demo week of 10 batches and 11 teachers in under 3 seconds with no rule broken.</p>
+<ol>
+<li><b>Givens</b>: lectures the coordinator locks are written in first.</li>
+<li><b>Pencil marks</b>: for every lecture still to place, the app lists the cells it could go in.</li>
+<li><b>Forced moves</b>: a lecture that fits in exactly as many cells as it still needs is placed at once.</li>
+<li><b>Fewest options first</b>: otherwise it places the lecture with the fewest possible cells, and undoes the choice if it leads to a dead end.</li>
+<li><b>Polish</b>: once every hard rule holds, it swaps lectures within a batch to cut teacher gaps and even out each day, never breaking a hard rule.</li>
+</ol>
+<h3>Hard rules (must)</h3>
+<table>
+<tr><th style="width:7%">No.</th><th>Rule</th><th style="width:20%">Set per</th><th style="width:24%">Example</th></tr>
+<tr><td>H0</td><td>Each batch-subject has one assigned teacher (weekly plan or combined class), and only that teacher's lectures go into that batch. The timetable never moves a lecture to another teacher; a substitute is chosen by the coordinator through the re-plan ladder and recorded.</td><td>weekly plan</td><td>XI JEE A Physics is always R. Rao.</td></tr>
+<tr><td>H1</td><td>A teacher is in one class at a time.</td><td>always</td><td>Rao cannot be in XI JEE A and XI NEET at Mon P4.</td></tr>
+<tr><td>H2</td><td>A batch has one lecture per slot.</td><td>always</td><td>–</td></tr>
+<tr><td>H3</td><td>Each batch gets exactly its weekly lectures for each subject.</td><td>weekly plan</td><td>XI JEE A: P 4, C 4, M 4.</td></tr>
+<tr><td>H4</td><td>No lecture when the teacher is unavailable (fixed times and approved leave).</td><td>teacher</td><td>Shah has school duty Wed evening.</td></tr>
+<tr><td>H5</td><td>Lectures only inside the batch's time window.</td><td>batch</td><td>School students only P4–P6.</td></tr>
+<tr><td>H6</td><td>Classes running at once in a centre each get their own classroom with enough seats for the class strength; a combined class needs one room for all its batches.</td><td>centre, batch</td><td>XI JEE A + B (78) only fits the Hall (90).</td></tr>
+<tr><td>H7</td><td>A teacher's daily maximum (and weekly maximum).</td><td>teacher</td><td>Max 3 lectures a day.</td></tr>
+<tr><td>H8</td><td>Back-to-back lectures at two centres need a break of at least the travel time.</td><td>centres</td><td>30 min within Vadodara; 75 min to Anand.</td></tr>
+<tr><td>H9</td><td>Same subject at most once a day for a batch.</td><td>institute</td><td>No two Physics lectures for XI JEE A on Monday.</td></tr>
+<tr><td>H10</td><td>Test days and locked events are fixed; no lecture is moved into or out of them by a re-plan.</td><td>term calendar</td><td>Unit-test Sunday stays as it is.</td></tr>
+</table>
+<h3>Comfort rules (should, scored)</h3>
+<table>
+<tr><th style="width:7%">No.</th><th>Rule</th><th style="width:24%">Why</th></tr>
+<tr><td>S1</td><td>Few idle gaps between a teacher's lectures in the same half-day.</td><td>Teachers' time and travel</td></tr>
+<tr><td>S2</td><td>One centre a day per teacher where possible.</td><td>Less travel</td></tr>
+<tr><td>S3</td><td>Even daily load for each batch.</td><td>Students not overloaded one day</td></tr>
+<tr><td>S4</td><td>Light subjects (3 a week or fewer) not on consecutive days.</td><td>Time for homework between lectures</td></tr>
+<tr><td>S5</td><td>A change to a published week moves as few lectures as possible.</td><td>Families plan around the timetable</td></tr>
+</table>
+<p class="small muted">When no timetable can satisfy all hard rules, the app does not fail silently: it says which rule blocks it, for example "possible if travel time is relaxed for S. Shah".</p>
+
+<h3>4.1 Choices the institute makes (Settings)</h3>
+<p>Wherever the institute may want a different policy, the app offers a choice instead of a fixed rule. The Super Admin sets these once; every change applies at once, is logged, and any lecture that no longer fits is marked as a clash on the board.</p>
+<table>
+<tr><th style="width:30%">Setting</th><th>Options</th><th style="width:20%">Default</th></tr>
+<tr><td>Travel time between each pair of centres</td><td>Minutes for normal hours and for peak hours, picked from 0–150 min</td><td>30/45 in Vadodara, 75/100 to Anand</td></tr>
+<tr><td>Peak hours</td><td>On or off, start and end time</td><td>17:00–20:00</td></tr>
+<tr><td>Teachers on public transport</td><td>Per teacher: own vehicle or public transport; public adds 0–45 min to every trip</td><td>+15 min</td></tr>
+<tr><td>Travel rule</td><td>Enforce (never plan without enough time) · Warn only (plan it, mark it orange) · Off</td><td>Enforce</td></tr>
+<tr><td>Who sets travel times</td><td>Super Admin only · Super Admin and Centre Admins</td><td>Super Admin only</td></tr>
+<tr><td>Classrooms</td><td>Match rooms to class strength · only count rooms</td><td>Match to strength</td></tr>
+<tr><td>Who approves each leave reason</td><td>Per reason: applies at once (reviewed later) · Centre Admin · Super Admin</td><td>As in section 5.1</td></tr>
+<tr><td>Parents and the homework tracker</td><td>Parents can see their ward's tracker read only · only the student sees it</td><td>Parents can see it</td></tr>
+<tr><td>Long leave</td><td>Leave longer than 1, 2, 3, 5 or 7 days needs the Super Admin</td><td>3 days</td></tr>
+<tr><td>Subject colours</td><td>One colour per subject, used on every board, card and phone; the app warns if two subjects share a colour or a colour is too light for white text</td><td>Physics blue, Chemistry green, Maths gold, Biology purple, Science teal</td></tr>
+</table>
+<div class="box"><b>Why travel times sit with the Super Admin by default:</b> a travel time links two centres, so a Centre Admin changing it would change the other centre's timetable too. If the institute prefers, the Super Admin can let Centre Admins edit them (choice above).</div>
+</div>
+
+<!-- ============ LEAVE ============ -->
+<div class="sec">
+<h2>5. Teacher leave and every other reason a lecture changes</h2>
+<p>A lecture can change for many reasons, not only a teacher's leave. The app records every change with a reason from the list below, because the reason decides the notice needed, who approves, and what the app does with the lectures.</p>
+<h3>5.1 Teacher reasons</h3>
+<table>
+<tr><th style="width:16%">Reason</th><th style="width:15%">Notice</th><th style="width:15%">Approved by</th><th style="width:15%">Proof</th><th>What the timetable does</th></tr>
+<tr><td><b>Planned leave</b> (personal, family function, vacation)</td><td>At least 3 days; vacation 2 weeks</td><td>Centre Admin; Super Admin if over 3 days</td><td>–</td><td>Blocks the slots; re-plans the week with the ladder (section 6), preferring a move inside the same week.</td></tr>
+<tr><td><b>Sick leave</b></td><td>Same day, before 07:00 for morning lectures, before 12:00 for evening</td><td>Centre Admin (auto-accepted, reviewed later)</td><td>Medical note if over 2 days</td><td>Today: substitute or cancel + backup class. Later days: normal re-plan.</td></tr>
+<tr><td><b>Emergency</b> (family, accident)</td><td>Any time</td><td>Centre Admin, after the fact</td><td>–</td><td>As sick leave. Lectures already started are marked "cut short".</td></tr>
+<tr><td><b>Half day / early leave</b></td><td>Same day, 2 hours before</td><td>Centre Admin</td><td>–</td><td>Only the lectures after the time move; same-day swap tried first.</td></tr>
+<tr><td><b>Late arrival</b> (traffic, transport)</td><td>As soon as known</td><td>Auto</td><td>–</td><td>No re-plan under 15 minutes; the lecture is marked late. Over 30 minutes: the teacher's next lecture at another centre is checked for travel (H8).</td></tr>
+<tr><td><b>School or college duty</b> (teachers who also teach at a school)</td><td>Term start for fixed times; 1 week for one-off duties</td><td>Centre Admin</td><td>School letter for one-off</td><td>Fixed times become permanent unavailable slots (H4); one-off duties are planned leave.</td></tr>
+<tr><td><b>Exam or invigilation duty</b> (board exams, university, our own tests)</td><td>2 weeks</td><td>Super Admin</td><td>Duty order</td><td>Blocks the dates; lectures move to the weeks before and after if the batch has room.</td></tr>
+<tr><td><b>Training or workshop</b></td><td>2 weeks</td><td>Super Admin</td><td>–</td><td>As planned leave.</td></tr>
+<tr><td><b>Paper setting or checking day</b></td><td>1 week</td><td>Centre Admin</td><td>–</td><td>Only lectures that clash move; the teacher stays available elsewhere.</td></tr>
+<tr><td><b>Doubt-counter or backup duty</b></td><td>Set in the weekly plan</td><td>Centre Admin</td><td>–</td><td>Counted in the teacher's daily maximum (H7).</td></tr>
+<tr><td><b>Teacher leaves the institute</b> or long leave (over 2 weeks)</td><td>As per contract</td><td>Super Admin</td><td>–</td><td>The weekly plan gets a new main teacher; the whole term is re-planned from the change date, keeping the batch's slots where possible.</td></tr>
+</table>
+<h3>5.2 Institute and centre reasons</h3>
+<table>
+<tr><th style="width:20%">Reason</th><th style="width:16%">Who records it</th><th>What the timetable does</th></tr>
+<tr><td><b>Holiday</b> (festival, national)</td><td>Super Admin, in the term calendar</td><td>The day is removed before the week is built; weekly counts (H3) are reduced for that week or moved to a make-up day, as the Super Admin chooses.</td></tr>
+<tr><td><b>Centre closed</b> (rain, bandh, power cut, elections, building work)</td><td>Centre Admin</td><td>All lectures of that centre that day move to make-up slots or an online class; teachers of that centre stay available for other centres.</td></tr>
+<tr><td><b>Room not available</b> (repair, event)</td><td>Centre Admin</td><td>Centre rooms reduced for those slots (H6); only lectures that no longer fit move.</td></tr>
+<tr><td><b>Test day</b> (unit test, mock test)</td><td>Centre Admin</td><td>Lectures of the batches taking the test move; the test slot is locked (H10).</td></tr>
+<tr><td><b>Event or seminar</b></td><td>Centre Admin</td><td>As a test day for the batches attending.</td></tr>
+<tr><td><b>Extra lecture</b> (syllabus behind, revision)</td><td>Centre Admin, on a teacher's request</td><td>Added to the week as a lecture with all hard rules; never pushes out a regular lecture.</td></tr>
+<tr><td><b>Online class</b> instead of in-centre</td><td>Centre Admin</td><td>Room rule (H6) and travel rule (H8) do not apply to that lecture; teacher rules still do.</td></tr>
+</table>
+<h3>5.3 Leave rules</h3>
+<table>
+<tr><th style="width:7%">No.</th><th>Rule</th><th style="width:12%"></th></tr>
+<tr><td>L1</td><td>Every leave has a reason from the list above, a start and an end (date and period). "Other" needs a note.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L2</td><td>A leave request shows the teacher, before sending, how many lectures it affects and in which batches.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L3</td><td>Approval and the re-plan happen together: the approver sees the proposed changes and approves both at once.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L4</td><td>Leave that lands on a locked test or event (H10) needs the Super Admin.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L5</td><td>Students and parents are told about a change once it is approved; never about the leave itself or its reason.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L6</td><td>A batch should not have more than 2 changed lectures in a week; beyond that the coordinator is warned.</td><td><span class="tag should">should</span></td></tr>
+<tr><td>L7</td><td>A lecture is not moved to a day with less than 12 hours' notice to students, unless the teacher's reason is sick or emergency.</td><td><span class="tag should">should</span></td></tr>
+<tr><td>L8</td><td>Leave balances by type are counted per term and shown to the teacher and the Centre Admin (no pay calculation in this part).</td><td><span class="tag should">should</span></td></tr>
+<tr><td>L9</td><td>A teacher can cancel a pending request; an approved one is cancelled by the approver, and the original timetable comes back if nothing else changed.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L10</td><td>The timetable changes only on approval. A rejection needs a written reason, which the teacher sees; the timetable stays as it is.</td><td><span class="tag must">must</span></td></tr>
+<tr><td>L11</td><td>Who approves each reason, and from how many days the Super Admin must approve, are institute choices (section 4.1).</td><td><span class="tag must">must</span></td></tr>
+</table>
+</div>
+
+<!-- ============ RE-PLAN LADDER ============ -->
+<div class="sec">
+<h2>6. How a change is handled: the re-plan ladder</h2>
+<p>When a lecture cannot happen as planned, the app tries these options in order and stops at the first one that works under every hard rule. The coordinator sees the proposal and can pick a lower option instead. This keeps changes small: in the prototype, a one-day leave usually moves only 1 lecture.</p>
+<table>
+<tr><th style="width:6%">Step</th><th style="width:26%">Option</th><th>How it works</th><th style="width:22%">Good when</th></tr>
+<tr><td>1</td><td><b>Swap inside the batch, same day</b></td><td>Another lecture of the same batch that day swaps slots with the affected one, if both teachers are free.</td><td>Half day, late arrival</td></tr>
+<tr><td>2</td><td><b>Backup teacher, same slot</b></td><td>The subject's backup teacher at that centre takes the lecture. The class does not move.</td><td>Sick leave today</td></tr>
+<tr><td>3</td><td><b>Any free teacher of the subject, same slot</b></td><td>Another teacher who teaches the subject and comes to that centre, within their daily maximum and travel time.</td><td>Sick leave today</td></tr>
+<tr><td>4</td><td><b>Move within the same week</b></td><td>The lecture moves to a free slot of the batch in the same week, with the same teacher. Smallest possible re-plan: same day first, then that batch's week.</td><td>Planned leave, duty days</td></tr>
+<tr><td>5</td><td><b>Re-plan the teacher's batches for the week</b></td><td>All lectures of the teacher's batches that week may move; others stay fixed.</td><td>Long or multi-day leave</td></tr>
+<tr><td>6</td><td><b>Cancel and schedule a backup class</b></td><td>The lecture is cancelled and a backup class is added in the next 2 weeks, inside the batch window.</td><td>Nothing else fits</td></tr>
+<tr><td>7</td><td><b>Online lecture</b></td><td>The same teacher takes it online at the same time, if the teacher can and the batch agrees.</td><td>Centre closed, travel problem</td></tr>
+</table>
+<div class="flow"><span>Leave approved</span><i>→</i><span>Affected lectures found</span><i>→</i><span>Ladder steps 1–7</span><i>→</i><span>Proposal shown</span><i>→</i><span>Coordinator confirms</span><i>→</i><span>New version published</span><i>→</i><span>Teachers, students, parents notified</span></div>
+<div class="box">Every published timetable is a <b>version</b>. A change creates a new version and records what moved and why. Any earlier version can be viewed and restored, which is how "undo" works for a wrong approval.</div>
+<h3>Substitution rules</h3>
+<ul>
+<li>A substitute must teach the subject and go to that centre, and every hard rule must still hold for them (H1, H4, H7, H8).</li>
+<li>The substitute gets a request in the app and accepts it; if no one accepts within 1 hour (30 minutes for the same day), the coordinator is alerted.</li>
+<li>Substitute lectures are counted in both teachers' records: taken by the substitute, owed by the main teacher.</li>
+<li>The same batch should not get more than 2 substitute lectures of a subject in a row; after that, a move or backup class is preferred.</li>
+</ul>
+</div>
+
+<!-- ============ WORKFLOWS ============ -->
+<div class="sec">
+<h2>7. Workflows, broken into steps</h2>
+<p>Each workflow is written as the steps a person takes and what the app does at each step. These are the screens and actions we build.</p>
+
+<div class="step"><div class="hd"><span>W1 · Set up a term</span><span>Super Admin, Centre Admin · once per term</span></div><div class="bd">
+<ol>
+<li>Super Admin sets the term dates, teaching days, periods and breaks, and enters holidays and test days in the term calendar.</li>
+<li>Super Admin sets the institute rules: travel times, subject-per-day limit, default teacher daily maximum.</li>
+<li>Each Centre Admin sets up batches on the <b>Batches &amp; students</b> screen: name, class, course, centre, time window, room size, and the weekly plan (subject, lectures a week, teacher). The screen offers only teachers who teach that subject at that centre, and refuses a plan that does not fit the window.</li>
+<li>Students are added one by one (name, roll number given automatically, date of birth, school, mobile, one or two parents with relation and mobile) or by pasting a list copied from Excel; bad lines are kept back with the reason. Each parent is linked by mobile number, so a parent with several children has one login for all wards.</li>
+<li>Later in the term a student can be moved to another batch (the history is kept) or marked as left (kept in the record, hidden from lists). A batch cannot be deleted while it has students.</li>
+<li>Each Centre Admin enters the weekly plan: lectures per subject per batch, main teacher and backup teacher.</li>
+<li>Teachers confirm their fixed unavailable times in the app; the Centre Admin approves them.</li>
+<li>The app runs the capacity checks and lists anything that cannot work. <b>Done when</b> all checks pass.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W2 · Build and publish the weekly timetable</span><span>Centre Admin · each week or once per term</span></div><div class="bd">
+<ol>
+<li>Centre Admin opens the board and presses Generate; the app fills the week with the sudoku method in seconds.</li>
+<li>The app shows the rule check (all hard rules) and the comfort score.</li>
+<li>Centre Admin reviews by batch, by teacher and by room; locks lectures that must stay; presses Generate again or "Another version" if needed.</li>
+<li>Centre Admin may move a lecture by hand. Any rule the move breaks is marked red on the board at once with the reason (for example "S. Shah is booked in two places"); "Fix clashes" re-plans only the clashing lectures.</li>
+<li>Centre Admin publishes. The version is frozen; students, parents and teachers see it in the app and get one notice.</li>
+<li>For later weeks, the app copies the published pattern forward and only re-plans weeks with holidays, tests or approved leave.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W3 · Teacher leave</span><span>Faculty, Centre Admin · any time</span></div><div class="bd">
+<ol>
+<li>Teacher opens Leave, picks the reason, dates and periods (or "whole day"), adds a note if needed.</li>
+<li>The app shows the affected lectures before the teacher sends (L2).</li>
+<li>Request reaches the Centre Admin (or Super Admin, per section 5.1) with the re-plan proposal from the ladder.</li>
+<li>Approver accepts, changes the option for any lecture, or rejects with a reason.</li>
+<li>On approval the app publishes a new timetable version, sends substitution requests, and notifies the batches. On rejection the teacher is told and nothing changes.</li>
+<li>Sick and emergency leave skip step 3's wait: the change goes out at once and the Centre Admin reviews it afterwards.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W4 · Morning check</span><span>Centre Admin · every teaching day</span></div><div class="bd">
+<ol>
+<li>At 07:00 the app shows today's board for the centre: lectures, teachers who have checked in, open substitutions, room clashes, leave arriving overnight.</li>
+<li>Anything red needs an action: confirm a substitute, move a lecture, or cancel with a backup class.</li>
+<li>Teachers mark "arrived" on the app (or the Centre Admin does); a teacher not arrived 10 minutes before a lecture raises an alert.</li>
+</ol></div></div>
+</div>
+
+<div class="sec">
+<div class="step"><div class="hd"><span>W5 · Attendance</span><span>Faculty · every lecture</span></div><div class="bd">
+<ol>
+<li>When a lecture starts, the teacher's home shows it on top with the batch list.</li>
+<li>All students are marked present by default; the teacher taps the absent ones and saves. Works offline and sends later.</li>
+<li>The app sends one absence alert to parents per day, after the first lecture the student misses.</li>
+<li>Absent students are added to the backup-class list for that lecture.</li>
+<li>Attendance can be corrected by the teacher for 24 hours, after that only by the Centre Admin, with the change logged.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W6 · Homework tracker and day plan</span><span>Student · every day</span></div><div class="bd">
+<p>The tracker is the student's own planner, so the student can plan the day for studying. Teachers do not post or grade here.</p>
+<ol>
+<li>Student adds each homework: subject (the batch's subjects, plus School and Other), what to do, time needed, important or not. The due day is set to the batch's next class of that subject from the timetable, and can be changed.</li>
+<li>The list shows to do, due today, overdue and done, and the total work left. A tick marks an item done.</li>
+<li>"My routine": school hours, the day's start and end, travel time to the centre, break length.</li>
+<li>"Plan my day": the app takes the day's classes from the timetable (with travel) and school hours, and fills the free time with study blocks, most urgent first (overdue, then by due day, important first), splitting long work across blocks, with breaks. Homework due that day is finished before its class.</li>
+<li>Anything that does not fit is named with the minutes missing, so the student can start earlier or plan it on another day.</li>
+<li>If the timetable changes, the next "Plan my day" uses the new class times.</li>
+<li>Parents see the ward's list and plan read-only, if the institute allows it.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W7 · Test and results</span><span>Centre Admin, Faculty</span></div><div class="bd">
+<ol>
+<li>Centre Admin creates the test: type (online, OMR, written), batches (all of a class or chosen), date and slot. The slot is locked (H10); affected lectures move by W2.</li>
+<li>Faculty adds the answer key and solutions (Excel or CSV in the answer key template).</li>
+<li>After an OMR or online test, the Centre Admin uploads the result file from the OMR machine or test platform (Excel or CSV). The app matches each row to a student by roll number and lists rows it cannot match.</li>
+<li>Written tests: each teacher types the marks for their own subject and batches, or uploads the exam's marks template from Excel.</li>
+<li>The screen shows which teacher still owes marks; nothing is published while marks are missing.</li>
+<li>Centre Admin publishes: ranks (batch and centre), analysis, answer key and solutions reach students and parents.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W8 · Topic covered in each lecture</span><span>Faculty · after every lecture</span></div><div class="bd">
+<ol>
+<li>After the lecture, the teacher's list shows it as "topic due".</li>
+<li>Teacher picks the chapter from the subject's syllabus list and writes the topic covered, for example "Kinematics – projectile motion: range and height". A substitute fills it for lectures they took; one entry covers every batch of a combined class.</li>
+<li>Students and parents see the topic under the lecture on the weekly timetable; it is the link between the lecture, its homework and the test syllabus.</li>
+<li>Topics are due by the end of the day; the Centre Admin sees every lecture still missing its topic. The teacher can edit for 24 hours, then only the Centre Admin.</li>
+</ol></div></div>
+
+<div class="step"><div class="hd"><span>W9 · A parent follows their wards</span><span>Parent · any day</span></div><div class="bd">
+<ol>
+<li>Parent signs in with their mobile number; the app opens "Today for all wards".</li>
+<li>Parent adds a ward the first time (ID + date of birth + OTP, centre code, or centre approval); the ward appears once verified.</li>
+<li>Parent picks a ward in the switcher to see that ward's week, attendance, homework, tests and results.</li>
+<li>When a ward's lecture moves, is cancelled or gets a substitute, the parent gets a notice naming the ward and the new time.</li>
+<li>On an absence, the parent gets one alert that day for that ward, and can see which lectures were missed and the backup class offered.</li>
+<li>After a test, the parent sees the ward's marks, rank and analysis as soon as the centre publishes.</li>
+</ol></div></div>
+</div>
+
+<!-- ============ NOTIFICATIONS ============ -->
+<div class="sec">
+<h2>8. Notifications</h2>
+<p>Notices are in-app and push. SMS is used only for parents' absence alerts and sign-in codes. Teachers are never told the reason for a colleague's leave; students and parents only see the change.</p>
+<table>
+<tr><th style="width:28%">Event</th><th>Teacher(s)</th><th>Students</th><th>Parents</th><th>Centre Admin</th></tr>
+<tr><td>Timetable published</td><td>Own week</td><td>Batch week</td><td>Child's week</td><td>–</td></tr>
+<tr><td>Leave requested</td><td>–</td><td>–</td><td>–</td><td>Request + proposal</td></tr>
+<tr><td>Leave approved or rejected</td><td>Requester</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Lecture moved or teacher changed</td><td>Old and new teacher</td><td>"Physics moved to Thu P5"</td><td>Same, per child</td><td>–</td></tr>
+<tr><td>Substitution request</td><td>Substitute</td><td>–</td><td>–</td><td>If not accepted in time</td></tr>
+<tr><td>Lecture cancelled, backup scheduled</td><td>Teacher</td><td>Yes</td><td>Yes</td><td>–</td></tr>
+<tr><td>Teacher not arrived</td><td>Teacher</td><td>–</td><td>–</td><td>Alert</td></tr>
+<tr><td>Absent</td><td>–</td><td>–</td><td>Once a day (push, SMS fallback)</td><td>Daily summary</td></tr>
+<tr><td>Own homework due today (tracker)</td><td>–</td><td>Morning reminder</td><td>–</td><td>–</td></tr>
+<tr><td>Test scheduled / result published</td><td>Yes</td><td>Yes</td><td>Yes</td><td>–</td></tr>
+</table>
+<p class="small muted">Parents with two or more wards get every notice with the ward's name first. Quiet hours: no push between 21:30 and 06:30 except a same-day cancellation before 07:00. Several changes to one batch within 10 minutes are sent as one notice.</p>
+</div>
+
+<!-- ============ BUILD ORDER ============ -->
+<div class="sec">
+<h2>9. Build order: what we make, step by step</h2>
+<p>Each step ends with something people can use or test, and a clear "done when". The prototypes (timetable builder, exams and results, sign-in) are moved into the app, not rebuilt from zero. Weeks are estimates for two developers and fit inside Phases 1–3 of the build plan.</p>
+
+<div class="step"><div class="hd"><span>Step 1 · Academic master data and import</span><span>about 1.5 weeks · Phase 1</span></div><div class="bd">
+Tables and screens for periods, term calendar, centres with rooms and travel times, subjects, batches with windows, weekly plan, teachers with subjects, centres, limits, fixed unavailable times. Excel import with row-by-row errors; capacity checks.<br><b>Done when</b> one centre's real data loads, and the capacity checks pass or name each problem.</div></div>
+
+<div class="step"><div class="hd"><span>Step 2 · Timetable engine on the server</span><span>about 1.5 weeks · Phase 1–2</span></div><div class="bd">
+Move the sudoku solver into a server function: generate, lock, another version, rule check, "which rule blocks it". Timetable versions stored with who published and when.<br><b>Done when</b> the real data of one centre generates a full week with zero hard-rule breaks in under 10 seconds, and the same input with the same seed gives the same week.</div></div>
+
+<div class="step"><div class="hd"><span>Step 3 · Centre Admin timetable screens</span><span>about 1.5 weeks · Phase 2</span></div><div class="bd">
+Board by batch, by teacher, by room; lock and unlock; publish; version history and restore; print and export.<br><b>Done when</b> a coordinator builds and publishes a week alone, without help, in under 15 minutes.</div></div>
+
+<div class="step"><div class="hd"><span>Step 4 · Timetable for students, parents and teachers</span><span>about 1 week · Phase 2</span></div><div class="bd">
+Day and week views on the phone (Timetable block pinned on the home), changes highlighted, works offline with the last version. Parent app: ward linking, "Today for all wards", ward switcher, each ward's week.<br><b>Done when</b> a published change appears on a student's and their parents' phones within 1 minute, the last week shows without internet, and a parent with two wards in different centres sees both and nothing of any other student.</div></div>
+
+<div class="step"><div class="hd"><span>Step 5 · Teacher leave and availability</span><span>about 1.5 weeks · Phase 3</span></div><div class="bd">
+Leave request with all reasons in section 5, affected-lecture preview, approval routing, balances, cancel and undo. Fixed unavailable times with approval.<br><b>Done when</b> each reason in 5.1 can be requested, approved or rejected, and the right person approves it.</div></div>
+
+<div class="step"><div class="hd"><span>Step 6 · Re-plan ladder and substitutions</span><span>about 1.5 weeks · Phase 3</span></div><div class="bd">
+The 7-step ladder of section 6, substitute requests with accept and timeout, backup classes, centre-closed and room-not-available events, notifications of section 8.<br><b>Done when</b> on the pilot data, a one-day leave moves at most the lectures of that day, every proposal passes all hard rules, and every affected student gets one notice.</div></div>
+
+<div class="step"><div class="hd"><span>Step 7 · Morning check and attendance</span><span>about 1.5 weeks · Phase 3</span></div><div class="bd">
+Morning board for the Centre Admin, teacher check-in, one-tap attendance (offline), absence alerts, backup-class list.<br><b>Done when</b> a teacher takes attendance for 40 students in under 30 seconds, and parents of absent students get exactly one alert.</div></div>
+
+<div class="step"><div class="hd"><span>Step 8 · Homework tracker</span><span>about 1.5 weeks · Phase 2</span></div><div class="bd">
+The student's own homework list (add, edit, tick done, due day from the next class), "My routine", "Plan my day" around school and classes, read-only parent view behind the institute's choice. Works offline on the phone.<br><b>Done when</b> a student plans a day with 5 homework items in under a minute, no study block overlaps school or a class, and the plan updates after a timetable change.</div></div>
+
+<div class="step"><div class="hd"><span>Step 9 · Tests and results</span><span>about 1.5 weeks · Phase 3</span></div><div class="bd">
+Test set-up linked to the timetable, marks typed or uploaded from Excel/CSV (written, OMR machine and online results), answer keys and solutions, publishing, ranks and analysis (extend what exists).<br><b>Done when</b> a real test's result file for 300 students uploads with every unmatched row listed, and results reach students and parents the same day.</div></div>
+
+<div class="step"><div class="hd"><span>Step 10 · Pilot at one centre</span><span>2 weeks · Phase 5 (or earlier for the academics part)</span></div><div class="bd">
+One centre runs timetable, leave, attendance, homework and one test only in the app. Daily bug list, weekly fixes.<br><b>Done when</b> two weeks pass with no paper register and no blocking bug, and the coordinator signs off.</div></div>
+<p class="small muted">Steps 1–9 add up to about 13 weeks of work for the two developers. They run inside Phases 1–3, alongside sign-in, roles and the app shell, which this document does not repeat.</p>
+</div>
+
+<!-- ============ DATA TABLES ============ -->
+<div class="sec">
+<h2>10. Data tables for the academics module</h2>
+<p>Every table carries <i>centre_id</i>, <i>created_by</i>, <i>created_at</i>, and changes go to the audit log. Row-level security limits each role to its own centre, batch or child.</p>
+<table>
+<tr><th style="width:22%">Table</th><th>Main fields</th></tr>
+<tr><td>periods, term_calendar</td><td>period name, start, end, break after · date, type (holiday, test, event, make-up), centres affected</td></tr>
+<tr><td>centres, rooms, travel_times</td><td>city, rooms · room name, capacity · centre A, centre B, minutes</td></tr>
+<tr><td>subjects, batches</td><td>name, code, colour · class, course, centre, allowed periods</td></tr>
+<tr><td>teachers, teacher_subjects, teacher_centres</td><td>daily max, weekly max · subjects · centres</td></tr>
+<tr><td>weekly_plan</td><td>batch, subject, lectures per week, main teacher, backup teacher</td></tr>
+<tr><td>students, batch_history</td><td>roll no., name, batch, date of birth, gender, school, mobile, status (active, left), joined · student, from batch, to batch, moved on, moved by</td></tr>
+<tr><td>combined_classes</td><td>name, batches, subject, teacher, lectures per week (one lecture placed in every member batch)</td></tr>
+<tr><td>lecture_topics</td><td>lecture, chapter, topic covered, written by, written at, edited by</td></tr>
+<tr><td>institute_settings</td><td>travel minutes per centre pair (normal, peak), peak hours, public-transport extra, travel rule mode, who sets travel times, room matching, leave approvers per reason, long-leave days, subject colours</td></tr>
+<tr><td>teacher_unavailability</td><td>teacher, day, period(s), fixed or one-off, approved by</td></tr>
+<tr><td>leave_requests</td><td>teacher, reason, from (date, period), to (date, period), note, proof file, status, approver, decided at</td></tr>
+<tr><td>timetable_versions</td><td>centre, week, number, status (draft, published, replaced), published by, seed, rule check result</td></tr>
+<tr><td>lectures</td><td>version, batch, date, period, subject, teacher, room, mode (centre, online), locked, status (planned, done, cancelled, cut short)</td></tr>
+<tr><td>lecture_changes</td><td>lecture, old and new slot or teacher, reason, ladder step, leave request, changed by</td></tr>
+<tr><td>substitutions</td><td>lecture, substitute, requested at, accepted at, status</td></tr>
+<tr><td>backup_classes</td><td>batch, subject, original lecture, new date and period, teacher, students</td></tr>
+<tr><td>attendance</td><td>lecture, student, present or absent, marked by, corrected by</td></tr>
+<tr><td>student_homework, study_plan</td><td>student, subject, what to do, due day, time needed, important, status, done at · student, day, item, start, end; routine (school hours, day start and end, travel, break). Readable only by the student, and by their parents if the institute allows</td></tr>
+<tr><td>tests, answer_keys, results</td><td>already exist (schema v3); add upload source (typed, Excel/CSV, online), who uploaded and when</td></tr>
+<tr><td>parent_children</td><td>parent, student (ward), relation, verified by (OTP, centre code, approval), verified at, status · already drafted in schema v4; used by every parent read</td></tr>
+<tr><td>notifications</td><td>user, ward (for parents), type, text, link, read at · parent's choice of separate alerts or an evening summary</td></tr>
+</table>
+</div>
+
+<!-- ============ CHECKLIST + QUESTIONS ============ -->
+<div class="sec">
+<h2>11. Acceptance checklist</h2>
+<table>
+<tr><th style="width:5%">✓</th><th>The academics module is accepted when…</th></tr>
+<tr><td>☐</td><td>A full week for every centre is generated with zero hard-rule breaks, checked by the app's independent rule check.</td></tr>
+<tr><td>☐</td><td>No teacher is ever in two places at once, including after any number of leave changes.</td></tr>
+<tr><td>☐</td><td>Every leave reason in section 5 can be requested, approved, rejected and cancelled, by the right person.</td></tr>
+<tr><td>☐</td><td>A one-day leave changes only that day's lectures where possible; the app shows what moved and why.</td></tr>
+<tr><td>☐</td><td>Students and parents get one clear notice per change and never see a colleague's leave reason.</td></tr>
+<tr><td>☐</td><td>Any published version can be viewed and restored.</td></tr>
+<tr><td>☐</td><td>Every class gets a room with enough seats, and a combined class appears at the same time in every member batch's timetable.</td></tr>
+<tr><td>☐</td><td>A hand move or a settings change that breaks a rule is marked red at once with the reason, and "Fix clashes" clears it.</td></tr>
+<tr><td>☐</td><td>Every lecture taken has its topic by the end of the day, visible to students and parents.</td></tr>
+<tr><td>☐</td><td>A parent sees every linked ward's timetable, changes, attendance, homework and results, and nothing about any other student (security tests pass).</td></tr>
+<tr><td>☐</td><td>Attendance works offline and sends one absence alert per student per day.</td></tr>
+<tr><td>☐</td><td>A student's day plan never overlaps school or a class, and finishes homework before the class it is due for.</td></tr>
+<tr><td>☐</td><td>Each role sees only its own menu and data: a teacher cannot open the board, rules or settings; a student or parent sees only the ward's batch, and a result only after it is published.</td></tr>
+<tr><td>☐</td><td>An uploaded result file never overwrites marks for a student it cannot match, and lists those rows.</td></tr>
+<tr><td>☐</td><td>The Centre Admin of one centre cannot see or change another centre's data (security tests pass).</td></tr>
+</table>
+
+<h2 style="margin-top:14pt">12. Questions for the institute</h2>
+<ol>
+<li>Period times, breaks and teaching days for each centre: are they the same everywhere?</li>
+<li>Which batches are school students (evening only) and which can take morning lectures?</li>
+<li>Rooms per centre, and travel times between centres as the teachers actually experience them.</li>
+<li>Teachers' daily and weekly maximums; who has fixed school or college duty, and when.</li>
+<li>Leave policy: notice periods, who approves which reason, and whether leave balances are tracked today.</li>
+<li>For each subject and centre, who is the backup teacher?</li>
+<li>Is an online lecture acceptable as a fallback, and for which batches?</li>
+<li>Is the weekly timetable the same every week of the term, or built week by week?</li>
+<li>How much notice do parents expect for a moved lecture?</li>
+<li>Who at each centre owns the data templates and the timetable (the coordinator)?</li>
+<li>Should parents see their ward's homework tracker (read only), or should it stay private to the student?</li>
+<li>Should parents see the ward's batch rank, or only marks and analysis?</li>
+</ol>
+<p class="foot">Academic Platform · Academics module build document · v1.0 · 24 Nov 2026. Wireframes and the academics app prototype are referenced but not reproduced here. OMR checking in the app was taken out of this phase on 24 Nov 2026 to reduce cost; the OMR checker prototype is kept for later.</p>
+</div>
+</body>
+</html>

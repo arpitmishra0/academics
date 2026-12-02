@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faculty dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;padding:8px 10px;border-bottom:1px solid #DDE2EC;font-weight:600}
+td{padding:9px 10px;border-bottom:1px solid #EBEEF4}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EBEEF4}
+.row:last-child{border-bottom:0}
+.hb{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.hb .t{height:10px;background:#EBEEF4;border-radius:5px;position:relative}
+.hb .t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.wk td{font-size:12px;padding:6px;vertical-align:top}
+.wk .c{background:#F1F4FB;border:1px solid #C7D2EA;border-radius:6px;padding:4px 6px}
+
+.lap{width:1440px;height:880px;position:relative}
+.lid{position:absolute;left:64px;top:0;width:1312px;height:848px;box-sizing:border-box;padding:16px 16px 32px;border-radius:26px 26px 8px 8px;background:linear-gradient(160deg,#30353D,#121418);box-shadow:inset 0 0 0 2px #3C424C,0 26px 50px rgba(13,42,98,.20)}
+.cam{position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0A0B0D;box-shadow:0 0 0 1px #3C424C}
+.scr{width:1280px;height:800px;overflow:hidden;border-radius:6px;background:#F2F4F9;display:flex;flex-direction:column}
+.bbar{height:38px;flex:none;background:#E4E8F0;border-bottom:1px solid #C8CFDC;display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 Roboto,system-ui,sans-serif;color:#3B4458}
+.bbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.url{flex:1;max-width:620px;margin:0 auto;background:#fff;border:1px solid #C8CFDC;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;color:#5B6476}
+.view{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.base{position:absolute;left:0;top:848px;width:1440px;height:24px;border-radius:2px 2px 20px 20px;background:linear-gradient(#D5D9E0,#9BA2AE)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 10px 10px;background:#B3B9C3}
+</style>
+</helmet>
+<div class="lap"><div class="lid"><span class="cam"></span><div class="scr"><div class="bbar"><span style="display:flex;gap:7px"><i style="background:#E5534B"></i><i style="background:#E8A317"></i><i style="background:#1E8A4C"></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E8A4C" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Academic Platform · Faculty dashboard</span></span><span style="width:52px"></span></div><div class="view"><div class="w" style="background: #F2F4F9; min-height: 1100px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Cover.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span class="pill info">Faculty · Physics</span><span style="font-size: 13px; color: #C8CFDC">R. Desai · Alkapuri and Anand</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Faculty menu" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a class="on" href="Laptop_DashFaculty.dc.html">My day</a>
+      <a href="Laptop_Timetable.dc.html">My timetable</a>
+      <a href="Phone_Attendance.dc.html">Attendance</a>
+      <a href="#">Homework</a>
+      <a href="#">Sheet checking</a>
+      <a href="Laptop_Student360.dc.html">My students</a>
+      <a href="Laptop_TestAnalysis.dc.html">Test analysis</a>
+      <a href="Laptop_Exams.dc.html">Exams</a>
+      <a href="Phone_LegoFaculty.dc.html">Phone app view</a>
+      <a href="#">Leave</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div><div class="lbl">Tuesday 17 Nov · 10:30</div><h1 style="margin: 4px 0 0; font-size: 26px">Good morning, R. Desai</h1></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 style="margin: 0 0 6px; font-size: 17px">Today</h2>
+          <div class="row"><span><span class="num" style="color: #5B6476">08:00</span> · 11 JEE-A · Alkapuri R3</span><span class="pill good">Marked · 36/38</span></div>
+          <div class="row" style="background: #F1F4FB; margin: 0 -16px; padding: 8px 16px"><span><span class="num">10:30</span> · <b>11 JEE-B · Anand R2</b></span><a class="btn pri" href="Phone_Attendance.dc.html" style="text-decoration: none; display: inline-flex; align-items: center">Mark attendance</a></div>
+          <div class="row"><span><span class="num" style="color: #5B6476">14:00</span> · Doubt counter · Alkapuri R1</span><span class="pill gray">till 15:30</span></div>
+          <div class="row"><span><span class="num" style="color: #5B6476">16:00</span> · Backup: torque · 6 students</span><span class="pill warn">assigned to you</span></div>
+        </section>
+        <section class="panel" style="flex: 1 1 320px; min-width: 0">
+          <h2 style="margin: 0 0 6px; font-size: 17px">To do</h2>
+          <div class="row"><span>Check CPT-4 answer sheets · 11 JEE-A</span><span class="pill crit">38 · due tomorrow</span></div>
+          <div class="row"><span>Post homework · 11 JEE-B</span><span class="pill warn">after class</span></div>
+          <div class="row"><span>Review 2 learning insights before parents see them</span><a href="Laptop_TestAnalysis.dc.html">Review</a></div>
+          <div class="row"><span>Leave balance</span><span><span class="num">8 days</span> · <a href="#">Apply</a></span></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px">My week</h2><a href="Laptop_Timetable.dc.html" style="font-size: 13px">Full timetable</a></div>
+        <div style="overflow-x: auto; margin-top: 8px">
+          <table class="wk" style="min-width: 640px">
+            <thead><tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+            <tbody>
+              <tr><td class="num">08:00</td><td><div class="c">11 JEE-A · Alk R3</div></td><td><div class="c">11 JEE-A · Alk R3</div></td><td></td><td><div class="c">11 JEE-A · Alk R3</div></td><td><div class="c">11 JEE-A · Alk R3</div></td><td><span class="pill crit">CPT-5 duty</span></td></tr>
+              <tr><td class="num">10:30</td><td></td><td><div class="c">11 JEE-B · Ana R2</div></td><td><div class="c">11 JEE-B · Ana R2</div></td><td></td><td><div class="c">11 JEE-B · Ana R2</div></td><td></td></tr>
+              <tr><td class="num">14:00</td><td><div class="c" style="background: #E8EDF7">Doubt · Alk</div></td><td><div class="c" style="background: #E8EDF7">Doubt · Alk</div></td><td></td><td><div class="c" style="background: #E8EDF7">Doubt · Ana</div></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 style="margin: 0; font-size: 17px">Physics in CPT-4 · my batches</h2><span style="font-size: 13px; color: #5B6476">Only your subject and your students</span></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 12px">
+          <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <div class="lbl">Batch average · out of 100</div>
+            <div class="hb"><span>11 JEE-A · Alkapuri</span><div class="t"><i style="width: 61%; background: #0D2A62"></i></div><span class="num">61</span></div>
+            <div class="hb"><span>11 JEE-B · Anand</span><div class="t"><i style="width: 54%; background: #0D2A62"></i></div><span class="num">54</span></div>
+            <div class="hb"><span>All Class 11 JEE</span><div class="t"><i style="width: 52%; background: #8A93A3"></i></div><span class="num">52</span></div>
+            <div class="lbl" style="margin-top: 8px">Weakest sub-topics · % of my students right</div>
+            <div class="hb"><span>Torque</span><div class="t"><i style="width: 48%; background: #B26A00"></i></div><span class="num">48%</span></div>
+            <div class="hb"><span>Unit conversion</span><div class="t"><i style="width: 58%; background: #B26A00"></i></div><span class="num">58%</span></div>
+          </div>
+          <div style="flex: 1 1 280px; min-width: 0">
+            <div class="lbl">Students to help this week</div>
+            <table style="margin-top: 4px">
+              <tbody>
+                <tr><td>Harsh Vyas · 11 JEE-B</td><td class="num">31</td><td><span class="pill crit">2 papers below 40</span></td></tr>
+                <tr><td>Diya Kothari · 11 JEE-B</td><td class="num">36</td><td><span class="pill warn">missed 3 classes</span></td></tr>
+                <tr><td>Kabir Soni · 11 JEE-A</td><td class="num">38</td><td><span class="pill warn">dropping</span></td></tr>
+              </tbody>
+            </table>
+            <a href="#" style="display: inline-flex; min-height: 44px; align-items: center; font-weight: 600">Plan a backup for torque</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div></div></div></div><div class="base"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

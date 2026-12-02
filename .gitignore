@@ -1,0 +1,45 @@
+# ---- never in git: secrets and people's passwords ----
+backend/admin/.env
+backend/admin/logins_to_hand_out_*.csv
+backend/admin/backups/
+*.env
+!backend/admin/.env.example
+!backend/localtest/local.env
+.claude/settings.local.json
+
+# ---- the published website is its own git repository (pushed to GitHub Pages) ----
+deploy/github_pages/
+
+# ---- made by the build scripts (python build_app.py --all): rebuild instead of storing ----
+app/academics_app.html
+app/academics_app_local.html
+app/academics_app_demo.html
+deploy/app_subdomain/
+deploy/whole_site/
+deploy/*.zip
+android/build/
+android/build_app/
+iphone/app_web/
+iphone/web/
+*.apk
+*.zip
+
+# ---- local test database and load-test files ----
+backend/localtest/pgdata/
+backend/localtest/loadtest_5000.xlsx
+
+# ---- kept on this PC only: old backups, the costed proposal, scanned OMR samples, a downloaded reference copy ----
+src_backups/
+_backup_before_parents/
+design_backup_pre_links/
+design_backup_pre_theme/
+app/_*backup*/
+docs/academics/_with_omr_backup/
+IIT-Ashram-Platform-Proposal.pptx
+omr/samples/
+reference/
+
+# ---- Python / editors ----
+__pycache__/
+*.pyc
+~$*

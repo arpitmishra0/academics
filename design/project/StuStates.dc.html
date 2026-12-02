@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student · Empty, offline, loading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.ph{width:390px;box-sizing:border-box;background:#F2F4F9;font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}.blue{background:#E8F0FA;color:#2A5A94}
+.card{background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:14px}
+.top{background:#0D2A62;border-bottom:3px solid #CB3438;color:#fff;padding:10px 8px;display:flex;align-items:center;gap:4px;min-height:64px;box-sizing:border-box}
+.top h1{margin:0;font-size:18px;font-weight:700;flex:1}
+.ib{color:#fff;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none}
+.body{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;background:#E9EBEF;border-radius:10px;padding:3px;gap:3px}
+.seg a{flex:1;text-align:center;padding:8px 4px;border-radius:8px;text-decoration:none;color:#3B4458;font-weight:600;font-size:13px;min-height:20px}
+.seg a.on{background:#fff;color:#1F232C;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:12px 14px;border:1px solid #0D2A62;background:#0D2A62;color:#fff;min-height:48px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box}
+.btn.am{background:#B26A00;border-color:#B26A00}
+.btn.o{background:#fff;color:#1F232C;border-color:#C8CFDC}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.li{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #EBEEF4;text-decoration:none;color:#1F232C}
+.li:last-child{border-bottom:0}
+.li i{align-self:stretch;border-radius:2px}
+.li small{display:block;font-size:12px;color:#5B6476}
+.track{position:relative;height:8px;background:#EBEEF4;border-radius:4px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#0D2A62;border-radius:4px}
+.avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:#8A4B00}
+.tabbar{display:flex;justify-content:space-around;border-top:1px solid #DDE2EC;background:#fff;padding:6px 0 10px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5B6476;text-decoration:none;min-width:56px;min-height:44px;justify-content:center;position:relative}
+.tb.on{color:#0D2A62;font-weight:700}
+.in{border:1px solid #C8CFDC;border-radius:10px;padding:10px 12px;min-height:48px;box-sizing:border-box;font-size:15px;background:#fff;display:flex;align-items:center}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:13px;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+</style>
+</helmet>
+<div class="ph" style="height: 1240px">
+
+<div class="top"><span style="width:12px"></span><h1>Screen states</h1></div>
+<div class="body">
+  <div class="lbl">Loading · grey skeletons, never a blank screen</div>
+  <div class="card"><div style="height:14px;width:40%;background:#EBEEF4;border-radius:6px;margin-top:0px"></div><div style="height:12px;width:70%;background:#EBEEF4;border-radius:6px;margin-top:8px"></div>
+    <div style="height:56px;background:#EBEEF4;border-radius:10px;margin-top:10px"></div><div style="height:56px;background:#EBEEF4;border-radius:10px;margin-top:8px"></div></div>
+  <div class="lbl">Offline · last saved data stays usable</div>
+  <div class="card" style="background:#FEF3E2;border-color:#E8C27A;color:#8A4B00"><b>You're offline.</b> Timetable and homework saved at 08:12. Uploads wait and send when you're back. <a href="#" style="font-weight:700;color:#8A4B00">Retry</a></div>
+  <div class="lbl">Server problem</div>
+  <div class="card" style="background:#FBE6E3;border-color:#E8A39C;color:#C0392B"><b>Can't reach the server.</b> It's not your phone. Try again in a minute; your work is safe. <a href="#" style="font-weight:700;color:#C0392B">Try again</a></div>
+  <div class="lbl">Empty · say why and what next</div>
+  <div class="card" style="text-align:center;padding:22px">
+    <div style="width:48px;height:48px;border-radius:50%;background:#E3F4EA;color:#17663A;display:grid;place-items:center;margin:0 auto;font-size:22px">✓</div>
+    <b style="display:block;margin-top:8px">No homework due</b><span style="font-size:13px;color:#5B6476">New homework shows here as soon as a teacher posts it.</span>
+  </div>
+  <div class="card" style="text-align:center;padding:22px">
+    <b>Results not out yet</b><div style="font-size:13px;color:#5B6476">Unit test 3 results will show after your teacher publishes them. You'll get a notification.</div>
+  </div>
+  <div class="lbl">Success · short, then back to work</div>
+  <div style="background:#0D2A62;color:#fff;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><span>Homework submitted · 2 photos</span><a href="#" style="color:#A9B8DD;font-weight:700">Undo</a></div>
+  <div class="lbl">First sign-in · must set a new password</div>
+  <div class="card"><b>Set your own password</b><div style="font-size:13px;color:#5B6476">At least 8 characters. Not your date of birth.</div><div class="in" style="margin-top:8px">••••••••••</div><div class="track" style="margin-top:8px"><div class="fill" style="width:75%;background:#1E8A4C"></div></div><div style="font-size:12px;color:#17663A;margin-top:4px">Strong</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

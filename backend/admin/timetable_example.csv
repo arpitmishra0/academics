@@ -1,0 +1,7 @@
+class_id,day,period,start,end,subject
+XII-B-2026,Monday,1,08:00,08:45,Physics
+XII-B-2026,Monday,2,08:45,09:30,Chemistry
+XII-B-2026,Monday,3,09:30,10:15,Mathematics
+XII-B-2026,Monday,4,10:15,10:35,Break
+XII-B-2026,Monday,5,10:35,11:20,English
+XII-B-2026,Monday,6,11:20,12:05,Biology

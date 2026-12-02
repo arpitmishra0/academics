@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent · Child switcher</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}
+.kid{font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:8px 16px;border:1px solid #5B6476;background:transparent;color:#fff;min-height:44px}
+.kid.on{background:#fff;color:#1F232C;border-color:#fff}
+.card{background:#fff;border:1px solid #DDE2EC;border-radius:12px;padding:12px 14px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5B6476;text-decoration:none;min-width:56px;min-height:44px;justify-content:center}
+.tb.on{color:#0D2A62;font-weight:700}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F4F9; font-family: Roboto, system-ui, sans-serif; color: #1F232C; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #0D2A62; color: #fff; border-bottom: 3px solid #CB3438; padding: 20px 16px 16px">
+    <div style="font-size: 12px; color: #C8CFDC">Parent app · Tuesday 17 Nov</div>
+    <div role="tablist" aria-label="Choose child" style="display: flex; gap: 8px; margin-top: 10px">
+      <button class="kid on" type="button" role="tab" aria-selected="true">Kavya · Class 11</button>
+      <button class="kid" type="button" role="tab" aria-selected="false">Rohan · Class 8</button>
+    </div>
+  </div>
+  <div style="flex: 1; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center">
+      <div><div class="lbl">Today</div><div style="font-weight: 600">Present · 3 classes</div><div style="font-size: 13px; color: #5B6476">Physics, Chemistry, Maths · Anand</div></div>
+      <span class="pill good">Present</span>
+    </div>
+    <div class="card">
+      <div class="lbl">Homework</div>
+      <div style="font-weight: 600">4 subjects</div>
+      <div style="font-size: 13px; color: #5B6476">Physics: DPP-12 Q1–15 · Maths: Ex 9.3</div>
+    </div>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center"><div class="lbl">Latest result · CPT-4</div><span class="pill info">Shared by teacher</span></div>
+      <div class="num" style="font-size: 24px; margin-top: 2px">212 / 300</div>
+      <div style="font-size: 13px">Rank 12 of 140 · 4th in her batch</div>
+      <div style="font-size: 13px; color: #5B6476; margin-top: 6px">Work on: unit conversion, chemical bonding</div>
+      <a href="#" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 600">See answer key and solutions</a>
+    </div>
+    <div class="card">
+      <div class="lbl">Coming up</div>
+      <div style="font-size: 13px">Backup class · Sequences · Wed 16:00</div>
+      <div style="font-size: 13px">CPT-5 · Sat 21 Nov · OMR · see syllabus</div>
+      <div style="font-size: 13px">School exam 4 Dec · practice class on 2 Dec</div>
+    </div>
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center">
+      <div><div class="lbl">Notices</div><div style="font-size: 13px">Diwali holidays · timings change Monday</div></div>
+      <span class="pill warn">2 new</span>
+    </div>
+  </div>
+  <nav aria-label="Parent app" style="display: flex; justify-content: space-around; border-top: 1px solid #DDE2EC; background: #fff; padding: 6px 0 10px">
+    <a class="tb" href="DashParent.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a>
+    <a class="tb on" href="Parent.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Results</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Timetable</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>Notices</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

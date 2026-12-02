@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark · Student home · blocks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;color-scheme:dark}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#A9BCEB}a:hover{color:#C9D6F5}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9AA4BA;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#3B1C19;color:#F07467}.warn{background:#3A2A12;color:#F0A640}.good{background:#163124;color:#5BCB8A}.info{background:#1B2A4E;color:#A9BCEB}.gray{background:#1E2940;color:#C3CAD9}
+.blk{background:#131C31;border:1px solid #26324D;border-radius:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff}
+.bh h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.bh a{color:#fff;font-weight:600;font-size:13px;min-height:32px;display:inline-flex;align-items:center}
+.bb{padding:10px 14px 12px}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;padding:6px 0;min-height:44px;font-size:12px;color:#9AA4BA;text-decoration:none;border:1px solid transparent;justify-content:center}
+.day b{font-size:15px;color:#E6EAF3}
+.day.on{background:#2B4C8C;color:#1B2A4E}.day.on b{color:#fff}
+.tl{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #1E2940}
+.tl:last-child{border-bottom:0}
+.tl .t{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:#9AA4BA;padding-top:1px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.hwi{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #4A3818}
+.hwi:last-child{border-bottom:0}
+.hwi i{align-self:stretch;border-radius:2px}
+.hwi small{display:block;font-size:12px;color:#9AA4BA}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 12px;border:1px solid #B26A00;background:#B26A00;color:#fff;min-height:40px;cursor:pointer}
+.btn.o{background:#131C31;color:#F0A640}
+.tile{background:#131C31;border:1px solid #26324D;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#E6EAF3;min-height:88px;box-sizing:border-box}
+.tile b{font-size:20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:500}
+.tile span{font-size:12px;color:#9AA4BA}
+.track{position:relative;height:8px;background:#1E2940;border-radius:4px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#2B4C8C;border-radius:4px}
+.avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:#F0A640}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#9AA4BA;text-decoration:none;min-width:56px;min-height:44px;justify-content:center}
+.tb.on{color:#A9BCEB;font-weight:700}
+
+.dev{width:390px;height:844px}
+.scr{width:390px;height:844px;border-radius:30px;overflow:hidden;position:relative;background:#0B1222;box-shadow:0 0 0 1px #26324D,0 18px 40px rgba(13,42,98,.16)}
+.sbar{height:47px;background:#0A1F4A;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 15px/1 Roboto,system-ui,sans-serif;position:relative}
+.isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#E6EAF3;opacity:.85;pointer-events:none}
+.scroll{overflow-y:auto !important;min-height:0;scrollbar-width:none}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div class="dev"><div class="scr">
+<div class="sbar"><span>9:41</span><span class="isl"></span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 00-4.4 0zM3.4 6.4a6.6 6.6 0 019.2 0l-1.4 1.7a4.4 4.4 0 00-6.4 0zM.6 3.3a10.6 10.6 0 0114.8 0L14 5a8.4 8.4 0 00-12 0z" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+<div style="width: 390px; height: 797px; box-sizing: border-box; background: #0B1222; font-family: Roboto, system-ui, sans-serif; color: #E6EAF3; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #0A1F4A; color: #fff; border-bottom: 3px solid #CB3438; padding: 18px 16px 16px; display: flex; justify-content: space-between; align-items: flex-start">
+    <div><div style="font-size: 12px; color: #AEB8CC">Tuesday 17 Nov · 10:42</div><div style="font-size: 22px; font-weight: 700">Hi Kavya</div><div style="font-size: 13px; color: #AEB8CC">11 JEE · Batch 11 JEE-A · Anand</div></div>
+    <a href="PhoneDark_StuNotices.dc.html" aria-label="Updates, 2 new" style="color: #fff; position: relative; min-width: 44px; min-height: 44px; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span style="position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #E8A317"></span></a>
+  </div>
+
+  <div class="scroll" style="flex: 1; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <!-- TIMETABLE block (pinned, L) -->
+    <section class="blk" aria-label="Timetable" style="border: 2px solid #2B4C8C">
+      <div class="bh" style="background: #2B4C8C">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</h2>
+        <a href="PhoneDark_StuTimetable.dc.html">Full week →</a>
+      </div>
+      <div style="background: #1B2A4E; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+        <div><div class="lbl" style="color: #A9BCEB">Now · till 11:15</div><div style="font-size: 18px; font-weight: 700">Chemistry · Room 2</div><div style="font-size: 13px; color: #C3CAD9">S. Iyer · Chemical bonding</div></div>
+        <div style="text-align: right; font-size: 13px"><div class="lbl">Next</div><b>11:15</b><br>Maths · R3</div>
+      </div>
+      <div class="bb">
+        <div role="tablist" aria-label="Day" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+          <a class="day" href="#" role="tab">Mon<b>16</b></a>
+          <a class="day on" href="#" role="tab" aria-selected="true">Tue<b>17</b></a>
+          <a class="day" href="#" role="tab">Wed<b>18</b></a>
+          <a class="day" href="#" role="tab">Thu<b>19</b></a>
+          <a class="day" href="#" role="tab">Fri<b>20</b></a>
+          <a class="day" href="#" role="tab" style="border-color: #6B2E2A">Sat<b>21</b><span style="color: #F07467; font-size: 10px; font-weight: 700">TEST</span></a>
+        </div>
+        <div style="margin-top: 6px">
+          <div class="tl" style="opacity: .55"><span class="t">08:00</span><div><span class="dot" style="background: #9AA4BA"></span><b>Physics</b> · R. Desai · R3</div></div>
+          <div class="tl"><span class="t">10:30</span><div><span class="dot" style="background: #2B4C8C"></span><b>Chemistry</b> · S. Iyer · R2 <span class="pill info">Now</span></div></div>
+          <div class="tl"><span class="t">11:15</span><div><span class="dot" style="background: #6F9BE0"></span><b>Maths</b> · M. Shah · R3</div></div>
+          <div class="tl"><span class="t">14:00</span><div><span class="dot" style="background: #5BCB8A"></span><b>Doubt counter</b> · R1<div style="font-size: 12px; color: #9AA4BA">Physics till 15:30 · Maths till 15:00</div></div></div>
+          <div class="tl" style="background: #2E2210; margin: 0 -14px; padding-left: 14px; padding-right: 14px"><span class="t">16:00</span><div><span class="dot" style="background: #B26A00"></span><b>Backup: Sequences</b> · P. Rao · R2<div style="font-size: 12px; color: #F0A640">For the class you missed on 16 Nov</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOMEWORK block (pinned, L) -->
+    <section class="blk" aria-label="Homework" style="border: 2px solid #B26A00">
+      <div class="bh" style="background: #B26A00">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg>Homework</h2>
+        <a href="PhoneDark_StuHomework.dc.html" class="pill" style="background: #131C31; color: #F0A640; text-decoration: none">3 due →</a>
+      </div>
+      <div style="background: #3A2A12; padding: 10px 14px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span><b>This week</b> · 4 of 7 done</span><span class="num">57%</span></div>
+        <div class="track" style="margin-top: 6px; background: #4A3818" role="img" aria-label="4 of 7 homework done"><div class="fill" style="width: 57%; background: #B26A00"></div></div>
+      </div>
+      <div class="bb" style="padding-top: 2px">
+        <div class="hwi"><i style="background: #6F9BE0"></i><div><b>Maths · Sequences worksheet</b><small>Q1–20 · M. Shah · <span style="color: #F07467; font-weight: 600">due tomorrow 08:00</span></small></div><button class="btn" type="button">Upload</button></div>
+        <div class="hwi"><i style="background: #2B4C8C"></i><div><b>Chemistry · Hybridisation set</b><small>12 questions · S. Iyer · due Fri 20 Nov · <span class="pill warn" style="font-size: 11px">half done</span></small></div><button class="btn o" type="button">Continue</button></div>
+        <div class="hwi"><i style="background: #9AA4BA"></i><div><b>Physics · Torque DPP-7</b><small>R. Desai · due Sat 21 Nov</small></div><button class="btn o" type="button">Open</button></div>
+        <div class="hwi" style="opacity: .8"><i style="background: #5BCB8A"></i><div><b>Physics · DPP-6</b><small>Checked by R. Desai · "neat work, recheck Q7"</small></div><span class="pill good">18/20</span></div>
+      </div>
+    </section>
+
+    <!-- small blocks, S size, 2 columns -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+      <a class="tile" href="PhoneDark_StuTests.dc.html"><span class="lbl">Next test</span><b style="font-family: Roboto, sans-serif; font-size: 16px; font-weight: 700">CPT-5 · Sat</b><span>09:00 · OMR · in 4 days</span></a>
+      <a class="tile" href="PhoneDark_StuResult.dc.html"><span class="lbl">Last score</span><b>212/300</b><span>CPT-4 · rank 4 in batch</span></a>
+      <div class="tile"><span class="lbl">Attendance · Nov</span><b>94%</b><span>1 class missed · backup set</span></div>
+      <a class="tile" href="PhoneDark_StuNotices.dc.html"><span class="lbl">Notices</span><b>2 new</b><span>Sat test seating · holiday</span></a>
+    </div>
+
+    <!-- L block: subject bars -->
+    <a class="blk" href="PhoneDark_StuResult.dc.html" style="padding: 12px 14px; text-decoration: none; color: #E6EAF3; display: block">
+      <div style="display: flex; justify-content: space-between"><span class="lbl">CPT-4 by subject · out of 100</span><span style="font-size: 12px; color: #A9BCEB; font-weight: 600">Analysis →</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; font-size: 13px">
+        <div><div style="display: flex; justify-content: space-between"><b>Physics</b><span class="num">78</span></div><div class="track" style="margin-top: 4px"><div class="fill" style="width: 78%"></div><div class="avg" style="left: 52%"></div></div></div>
+        <div><div style="display: flex; justify-content: space-between"><b>Chemistry</b><span class="num">62</span></div><div class="track" style="margin-top: 4px"><div class="fill" style="width: 62%; background: #B26A00"></div><div class="avg" style="left: 55%"></div></div></div>
+        <div><div style="display: flex; justify-content: space-between"><b>Maths</b><span class="num">72</span></div><div class="track" style="margin-top: 4px"><div class="fill" style="width: 72%"></div><div class="avg" style="left: 48%"></div></div></div>
+      </div>
+      <div style="font-size: 12px; color: #9AA4BA; margin-top: 6px">Brown tick: class average</div>
+    </a>
+
+    <!-- L block: teacher note -->
+    <section class="blk" style="padding: 12px 14px; background: #152038; border-color: #2E4170">
+      <div class="lbl">From your teacher · R. Desai</div>
+      <p style="margin: 4px 0 0">Chemistry has dropped three papers in a row. Finish the hybridisation set before Saturday.</p>
+    </section>
+
+    <div style="text-align: center; font-size: 12px; color: #9AA4BA">Timetable and Homework are pinned by your institute · <a href="#">Edit my blocks</a></div>
+  </div>
+
+  <nav aria-label="Student app" style="display: flex; justify-content: space-around; border-top: 1px solid #26324D; background: #131C31; padding: 6px 0 10px">
+    <a class="tb on" href="PhoneDark_LegoStudent.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a>
+    <a class="tb" href="PhoneDark_StuTimetable.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</a>
+    <a class="tb" href="PhoneDark_StuHomework.dc.html" style="position: relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg>Homework<span style="position: absolute; top: 2px; right: 12px; min-width: 16px; height: 16px; border-radius: 8px; background: #B26A00; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center">3</span></a>
+    <a class="tb" href="PhoneDark_StuTests.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Tests</a>
+    <a class="tb" href="PhoneDark_StuMe.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+  </nav>
+</div>
+<div class="home"></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

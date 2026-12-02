@@ -1,0 +1,23 @@
+<!-- ======================= BATCHES AND STUDENTS ======================= -->
+<section id="tab-people" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Batches</h2><button class="btn" id="bNew">+ New batch</button></div>
+    <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, generate the timetable again.</p>
+    <p class="note" id="peopleMsg"></p>
+    <div class="tw" id="batchList"></div>
+  </div>
+  <div class="card" id="batchForm" hidden></div>
+  <div class="card" id="loginsCard" hidden></div>
+  <div class="card">
+    <h2>Teachers and their batches</h2>
+    <p class="muted">Each teacher teaches only the batches and subjects assigned to them in the batches' weekly plans (and combined classes). The timetable never gives a lecture to anyone else; to change a teacher, edit the batch.</p>
+    <div class="tw" id="teacherBatches"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Students</h2>
+      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button></div></div>
+    <div id="studentForm"></div>
+    <div class="tw" id="studentList"></div>
+  </div>
+</section>
+

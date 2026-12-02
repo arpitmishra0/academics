@@ -1,0 +1,1 @@
+[["Sign in", ["StuLogin"]], ["Student app", ["LegoStudent", "StuTimetable", "StuHomework", "StuHomeworkDetail", "StuTests", "StuResult", "StuSolutions", "StuNotices", "StuMe", "StuStates"]], ["Parent app", ["LegoParent", "AddChild", "AddChildDone", "Parent"]], ["Teacher app", ["LegoFaculty", "TeacherDay", "Attendance"]]]

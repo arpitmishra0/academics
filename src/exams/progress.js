@@ -1,0 +1,21 @@
+/* progress over tests: the student's % and the class average */
+function progressCard(rs){const pts=rs.filter(x=>!x.me.ab);if(pts.length<2)return'';const avgOn=visOn('ClassAvg'),best=Math.max(...pts.map(p=>p.me.pct));
+  const W=520,H=190,L=34,Rr=12,T=14,B=34,n=pts.length,x=i=>L+(n===1?0:i*(W-L-Rr)/(n-1)),y=v=>T+(100-v)*(H-T-B)/100;
+  const me=pts.map((p,i)=>[x(i),y(p.me.pct)]),av=pts.map((p,i)=>[x(i),y(p.res.avg*100/p.res.max)]),path=a=>a.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  return`<div class="card"><h2>${tr('Trend')}</h2><p class="muted"><span class="chip" style="background:var(--primary)"></span>Score % ${avgOn?`&nbsp; <span class="chip" style="background:var(--muted)"></span>${tr('Batch average')}`:''} &nbsp; <span class="chip" style="background:var(--gold)"></span>Best</p>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto" role="img" aria-label="Score per test">
+    ${[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="var(--muted)">${v}</text>`).join('')}
+    ${avgOn?`<path d="${path(av)}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.5"/>`:''}<path d="${path(me)}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${me.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${pts[i].me.pct===best?5.5:4}" fill="${pts[i].me.pct===best?'var(--gold)':'var(--surface)'}" stroke="var(--primary)" stroke-width="2"/><text x="${q[0]}" y="${q[1]-8}" font-size="11" text-anchor="middle" fill="var(--ink)">${pts[i].me.pct.toFixed(0)}</text><text x="${q[0]}" y="${H-12}" font-size="10" text-anchor="middle" fill="var(--muted)">${esc(pts[i].e.name.replace(/\s*\(.*\)/,'').slice(0,18))}</text>`).join('')}</svg></div>`;}
+
+/* logins card for admins (Batches & students tab): reset passwords, unlock */
+function renderLogins(){if(LIVE)return liveLogins();const el=$('#loginsCard');if(!el)return;if(!canEdit()){el.hidden=true;return;}el.hidden=false;const sa=SESSION&&SESSION.role==='sa',L=store.get('acLock')||{};
+  const lk=k=>{const x=L[k];return x&&x.until&&x.until>Date.now()?'<span class="tag t-bad">locked</span>':'';};
+  el.innerHTML=`<h2>Logins</h2><p class="muted">Students sign in with roll number + date of birth (DDMMYYYY) until they choose their own password; parents with their mobile number and a one-time code; staff with an ID and password. Five wrong tries lock a login for ${LOCK_MIN} minutes.</p>
+    <div class="cols"><div class="tw"><table class="list"><tr><th>Staff</th><th>ID</th><th>Role</th><th></th></tr>${DATA.staff.map((x,i)=>`<tr><td>${esc(x.name)} ${lk('staff:'+x.login.toLowerCase())}</td><td>${esc(x.login)}</td><td>${x.role==='sa'?'Super Admin':x.role==='ca'?'Centre Admin':'Teacher'}</td><td>${sa||x.role.startsWith('t:')?`<button class="btn ghost" data-rs="${i}">Reset password</button>`:''}</td></tr>`).join('')}</table></div>
+    <div class="tw"><table class="list"><tr><th>Student</th><th>Roll</th><th>Password</th><th></th></tr>${activeStudents().slice(0,100).map(s=>`<tr><td>${esc(s.name)} ${lk('student:'+s.roll.toLowerCase())}</td><td>${esc(s.roll)}</td><td>${s.pw?'own':s.dob?'date of birth':'<span class="tag t-warn">no date of birth</span>'}</td><td><button class="btn ghost" data-rd="${s.id}">Reset to date of birth</button></td></tr>`).join('')}</table></div></div>
+    <p class="note" id="lgAdm"></p>`;
+  const unlock=k=>{const M=store.get('acLock')||{};delete M[k];store.set('acLock',M);};
+  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const x=DATA.staff[+b.dataset.rs],np='Tmp'+Math.floor(10000+Math.random()*89999);x.pw=np;unlock('staff:'+x.login.toLowerCase());save();renderLogins();$('#lgAdm').innerHTML=`${esc(x.name)}: temporary password <b>${np}</b>. Give it to them in person; they change it after signing in.`;});
+  document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const s=DATA.students.find(z=>z.id===b.dataset.rd);delete s.pw;unlock('student:'+s.roll.toLowerCase());save();renderLogins();$('#lgAdm').textContent=s.dob?`${s.name} can sign in with the date of birth again (${dobPw(s)}).`:`${s.name} has no date of birth on record; add it in the student's details first.`;});}
+

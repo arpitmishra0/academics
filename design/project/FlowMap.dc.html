@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the screens connect</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+.card{position:absolute;box-sizing:border-box;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;color:#1F232C;border:1px solid #DDE2EC;background:#fff}
+.card b{font-size:16px}
+.card span{font-size:13px;color:#5B6476}
+.card .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.card .f{font-family:ui-monospace,monospace;font-size:12px}
+.start{background:#0D2A62;border-color:#0D2A62;color:#fff}.start span{color:#C8CFDC}.start b{font-size:22px}
+.role{background:#F5F7FB}
+.dash{background:#E8EDF7;border-color:#0D2A62}
+.scr b{font-size:14px}
+a.card:hover{box-shadow:0 0 0 2px #0D2A62}
+</style>
+</helmet>
+<div style="position: relative; width: 2480px; height: 1260px; background: #F2F4F9; font-family: Roboto, system-ui, sans-serif; color: #1F232C; font-size: 14px; line-height: 1.4; overflow: hidden">
+  <div style="position: absolute; left: 40px; top: 32px; right: 40px">
+    <h1 style="margin: 0; font-size: 28px">How the screens connect</h1>
+    <p style="margin: 6px 0 0; color: #5B6476; max-width: 1100px">Login decides the role, the role opens its dashboard, and the dashboard menu opens only the screens that role can use. Click any box to jump to that screen.</p>
+  </div>
+  <div style="position: absolute; left: 260px; top: 118px" class="hd">ROLE</div>
+  <div style="position: absolute; left: 600px; top: 118px">DASHBOARD</div>
+  <div style="position: absolute; left: 1000px; top: 118px">SCREENS IT OPENS</div>
+<a class="card start" href="Start.dc.html" style="left:40px;top:510px;width:170px;height:300px"><span class="k">Entry</span><b>Start</b><span>Login decides the role</span></a>
+<svg style="position:absolute;left:234px;top:206px" width="2" height="850" aria-hidden="true"><line x1="1" y1="0" x2="1" y2="850" stroke="#5B6476" stroke-width="2"/></svg>
+<svg style="position:absolute;left:210px;top:652px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-1)"/></svg>
+<svg style="position:absolute;left:235px;top:198px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-2)"/></svg>
+<div class="card role" style="left:260px;top:150px;width:240px;height:112px"><span class="k">Role</span><b>Super Admin</b><span>Management · all 4 centres</span></div>
+<svg style="position:absolute;left:500px;top:198px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-3)"/></svg>
+<a class="card dash" href="DashSuperAdmin.dc.html" style="left:600px;top:150px;width:280px;height:112px"><span class="k">Dashboard</span><b>Super Admin dashboard</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:198px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-4)"/></svg>
+<a class="card scr" href="Main.dc.html" style="left:1000px;top:166px;width:170px;height:80px"><b>Ops board</b><span class="f">Main</span></a>
+<a class="card scr" href="Timetable.dc.html" style="left:1184px;top:166px;width:170px;height:80px"><b>Timetable</b><span class="f">Timetable</span></a>
+<a class="card scr" href="Notices.dc.html" style="left:1368px;top:166px;width:170px;height:80px"><b>Notices</b><span class="f">Notices</span></a>
+<a class="card scr" href="Student360.dc.html" style="left:1552px;top:166px;width:170px;height:80px"><b>Student 360</b><span class="f">Student360</span></a>
+<a class="card scr" href="Exams.dc.html" style="left:1736px;top:166px;width:170px;height:80px"><b>Exam setup</b><span class="f">Exams</span></a>
+<a class="card scr" href="TestAnalysis.dc.html" style="left:1920px;top:166px;width:170px;height:80px"><b>Test analysis</b><span class="f">TestAnalysis</span></a>
+<a class="card scr" href="CRM.dc.html" style="left:2104px;top:166px;width:170px;height:80px"><b>Admissions CRM</b><span class="f">CRM</span></a>
+<svg style="position:absolute;left:235px;top:368px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-5)"/></svg>
+<div class="card role" style="left:260px;top:320px;width:240px;height:112px"><span class="k">Role</span><b>Centre Admin</b><span>Own centre only</span></div>
+<svg style="position:absolute;left:500px;top:368px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-6)"/></svg>
+<a class="card dash" href="DashCentreAdmin.dc.html" style="left:600px;top:320px;width:280px;height:112px"><span class="k">Dashboard</span><b>Centre Admin dashboard</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:368px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-7)"/></svg>
+<a class="card scr" href="Timetable.dc.html" style="left:1000px;top:336px;width:170px;height:80px"><b>Timetable</b><span class="f">Timetable</span></a>
+<a class="card scr" href="Notices.dc.html" style="left:1184px;top:336px;width:170px;height:80px"><b>Notices</b><span class="f">Notices</span></a>
+<a class="card scr" href="Student360.dc.html" style="left:1368px;top:336px;width:170px;height:80px"><b>Student 360</b><span class="f">Student360</span></a>
+<a class="card scr" href="Exams.dc.html" style="left:1552px;top:336px;width:170px;height:80px"><b>Exam setup · publish</b><span class="f">Exams</span></a>
+<a class="card scr" href="CRM.dc.html" style="left:1736px;top:336px;width:170px;height:80px"><b>Admissions CRM</b><span class="f">CRM</span></a>
+<svg style="position:absolute;left:235px;top:538px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-8)"/></svg>
+<div class="card role" style="left:260px;top:490px;width:240px;height:112px"><span class="k">Role</span><b>Faculty</b><span>Own classes and subject</span></div>
+<svg style="position:absolute;left:500px;top:538px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-9)"/></svg>
+<a class="card dash" href="DashFaculty.dc.html" style="left:600px;top:490px;width:280px;height:112px"><span class="k">Dashboard</span><b>Faculty dashboard</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:538px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-10)"/></svg>
+<a class="card scr" href="TeacherDay.dc.html" style="left:1000px;top:506px;width:170px;height:80px"><b>Phone · My day</b><span class="f">TeacherDay</span></a>
+<a class="card scr" href="Attendance.dc.html" style="left:1184px;top:506px;width:170px;height:80px"><b>Phone · Attendance</b><span class="f">Attendance</span></a>
+<a class="card scr" href="Timetable.dc.html" style="left:1368px;top:506px;width:170px;height:80px"><b>Timetable</b><span class="f">Timetable</span></a>
+<a class="card scr" href="TestAnalysis.dc.html" style="left:1552px;top:506px;width:170px;height:80px"><b>Test analysis</b><span class="f">TestAnalysis</span></a>
+<a class="card scr" href="Exams.dc.html" style="left:1736px;top:506px;width:170px;height:80px"><b>Exam setup</b><span class="f">Exams</span></a>
+<a class="card scr" href="Student360.dc.html" style="left:1920px;top:506px;width:170px;height:80px"><b>My students</b><span class="f">Student360</span></a>
+<svg style="position:absolute;left:235px;top:708px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-11)"/></svg>
+<div class="card role" style="left:260px;top:660px;width:240px;height:112px"><span class="k">Role</span><b>Student</b><span>Own batch and results</span></div>
+<svg style="position:absolute;left:500px;top:708px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-12)"/></svg>
+<a class="card dash" href="LegoStudent.dc.html" style="left:600px;top:660px;width:280px;height:112px"><span class="k">Dashboard</span><b>Student home · blocks</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:708px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-13)"/></svg>
+<a class="card scr" href="StuTests.dc.html" style="left:1000px;top:676px;width:170px;height:80px"><b>Tests and analysis</b><span class="f">TestAnalysis</span></a>
+<svg style="position:absolute;left:235px;top:878px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-14)"/></svg>
+<div class="card role" style="left:260px;top:830px;width:240px;height:112px"><span class="k">Role</span><b>Parent</b><span>Each child, one login</span></div>
+<svg style="position:absolute;left:500px;top:878px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-15)"/></svg>
+<a class="card dash" href="LegoParent.dc.html" style="left:600px;top:830px;width:280px;height:112px"><span class="k">Dashboard</span><b>Parent home · blocks</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:878px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-16)"/></svg>
+<a class="card scr" href="Parent.dc.html" style="left:1000px;top:846px;width:170px;height:80px"><b>Child switcher · results</b><span class="f">Parent</span></a>
+<svg style="position:absolute;left:235px;top:1048px;overflow:visible" width="25" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="23" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-17)"/></svg>
+<div class="card role" style="left:260px;top:1000px;width:240px;height:112px"><span class="k">Role</span><b>Counselor</b><span>Own leads only</span></div>
+<svg style="position:absolute;left:500px;top:1048px;overflow:visible" width="100" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="98" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-18)"/></svg>
+<a class="card dash" href="DashCounselor.dc.html" style="left:600px;top:1000px;width:280px;height:112px"><span class="k">Dashboard</span><b>Counselor dashboard</b><span>Opens on login</span></a>
+<svg style="position:absolute;left:880px;top:1048px;overflow:visible" width="120" height="16" aria-hidden="true"><defs><marker id="dc-arrow-head-filled-19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6476"/></marker></defs><line x1="0" y1="8" x2="118" y2="8" stroke="#5B6476" stroke-width="2" marker-end="url(#dc-arrow-head-filled-19)"/></svg>
+<a class="card scr" href="CRM.dc.html" style="left:1000px;top:1016px;width:170px;height:80px"><b>Admissions CRM</b><span class="f">CRM</span></a>
+<a class="card scr" href="LegoBuilder.dc.html" style="left:2288px;top:166px;width:170px;height:80px;border-color:#B26A00"><b>Dashboard builder</b><span class="f">LegoBuilder</span></a>
+<a class="card scr" href="DashStudent.dc.html" style="left:1184px;top:676px;width:170px;height:80px"><b>Earlier version</b><span class="f">DashStudent</span></a>
+<a class="card scr" href="DashParent.dc.html" style="left:1184px;top:846px;width:170px;height:80px"><b>Earlier version</b><span class="f">DashParent</span></a>
+<a class="card scr" href="LegoFaculty.dc.html" style="left:2104px;top:506px;width:170px;height:80px;border-color:#B26A00"><b>Phone home · blocks</b><span class="f">LegoFaculty</span></a>
+<a class="card scr" href="AddChild.dc.html" style="left:1368px;top:846px;width:170px;height:80px;border-color:#4C7FC0"><b>Add a child</b><span class="f">AddChild</span></a>
+<a class="card scr" href="StuTimetable.dc.html" style="left:1368px;top:676px;width:170px;height:80px;border-color:#0D2A62"><b>Timetable</b><span class="f">StuTimetable</span></a>
+<a class="card scr" href="StuHomework.dc.html" style="left:1552px;top:676px;width:170px;height:80px;border-color:#B26A00"><b>Homework</b><span class="f">StuHomework</span></a>
+<a class="card scr" href="StuSpec.dc.html" style="left:1736px;top:676px;width:170px;height:80px;border-color:#0D2A62"><b>Design system</b><span class="f">StuSpec</span></a>
+  <div style="position: absolute; left: 40px; bottom: 32px; right: 40px; display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; color: #3B4458">
+    <span><b>Shared data, no double entry:</b> a timetable entry shows on Timetable, both teacher screens, the student and parent dashboards and Notices.</span>
+    <span><b>Exams → results:</b> Exam setup (online, OMR, written; all or chosen batches) feeds Test analysis, Student 360 and the student and parent dashboards.</span>
+    <span><b>Attendance:</b> a mark on the teacher phone feeds Student 360, the ops board and the parent dashboard.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2480,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+subject,question,option_a,option_b,option_c,option_d,answer,solution
+Physics,"A convex lens has f = +50 cm. Its power is:",+0.5 D,+2 D,-2 D,+5 D,B,"P = 1/f with f in metres | P = 1/0.5 = +2 D"
+Chemistry,"pH of 0.001 M HCl is:",1,2,3,11,C,"HCl is a strong acid, so [H+] = 10^-3 M | pH = -log[H+] = 3"
+Mathematics,"If |A| = 4 for a 3x3 matrix A, then |adj A| is:",4,8,16,64,C,"|adj A| = |A|^(n-1) | n = 3, so 4^2 = 16"
+Biology,"The functional unit of the kidney is the:",Neuron,Nephron,Alveolus,Villus,B,"Filtration, reabsorption and secretion happen in the nephron"

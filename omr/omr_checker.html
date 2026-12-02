@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMR Checker</title>
+<style>
+:root{--navy:#0D2A62;--red:#CB3438;--bg:#F2F4F9;--surface:#fff;--ink:#1F232C;--muted:#5B6476;--line:#DDE2EC;--ok:#1E7B4A;--bad:#CB3438;--warn:#B26A00;--chip:#E8EDF7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--chip:#1C2742}}
+:root[data-theme="dark"]{--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--chip:#1C2742}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:12px 20px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+header b{font-size:17px}
+header .sub{color:#C8CFDC;font-size:13px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:#fff;color:#0D2A62;font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+section{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+h2,h3{margin:0 0 8px;font-size:17px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;min-height:38px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+select,input[type=number]{padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]{width:66px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tcard img{width:100%;border-radius:6px;border:1px solid var(--line);background:#fff;display:block;margin-bottom:10px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+textarea{width:100%;font:14px/1.6 "JetBrains Mono",Consolas,monospace;letter-spacing:.08em;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.n{font-family:"JetBrains Mono",Consolas,monospace}
+tr.pick{cursor:pointer}
+tr.pick:hover td,tr.cur td{background:var(--chip)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.t-ok{background:rgba(30,123,74,.14);color:var(--ok)}
+.t-warn{background:rgba(178,106,0,.15);color:var(--warn)}
+.t-bad{background:rgba(203,52,56,.14);color:var(--bad)}
+canvas#view{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;background:#222}
+.flag{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.flag.done{color:var(--muted);text-decoration:line-through}
+.flags{max-height:260px;overflow:auto}
+.big{font-size:26px;font-weight:700;font-family:Poppins,Roboto,sans-serif}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:10px;font-size:12px;color:var(--muted)}
+.legend i{width:12px;height:12px;border-radius:50%;border:2.5px solid}
+.sec{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+#keyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:10px;max-height:260px;overflow:auto}
+#keyGrid div{font:12px "JetBrains Mono",Consolas,monospace;background:var(--chip);border-radius:6px;padding:3px 6px}
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header,main{display:none!important}
+  #printSheet{display:block}
+  #printSheet svg{width:210mm;height:297mm;display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <b>OMR checker</b><span class="sub">Prototype · runs in this browser, scans are not uploaded anywhere</span>
+  <nav><button data-t="sheet" class="on">1 · Sheet types</button><button data-t="key">2 · Answer key</button><button data-t="check">3 · Check scans</button></nav>
+</header>
+<main>
+<section id="tab-sheet">
+  <div class="card">
+    <h2>Sheet types the checker knows</h2>
+    <p class="muted">Each sheet type is a stencil: the exact position of every circle, taken from the sheet's own print file. The corner markers line a scan up with the stencil. The checker also tells the sheet types apart by themselves, and turns sheets that were scanned upside down.</p>
+  </div>
+  <div class="cards" id="tplCards"></div>
+</section>
+
+<section id="tab-key" hidden>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Answer key for</h2><select id="keyTpl"></select><button class="btn ghost" id="keyClear">Clear key</button></div>
+    <p class="muted" id="mcqHelp"></p>
+    <textarea id="keyMcq" rows="4" spellcheck="false" placeholder="ABCD ABCD …"></textarea>
+    <div id="numBox" hidden style="margin-top:12px">
+      <p class="muted" id="numHelp"></p>
+      <textarea id="keyNum" rows="3" spellcheck="false" placeholder="21=12, 22=-3, 23=4.5, 24=3/4, 25=100"></textarea>
+    </div>
+    <p id="keyInfo" class="muted" style="margin-top:6px"></p>
+    <div class="row">
+      <span>Multiple choice:</span><label>right <input id="mc" type="number"></label><label>wrong <input id="mw" type="number"></label>
+      <span id="numMarks" class="row"><span style="margin-left:14px">Numeric:</span><label>right <input id="mnc" type="number"></label><label>wrong <input id="mnw" type="number"></label></span>
+      <span class="muted">Blank or more than one answer: 0</span>
+    </div>
+    <div id="keyGrid"></div>
+  </div>
+</section>
+
+<section id="tab-check" hidden>
+  <div class="card row">
+    <label>Sheet type <select id="tplSel"></select></label>
+    <label class="btn">Add scans (JPG, PNG or PDF)<input type="file" id="files" accept="image/*,application/pdf" multiple hidden></label>
+    <button class="btn ghost" id="demo">Make demo phone photos</button>
+    <button class="btn ghost" id="csv">Export results (CSV)</button>
+    <button class="btn ghost" id="clear">Clear list</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <div class="card tw">
+    <table id="tbl"><thead><tr><th>#</th><th>File</th><th>Sheet</th><th>Roll</th><th>Details</th><th>Right</th><th>Wrong</th><th>Blank</th><th>Score</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="grid2" id="detail" hidden>
+    <div class="card"><canvas id="view"></canvas>
+      <div class="legend" style="margin-top:8px"><span><i style="border-color:#1E9E5A"></i>right</span><span><i style="border-color:#E23B3F"></i>wrong</span><span><i style="border-color:#1E9E5A;border-style:dashed"></i>correct answer</span><span><i style="border-color:#2F6FE0"></i>roll / details / no key</span><span><i style="border-color:#F29F05;border-radius:3px"></i>check this</span></div>
+      <p class="muted" style="margin:6px 0 0">Click a circle to set or clear it. That item then counts as checked.</p>
+    </div>
+    <div class="card" id="side"></div>
+  </div>
+</section>
+</main>
+<div id="printSheet"></div>
+
+<script src="omr_templates.js"></script>
+<script>
+const OPTS=['A','B','C','D'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- our own 60-question sheet (drawn here, same format as the others) ---------- */
+function ownGroups(){
+  const G=[];
+  for(let c=0;c<6;c++){const o=[];for(let d=0;d<10;d++)o.push([22+c*7,66+d*6.2,String(d),0]);G.push({t:'f',f:'roll',i:c,o});}
+  G.push({t:'f',f:'set',i:0,o:OPTS.map((v,k)=>[74,66+k*6.2,v,0])});
+  for(let q=0;q<60;q++){const b=Math.floor(q/15),r=q%15;G.push({t:'q',n:q+1,o:OPTS.map((v,k)=>[30+b*46+k*7,145+r*8.6,v,0])});}
+  return G;
+}
+function ownSVG(G){
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" font-family="Arial,Helvetica,sans-serif"><rect width="210" height="297" fill="#fff"/>`;
+  for(const [x,y] of [[15,15],[195,15],[15,282],[195,282]])s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#000"/>`;
+  s+=`<rect x="90" y="13" width="30" height="4" fill="#000"/>`;
+  s+=`<text x="18.5" y="31" font-size="6.5" font-weight="700" fill="#0D2A62">OMR answer sheet</text>`;
+  s+=`<text x="18.5" y="37.5" font-size="3" fill="#333">Use a dark pencil or a black ball pen. Fill one circle fully for each question.</text>`;
+  s+=`<text x="18.5" y="42" font-size="3" fill="#333">Do not fold, staple or write near the black squares.</text>`;
+  s+=`<rect x="100" y="48" width="95" height="74" rx="2" fill="none" stroke="#0D2A62" stroke-width="0.3"/>`;
+  ['Name','Batch','Test','Date','Signature'].forEach((t,i)=>{const y=60+i*13;s+=`<text x="104" y="${y}" font-size="3.2" fill="#333">${t}</text><line x1="124" y1="${y+0.8}" x2="191" y2="${y+0.8}" stroke="#999" stroke-width="0.25"/>`;});
+  s+=`<text x="18.5" y="51.5" font-size="3.4" font-weight="700" fill="#0D2A62">Roll number</text>`;
+  for(let c=0;c<6;c++)s+=`<rect x="${19+c*7}" y="54" width="6" height="7" fill="none" stroke="#666" stroke-width="0.25"/>`;
+  s+=`<text x="71" y="51.5" font-size="3.4" font-weight="700" fill="#0D2A62">Set</text><text x="18.5" y="137" font-size="3.4" font-weight="700" fill="#0D2A62">Answers</text>`;
+  for(let b=0;b<4;b++){const x0=30+b*46;for(const r of [4,9]){const y=145+(r+0.5)*8.6;s+=`<line x1="${x0-10}" y1="${y}" x2="${x0+25}" y2="${y}" stroke="#ccc" stroke-width="0.2"/>`;}}
+  for(let q=0;q<60;q++){const b=Math.floor(q/15),r=q%15;s+=`<text x="${30+b*46-4.4}" y="${145+r*8.6+1.1}" font-size="3" text-anchor="end" fill="#222">${q+1}</text>`;}
+  for(const g of G)for(const [x,y,v] of g.o)s+=`<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#555" stroke-width="0.25"/><text x="${x}" y="${y+0.95}" font-size="2.6" text-anchor="middle" fill="#bbb">${v}</text>`;
+  s+=`<text x="105" y="274.5" font-size="2.6" text-anchor="middle" fill="#666">Print on A4 at 100% scale · keep the four black squares clear</text>`;
+  return s+`</svg>`;
+}
+async function buildOwn(){
+  const G=ownGroups(),svg=ownSVG(G);
+  $('#printSheet').innerHTML=svg;
+  const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  const px=6,c=document.createElement('canvas');c.width=210*px;c.height=297*px;const x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  const t={id:'own',name:'Our sheet · 60 questions',own:true,markers:[[15,15],[195,15],[15,282],[195,282]],shape:'square',mkmm:10,r:2.6,groups:G,
+    sections:[{name:'All',from:1,to:60}],fields:[{id:'roll',label:'Roll number'},{id:'set',label:'Set'}],mark:{c:4,w:-1,nc:4,nw:0},refCell:2};
+  const g=grayFrom(c,99999);
+  const cw=12;t.refW=Math.floor(g.w/cw);t.refH=Math.floor(g.h/cw);t.refG=new Float32Array(t.refW*t.refH);
+  for(let j=0;j<t.refH;j++)for(let i=0;i<t.refW;i++){let s=0;for(let b=0;b<cw;b++)for(let a=0;a<cw;a++)s+=g.g[(j*cw+b)*g.w+i*cw+a];t.refG[j*t.refW+i]=s/cw/cw;}
+  t.imgEl=c;t.img=c.toDataURL('image/png');
+  return t;
+}
+
+/* ---------- image helpers ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Image could not be opened'));i.src=src;});
+function grayFrom(src,maxDim){
+  const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;
+  const k=Math.min(1,maxDim/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+  return{g,w,h,k};
+}
+function otsu(g){
+  const hist=new Array(256).fill(0);for(let i=0;i<g.length;i++)hist[g[i]]++;
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sB=0,wB=0,best=0,t=128;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=g.length-wB;if(!wF)break;sB+=i*hist[i];const v=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(v>best){best=v;t=i;}}
+  return t;
+}
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+  return M.map((r,i)=>r[n]/r[i]);}
+function homography(src,dst){const A=[],b=[];
+  for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  const h=solve(A,b);h.push(1);return h;}
+const hp=(h,x,y)=>{const w=h[6]*x+h[7]*y+h[8];return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w];};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+/* ---------- step 1: corner markers. In each corner, find "dark box on white paper" spots at a few sizes
+   (box filter on an integral image), then pick the four that form the template's rectangle with equal sizes. ---------- */
+function integral(S){
+  if(S.I)return S.I;const {g,w,h}=S,W1=w+1,I=new Float64Array(W1*(h+1));
+  for(let y=0;y<h;y++){let row=0;const o=(y+1)*W1,p=y*W1;for(let x=0;x<w;x++){row+=g[y*w+x];I[o+x+1]=I[p+x+1]+row;}}
+  return S.I=I;
+}
+function markerCandidates(S,tpl){
+  const {g,w,h}=S,W1=w+1,I=integral(S),T=S.T??=Math.min(otsu(g)*0.8,130),pxmm=Math.max(w,h)/297,side=tpl.mkmm*pxmm;
+  const box=(x0,y0,x1,y1)=>I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0];
+  const rw=Math.floor(w*0.4),rh=Math.floor(h*0.3),cand=[];
+  for(const [cx,cy] of [[0,0],[1,0],[0,1],[1,1]]){
+    const X0=cx?w-rw:0,Y0=cy?h-rh:0,pts=[];
+    for(const f of [0.55,0.7,0.85,1,1.15]){
+      const s=side*f,a=Math.max(1,Math.round(s*(tpl.shape==='circle'?0.3:0.33))),c=Math.max(a+1,Math.round(s*0.62)),b=Math.max(c+2,Math.round(s*1.0));
+      const na=(2*a+1)**2,nc=(2*c+1)**2,nb=(2*b+1)**2,step=s>14?2:1;
+      for(let y=Math.max(Y0,b);y<Math.min(Y0+rh,h-b-1);y+=step)for(let x=Math.max(X0,b);x<Math.min(X0+rw,w-b-1);x+=step){
+        const A=box(x-a,y-a,x+a+1,y+a+1),inner=A/na;if(inner>T)continue;
+        const ring=(box(x-b,y-b,x+b+1,y+b+1)-box(x-c,y-c,x+c+1,y+c+1))/(nb-nc),sc=ring-inner;
+        if(sc>55)pts.push({x,y,sc,s,inner,ring});
+      }
+    }
+    pts.sort((p,q)=>q.sc-p.sc);const acc=[];
+    for(const p of pts){if(acc.length>=10)break;if(acc.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<Math.max(q.s,p.s)*0.9))continue;acc.push(p);}
+    for(const p of acc){ /* refine centre: darkness-weighted centroid */
+      const r=Math.round(p.s*0.75),t2=(p.inner+p.ring)/2;let sw=0,sx=0,sy=0;
+      for(let y=Math.max(0,p.y-r);y<=Math.min(h-1,p.y+r);y++)for(let x=Math.max(0,p.x-r);x<=Math.min(w-1,p.x+r);x++){const wt=t2-g[y*w+x];if(wt>0){sw+=wt;sx+=wt*x;sy+=wt*y;}}
+      if(sw){p.x=sx/sw;p.y=sy/sw;}p.d=Math.hypot(p.x-(cx?w:0),p.y-(cy?h:0));
+    }
+    acc.sort((p,q)=>p.d-q.d);acc.forEach((p,k)=>p.k=k);cand.push(acc.slice(0,6));
+  }
+  return cand;
+}
+function pickMarkers(cand,tpl){
+  if(cand.some(l=>!l.length))return null;
+  const tm=tpl.markers,ratio=Math.hypot(tm[1][0]-tm[0][0],tm[1][1]-tm[0][1])/Math.hypot(tm[2][0]-tm[0][0],tm[2][1]-tm[0][1]);
+  /* returns the best few plausible sets of four; the picture comparison makes the final choice */
+  const all=[];
+  for(const a of cand[0])for(const b of cand[1])for(const c of cand[2])for(const d of cand[3]){
+    const top=dist(a,b),bot=dist(c,d),left=dist(a,c),right=dist(b,d);
+    const e=Math.abs(top/bot-1)+Math.abs(left/right-1)+Math.abs((top+bot)/(left+right)/ratio-1);
+    const ss=[a.s,b.s,c.s,d.s],se=Math.max(...ss)/Math.min(...ss)-1;
+    if(e>0.5||se>1.0)continue;
+    all.push({sc:e*2+se*0.4+(a.k+b.k+c.k+d.k)*0.03,pts:[a,b,c,d]});
+  }
+  return all.sort((p,q)=>p.sc-q.sc).slice(0,8).map(x=>x.pts);
+}
+function quickCorr(F,H,t){ /* every second cell, one sample: cheap screening */
+  const c=t.refCell;let sa=0,sb=0,saa=0,sbb=0,sab=0,n=0;
+  for(let j=0;j<t.refH;j+=2)for(let i=0;i<t.refW;i+=2){const [u,v]=hp(H,i*c+c/2,j*c+c/2),xi=u|0,yi=v|0;
+    const a=(xi<0||yi<0||xi>=F.w||yi>=F.h)?255:F.g[yi*F.w+xi],b=t.refG[j*t.refW+i];sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b;n++;}
+  return(sab/n-sa/n*(sb/n))/Math.sqrt((saa/n-(sa/n)**2)*(sbb/n-(sb/n)**2)+1e-9);
+}
+/* ---------- step 2: which sheet type and which way up: compare with the stencil's picture ---------- */
+function corr(F,H,t){
+  const c=t.refCell;let sa=0,sb=0,saa=0,sbb=0,sab=0,n=0;
+  for(let j=0;j<t.refH;j++)for(let i=0;i<t.refW;i++){
+    let s=0;for(const dx of [-0.6,0,0.6])for(const dy of [-0.6,0,0.6]){const [u,v]=hp(H,i*c+c/2+dx,j*c+c/2+dy),xi=u|0,yi=v|0;s+=(xi<0||yi<0||xi>=F.w||yi>=F.h)?255:F.g[yi*F.w+xi];}
+    const a=s/9,b=t.refG[j*t.refW+i];sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b;n++;
+  }
+  const cov=sab/n-sa/n*(sb/n),va=saa/n-(sa/n)**2,vb=sbb/n-(sb/n)**2;
+  return cov/Math.sqrt(va*vb+1e-9);
+}
+/* ---------- step 3: darkness of each circle; 0 = like an empty printed circle, 1 = as dark as the markers ---------- */
+function decide(sc){
+  if(sc.length===1){const v=sc[0];return v>=0.42?{a:0}:v>=0.22?{a:0,flag:'Faint mark'}:{a:null};}
+  const o=sc.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]),t=o[0],s2=o[1];
+  if(t[0]<0.22)return{a:null};
+  if(t[0]<0.42)return{a:t[1],flag:'Faint mark'};
+  if(s2[0]>=0.42)return t[0]-s2[0]>=0.3?{a:t[1],flag:'Two marks, one lighter'}:{a:null,flag:'More than one answer'};
+  if(s2[0]>=0.18)return{a:t[1],flag:'Second light mark (erased?)'};
+  return{a:t[1]};
+}
+function readSheet(src,name,choice){
+  const sh={name,src,flags:[]};
+  const F=grayFrom(src,2600),S=grayFrom(src,1600),f=F.w/S.w;
+  const list=choice==='auto'?TEMPLATES:TEMPLATES.filter(t=>t.id===choice);
+  let best=null;
+  for(const t of list){
+    const sets=pickMarkers(markerCandidates(S,t),t);if(!sets||!sets.length)continue;
+    const tm=t.markers;let tb=null;
+    for(const mk of sets){const det=mk.map(m=>[m.x*f,m.y*f]);
+      for(const flip of [false,true]){const H=homography(flip?[tm[3],tm[2],tm[1],tm[0]]:tm,det),q=quickCorr(F,H,t);if(!tb||q>tb.q)tb={H,flip,q};}}
+    const r=corr(F,tb.H,t);
+    if(!best||r>best.r)best={t,H:tb.H,flip:tb.flip,r};
+  }
+  if(!best){sh.error='Corner markers not found';return sh;}
+  if(best.r<0.3){sh.error='Sheet type not recognised';sh.tpl=best.t;return sh;}
+  const t=best.t,H=best.H,kF=F.k;sh.tpl=t;sh.flip=best.flip;sh.match=best.r;
+  const val=(x,y)=>{const [u,v]=hp(H,x,y),xi=Math.round(u),yi=Math.round(v);return(xi<0||yi<0||xi>=F.w||yi>=F.h)?255:F.g[yi*F.w+xi];};
+  let bs=0,bn=0;const hm=t.mkmm*0.3;
+  for(const [x,y] of t.markers)for(let a=-hm;a<=hm+1e-6;a+=hm/3)for(let b=-hm;b<=hm+1e-6;b+=hm/3){bs+=val(x+a,y+b);bn++;}
+  const black=bs/bn,papers=[];
+  sh.c=[];sh.sc=[];
+  t.groups.forEach((g,gi)=>{
+    sh.c[gi]=g.o.map(o=>{const [u,v]=hp(H,o[0],o[1]);return[u/kF,v/kF];});
+    sh.sc[gi]=g.o.map(o=>{
+      let s=0;for(const [dx,dy] of t.INNER)s+=val(o[0]+dx,o[1]+dy);
+      const ring=t.RING.map(([dx,dy])=>val(o[0]+dx,o[1]+dy)).sort((p,q)=>p-q),pp=ring[12];papers.push(pp);
+      const raw=Math.max(0,Math.min(1,(pp-s/t.INNER.length)/Math.max(30,pp-black))),b0=o[3]||0;
+      return Math.max(0,Math.min(1,(raw-b0)/(1-b0)));
+    });
+  });
+  papers.sort((a,b)=>a-b);
+  if(papers[papers.length>>1]-black<40){sh.error='Too dark or blurred';return sh;}
+  {const [ax,ay]=hp(H,105,150),[bx,by]=hp(H,105+t.r,150);sh.rpx=Math.hypot(bx-ax,by-ay)/kF;}
+  sh.v=[];
+  t.groups.forEach((g,gi)=>{const d=decide(sh.sc[gi]);sh.v[gi]=d.a;
+    if(d.flag)sh.flags.push({g:gi,msg:d.flag});else if(g.t==='f'&&d.a==null)sh.flags.push({g:gi,msg:'Not marked'});});
+  if(best.r<0.45||sh.flags.length>t.groups.length*0.1)sh.warn='Check alignment';
+  return sh;
+}
+
+/* ---------- templates ---------- */
+let TEMPLATES=[];
+function prep(t){
+  t.qIndex={};t.num={};t.fieldGroups={};const ns=new Set();
+  t.groups.forEach((g,gi)=>{
+    if(g.t==='q'){t.qIndex[g.n]=gi;ns.add(g.n);}
+    else if(g.t==='nc'){(t.num[g.n]??={cols:[],minus:null}).cols[g.i]=gi;ns.add(g.n);}
+    else if(g.t==='nm'){(t.num[g.n]??={cols:[],minus:null}).minus=gi;}
+    else (t.fieldGroups[g.f]??=[])[g.i]=gi;
+  });
+  t.ns=[...ns].sort((a,b)=>a-b);t.mcqNs=t.ns.filter(n=>t.qIndex[n]!=null);t.numNs=t.ns.filter(n=>t.num[n]);
+  const r=t.r,ri=r*0.62,st=r/6;t.INNER=[];t.RING=[];
+  for(let a=-ri;a<=ri+1e-6;a+=st)for(let b=-ri;b<=ri+1e-6;b+=st)if(a*a+b*b<=ri*ri)t.INNER.push([a,b]);
+  for(let k=0;k<24;k++){const th=k/24*2*Math.PI;t.RING.push([Math.cos(th)*r*1.3,Math.sin(th)*r*1.3]);}
+}
+const ranges=ns=>{const out=[];let a=null,p=null;for(const n of ns){if(a==null){a=p=n;}else if(n===p+1)p=n;else{out.push(a===p?a:`${a}–${p}`);a=p=n;}}if(a!=null)out.push(a===p?a:`${a}–${p}`);return out.join(', ');};
+const tplById=id=>TEMPLATES.find(t=>t.id===id);
+
+/* ---------- keys and scoring ---------- */
+let KEYS={};try{KEYS=JSON.parse(localStorage.getItem('omrKeys')||'{}');}catch(e){}
+const saveKeys=()=>{try{localStorage.setItem('omrKeys',JSON.stringify(KEYS));}catch(e){}};
+const keyOf=t=>KEYS[t.id]??={mcq:'',num:'',m:{...t.mark}};
+function parsedKey(t){
+  const k=keyOf(t),letters=k.mcq.toUpperCase().replace(/[^ABCD\-]/g,''),A={},N={};
+  t.mcqNs.forEach((n,i)=>{const ch=letters[i];A[n]=ch&&ch!=='-'?OPTS.indexOf(ch):null;});
+  for(const m of k.num.matchAll(/(\d+)\s*[=:]\s*(-?[\d.\/]+)/g))if(t.num[+m[1]])N[+m[1]]=m[2];
+  return{A,N,m:k.m,nLetters:letters.length};
+}
+function parseNum(s){if(s==null||s==='')return NaN;if(s.includes('/')){const [a,b,...r]=s.split('/');if(r.length||a===''||b==='')return NaN;const x=Number(a),y=Number(b);return y?x/y:NaN;}return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN;}
+function numAns(sh,n){const t=sh.tpl,N=t.num[n];
+  const s=(N.minus!=null&&sh.v[N.minus]===0?'-':'')+N.cols.map(gi=>{const v=sh.v[gi];return v==null?'':t.groups[gi].o[v][2];}).join('');return s||null;}
+function score(sh){
+  const t=sh.tpl,K=parsedKey(t),m=K.m;let r=0,w=0,b=0,max=0,total=0;const sec=t.sections.map(s=>({name:s.name,v:0,max:0})),per={};
+  for(const n of t.ns){
+    let res,mc,mw;
+    if(t.qIndex[n]!=null){const key=K.A[n];if(key==null)continue;const a=sh.v[t.qIndex[n]];mc=m.c;mw=m.w;res=a==null?'b':a===key?'r':'w';}
+    else{const key=K.N[n];if(key==null)continue;const a=numAns(sh,n);mc=m.nc;mw=m.nw;const kv=parseNum(key),av=parseNum(a);res=a==null?'b':(Number.isFinite(av)&&Math.abs(av-kv)<1e-6)?'r':'w';}
+    per[n]=res;const pts=res==='r'?mc:res==='w'?mw:0;total+=pts;max+=mc;res==='r'?r++:res==='w'?w++:b++;
+    t.sections.forEach((S,i)=>{if(n>=S.from&&n<=S.to){sec[i].v+=pts;sec[i].max+=mc;}});
+  }
+  return{r,w,b,max,total,sec,per};
+}
+function fieldVal(sh,fid){const t=sh.tpl;return(t.fieldGroups[fid]||[]).map(gi=>{const v=sh.v[gi];return v==null?'?':t.groups[gi].o[v][2];}).join('');}
+const openN=sh=>sh.flags.filter(f=>!f.done).length;
+function gLabel(t,gi){const g=t.groups[gi];
+  if(g.t==='q')return'Q'+g.n;if(g.t==='nc')return`Q${g.n} · box ${g.i+1}`;if(g.t==='nm')return`Q${g.n} · minus`;
+  const f=t.fields.find(f=>f.id===g.f);return t.fieldGroups[g.f].length>1?`${f.label} · digit ${g.i+1}`:f.label;}
+
+/* ---------- UI ---------- */
+function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  for(const s of ['sheet','key','check'])$('#tab-'+s).hidden=s!==t;if(t==='check')drawDetail();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+function renderCards(){
+  $('#tplCards').innerHTML=TEMPLATES.map(t=>{
+    const fl=t.fields.map(f=>f.label+(t.fieldGroups[f.id].length>1?` (${t.fieldGroups[f.id].length} digits)`:'')).join(', ');
+    return`<div class="card tcard"><img src="${t.img}" alt="${esc(t.name)} preview"><h3>${esc(t.name)}</h3>
+      <p class="muted">${t.ns.length} questions${t.numNs.length?` (${t.mcqNs.length} multiple choice, ${t.numNs.length} numeric)`:''} · ${esc(fl)}<br>Markers: 4 ${t.shape==='circle'?'round dots':'black squares'} of ${t.mkmm} mm${t.sections.length>1?'<br>Sections: '+t.sections.map(s=>esc(s.name)).join(', '):''}</p>
+      ${t.own?'<button class="btn" id="print">Print this sheet</button>':''}</div>`;}).join('');
+  $('#print').onclick=()=>window.print();
+}
+
+/* key tab */
+function keyTpl(){return tplById($('#keyTpl').value);}
+function renderKey(){
+  const t=keyTpl(),k=keyOf(t),K=parsedKey(t);
+  $('#mcqHelp').textContent=`Type the ${t.mcqNs.length} multiple-choice answers in question order (Q ${ranges(t.mcqNs)}), A to D. Spaces are ignored; use - for a cancelled question.`;
+  $('#numBox').hidden=!t.numNs.length;$('#numMarks').hidden=!t.numNs.length;
+  $('#numHelp').textContent=`Numeric answers for Q ${ranges(t.numNs)}, as question=answer. Whole numbers, decimals, negatives and fractions work: 21=12, 22=-3, 23=4.5, 24=3/4.`;
+  if(document.activeElement!==$('#keyMcq'))$('#keyMcq').value=k.mcq;
+  if(document.activeElement!==$('#keyNum'))$('#keyNum').value=k.num;
+  $('#mc').value=k.m.c;$('#mw').value=k.m.w;$('#mnc').value=k.m.nc;$('#mnw').value=k.m.nw;
+  const nNum=Object.keys(K.N).length;
+  $('#keyInfo').textContent=`${Math.min(K.nLetters,t.mcqNs.length)} of ${t.mcqNs.length} multiple-choice answers`+(K.nLetters>t.mcqNs.length?` (${K.nLetters-t.mcqNs.length} extra ignored)`:'')+(t.numNs.length?` · ${nNum} of ${t.numNs.length} numeric answers`:'')+' · questions without an answer are not marked.';
+  $('#keyGrid').innerHTML=t.ns.map(n=>`<div>${n} ${t.qIndex[n]!=null?(K.A[n]==null?'–':OPTS[K.A[n]]):esc(K.N[n]??'–')}</div>`).join('');
+}
+const keyInput=()=>{const t=keyTpl(),k=keyOf(t);k.mcq=$('#keyMcq').value;k.num=$('#keyNum').value;
+  k.m={c:+$('#mc').value||0,w:+$('#mw').value||0,nc:+$('#mnc').value||0,nw:+$('#mnw').value||0};saveKeys();renderKey();refresh();};
+['#keyMcq','#keyNum','#mc','#mw','#mnc','#mnw'].forEach(s=>$(s).oninput=keyInput);
+$('#keyTpl').onchange=renderKey;
+$('#keyClear').onclick=()=>{const t=keyTpl();KEYS[t.id]={mcq:'',num:'',m:{...t.mark}};saveKeys();$('#keyMcq').value='';$('#keyNum').value='';renderKey();refresh();};
+
+/* check tab */
+let SHEETS=[],CUR=-1;
+function status(sh,dup){
+  if(sh.error)return`<span class="tag t-bad">${esc(sh.error)}</span>`;
+  const n=openN(sh);let s=sh.warn?`<span class="tag t-bad">${esc(sh.warn)}</span> `:'';s+=n?`<span class="tag t-warn">Check ${n}</span>`:`<span class="tag t-ok">OK${sh.edited?' · edited':''}</span>`;
+  if(dup)s+=` <span class="tag t-bad">Same roll twice</span>`;return s;
+}
+const details=sh=>sh.tpl.fields.filter(f=>f.id!=='roll').map(f=>`${f.label} ${fieldVal(sh,f.id)}`).join(' · ');
+const short=t=>t?t.name.split('·')[0].trim():'';
+function renderTable(){
+  const rolls={};SHEETS.forEach(s=>{if(!s.error){const r=s.tpl.id+':'+fieldVal(s,'roll');rolls[r]=(rolls[r]||0)+1;}});
+  $('#tbl tbody').innerHTML=SHEETS.length?SHEETS.map((s,i)=>{
+    const cls=`pick${i===CUR?' cur':''}`;
+    if(s.error)return`<tr class="${cls}" data-i="${i}"><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(short(s.tpl))}</td><td colspan="6"></td><td>${status(s)}</td></tr>`;
+    const c=score(s);
+    return`<tr class="${cls}" data-i="${i}"><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(short(s.tpl))}${s.flip?' ↻':''}</td><td class="n">${fieldVal(s,'roll')}</td><td>${esc(details(s))}</td><td class="n">${c.r}</td><td class="n">${c.w}</td><td class="n">${c.b}</td><td class="n"><b>${c.total}</b> / ${c.max}</td><td>${status(s,rolls[s.tpl.id+':'+fieldVal(s,'roll')]>1)}</td></tr>`;
+  }).join(''):`<tr><td colspan="10" class="muted">No sheets yet. Add scans, or make demo phone photos to try it.</td></tr>`;
+  document.querySelectorAll('#tbl tr.pick').forEach(tr=>tr.onclick=()=>{CUR=+tr.dataset.i;refresh();$('#detail').scrollIntoView({behavior:'smooth',block:'start'});});
+}
+function drawDetail(){
+  const sh=SHEETS[CUR];$('#detail').hidden=!sh;if(!sh)return;
+  const cv=$('#view'),sw=sh.src.naturalWidth||sh.src.width||1,shh=sh.src.naturalHeight||sh.src.height||1;
+  const k=Math.min(1,1100/sw);cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(shh*k));
+  const x=cv.getContext('2d');x.drawImage(sh.src,0,0,cv.width,cv.height);
+  if(sh.error){$('#side').innerHTML=`<h3>${esc(sh.name)}</h3><p><span class="tag t-bad">${esc(sh.error)}</span></p><p class="muted">Rescan the sheet flat, upright (portrait), with all four corner markers inside the picture and in good light. If the sheet type is known, pick it in "Sheet type" instead of auto-detect.</p>${navBtns()}`;bindNav();return;}
+  const t=sh.tpl,K=parsedKey(t),c=score(sh),r=sh.rpx*k;
+  const ring=(u,v,col,lw,dash)=>{x.beginPath();x.setLineDash(dash?[4,3]:[]);x.lineWidth=lw;x.strokeStyle=col;x.arc(u*k,v*k,r*1.4,0,7);x.stroke();};
+  const open=new Set(sh.flags.filter(f=>!f.done).map(f=>f.g));
+  const col=res=>res==='r'?'#1E9E5A':res==='w'?'#E23B3F':'#2F6FE0';
+  t.groups.forEach((g,gi)=>{
+    const v=sh.v[gi],key=g.t==='q'?K.A[g.n]:null;
+    g.o.forEach((o,oi)=>{const [u,w]=sh.c[gi][oi];
+      if(v===oi)ring(u,w,g.t==='f'?'#2F6FE0':col(c.per[g.n]),3);
+      else if(g.t==='q'&&key===oi)ring(u,w,'#1E9E5A',2,true);});
+    if(open.has(gi)){const xs=sh.c[gi].map(p=>p[0]*k),ys=sh.c[gi].map(p=>p[1]*k),p=r*1.9;
+      x.setLineDash([]);x.lineWidth=3;x.strokeStyle='#F29F05';x.strokeRect(Math.min(...xs)-p,Math.min(...ys)-p,Math.max(...xs)-Math.min(...xs)+2*p,Math.max(...ys)-Math.min(...ys)+2*p);}
+  });
+  x.setLineDash([]);
+  const n=openN(sh);
+  const fields=t.fields.map(f=>`<div><div class="muted">${esc(f.label)}</div><div class="big">${esc(fieldVal(sh,f.id))}</div></div>`).join('');
+  const secs=t.sections.length>1?`<div style="margin:8px 0">${c.sec.map(s=>`<div class="sec"><span>${esc(s.name)}</span><b>${s.v} / ${s.max}</b></div>`).join('')}</div>`:'';
+  $('#side').innerHTML=`<h3>${esc(sh.name)}</h3><p class="muted" style="margin-top:-4px">${esc(t.name)}${sh.flip?' · was upside down':''}</p>
+    <div class="row" style="gap:18px;margin-bottom:6px">${fields}<div><div class="muted">Score</div><div class="big">${c.total}<span class="muted" style="font-size:14px"> / ${c.max}</span></div></div></div>
+    <p class="muted">${c.r} right · ${c.w} wrong · ${c.b} blank${c.max?'':' · no answer key yet'}</p>${secs}
+    <h3 style="margin-top:12px">To check (${n})</h3>
+    <div class="flags">${sh.flags.length?sh.flags.map(f=>`<div class="flag${f.done?' done':''}"><b>${esc(gLabel(t,f.g))}</b><span>${esc(f.msg)}</span></div>`).join(''):'<p class="muted">Nothing to check on this sheet.</p>'}</div>
+    ${n?'<button class="btn ghost" id="accept" style="margin-top:10px">Accept the suggested answers</button>':''}
+    <button class="btn ghost" id="asKey" style="margin-top:10px">Use this sheet as the answer key</button>
+    ${navBtns()}`;
+  if(n)$('#accept').onclick=()=>{sh.flags.forEach(f=>f.done=true);refresh();};
+  $('#asKey').onclick=()=>{const k=keyOf(t);
+    k.mcq=t.mcqNs.map((q,i)=>{const v=sh.v[t.qIndex[q]];return(v==null?'-':OPTS[v])+(i%5===4?' ':'');}).join('').trim();
+    k.num=t.numNs.map(q=>{const a=numAns(sh,q);return a?`${q}=${a}`:'';}).filter(Boolean).join(', ');
+    saveKeys();$('#keyTpl').value=t.id;renderKey();refresh();$('#msg').textContent=`Answer key for ${short(t)} taken from ${sh.name}`;};
+  bindNav();
+}
+const navBtns=()=>`<div class="row" style="margin-top:14px"><button class="btn ghost" id="prev">‹ Previous</button><button class="btn ghost" id="next">Next ›</button></div>`;
+function bindNav(){$('#prev').onclick=()=>{if(CUR>0){CUR--;refresh();}};$('#next').onclick=()=>{if(CUR<SHEETS.length-1){CUR++;refresh();}};}
+function refresh(){renderTable();if(!$('#tab-check').hidden)drawDetail();}
+
+$('#view').onclick=e=>{
+  const sh=SHEETS[CUR];if(!sh||sh.error)return;const t=sh.tpl;
+  const cv=e.currentTarget,rc=cv.getBoundingClientRect(),sw=sh.src.naturalWidth||sh.src.width,k=cv.width/sw;
+  const ix=(e.clientX-rc.left)*cv.width/rc.width/k,iy=(e.clientY-rc.top)*cv.height/rc.height/k;
+  let bg=-1,bo=-1,bd=1e9;sh.c.forEach((os,gi)=>os.forEach(([u,v],oi)=>{const d=Math.hypot(u-ix,v-iy);if(d<bd){bd=d;bg=gi;bo=oi;}}));
+  if(bd>sh.rpx*1.5)return;
+  sh.v[bg]=sh.v[bg]===bo?null:bo;
+  if(t.groups[bg].t==='nc'||t.groups[bg].t==='nm'){const n=t.groups[bg].n,N=t.num[n];sh.flags.forEach(f=>{if(N.cols.includes(f.g)||f.g===N.minus)f.done=true;});}
+  sh.flags.forEach(f=>{if(f.g===bg)f.done=true;});sh.edited=true;refresh();
+};
+function addSheet(src,name){
+  let sh;try{sh=readSheet(src,name,$('#tplSel').value);}catch(err){sh={name,src,flags:[],error:'Could not read: '+err.message};}
+  SHEETS.push(sh);if(CUR<0)CUR=0;
+}
+async function loadPdfLib(){
+  if(window.pdfjsLib)return;
+  await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=res;s.onerror=()=>rej(new Error('PDF reader did not load (offline?)'));document.head.appendChild(s);});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+$('#files').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    $('#msg').textContent='Reading '+f.name+'…';await sleep(20);
+    try{
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+        await loadPdfLib();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(let p=1;p<=pdf.numPages;p++){
+          $('#msg').textContent=`Reading ${f.name} · page ${p} of ${pdf.numPages}…`;
+          const page=await pdf.getPage(p),v1=page.getViewport({scale:1}),v=page.getViewport({scale:2600/Math.max(v1.width,v1.height)});
+          const c=document.createElement('canvas');c.width=v.width;c.height=v.height;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+          await page.render({canvasContext:cx,viewport:v}).promise;addSheet(c,`${f.name} · page ${p}`);refresh();await sleep(10);}
+      }else{addSheet(await loadImg(URL.createObjectURL(f)),f.name);refresh();}
+    }catch(err){SHEETS.push({name:f.name,src:document.createElement('canvas'),flags:[],error:err.message});refresh();}
+  }
+  $('#msg').textContent=`${SHEETS.length} sheet(s) read`;
+};
+$('#clear').onclick=()=>{SHEETS=[];CUR=-1;refresh();$('#msg').textContent='';};
+$('#csv').onclick=()=>{
+  const rows=[['file','sheet','roll','details','right','wrong','blank','score','max','sections','to_check','mcq_answers','numeric_answers']];
+  SHEETS.forEach(s=>{if(s.error){rows.push([s.name,short(s.tpl),'','','','','','','','','error: '+s.error,'','']);return;}
+    const c=score(s),t=s.tpl;
+    rows.push([s.name,short(t),fieldVal(s,'roll'),details(s),c.r,c.w,c.b,c.total,c.max,c.sec.map(x=>`${x.name}=${x.v}`).join('; '),openN(s),
+      t.mcqNs.map(n=>{const v=s.v[t.qIndex[n]];return v==null?'-':OPTS[v];}).join(''),t.numNs.map(n=>`${n}=${numAns(s,n)??''}`).join(' ')]);});
+  const csv=rows.map(r=>r.map(v=>/[",\n;]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='omr_results.csv';a.click();
+};
+
+/* ---------- demo: filled sheets photographed on a table ---------- */
+const NUMS=['12','45','4.5','-3','3/4','7','2.5','-12','100','9/2'];
+function placeNum(t,n,str){const N=t.num[n],out={};let s=str;
+  if(s.startsWith('-')){if(N.minus==null)return null;out[N.minus]=0;s=s.slice(1);}
+  if(s.length>N.cols.length)return null;
+  for(let i=0;i<s.length;i++){const gi=N.cols[i],oi=t.groups[gi].o.findIndex(o=>o[2]===s[i]);if(oi<0)return null;out[gi]=oi;}
+  return out;}
+function ensureKey(t){
+  const K=parsedKey(t);if(K.nLetters||Object.keys(K.N).length)return;
+  const k=keyOf(t);k.mcq=t.mcqNs.map((n,i)=>OPTS[rnd(4)]+(i%5===4?' ':'')).join('').trim();
+  k.num=t.numNs.map(n=>`${n}=${NUMS[rnd(NUMS.length)]}`).join(', ');saveKeys();
+}
+async function makeDemo(t,ks){
+  ensureKey(t);const K=parsedKey(t),img=t.imgEl,s=img.width/210,out=[];
+  for(const k of ks){
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+    const truth=new Array(t.groups.length).fill(null),alpha={},extra=[],expect={};
+    for(const gis of Object.values(t.fieldGroups))gis.forEach(gi=>truth[gi]=rnd(t.groups[gi].o.length));
+    if(k===5){const gis=t.fieldGroups[t.fields[0].id],gi=gis[Math.min(2,gis.length-1)];truth[gi]=null;expect[gi]='Not marked';}
+    for(const n of t.mcqNs){const gi=t.qIndex[n],key=K.A[n],r=Math.random();
+      truth[gi]=r<0.72?(key??rnd(4)):r<0.9?((key??0)+1+rnd(3))%4:null;}
+    for(const n of t.numNs){const key=K.N[n],val=Math.random()<0.7&&key?key:NUMS[rnd(NUMS.length)],pl=placeNum(t,n,val);if(pl)for(const gi in pl)truth[gi]=pl[gi];}
+    const qs=t.mcqNs,dbl=t.qIndex[qs[5]],fnt=t.qIndex[qs[10]],ers=t.qIndex[qs[20]];
+    if(k===1){truth[dbl]=0;extra.push([dbl,2,0.9]);expect[dbl]='More than one answer';}
+    if(k===2){truth[fnt]=1;alpha[fnt]=0.3;expect[fnt]='Faint mark';}
+    if(k===3){truth[ers]=0;extra.push([ers,3,0.22]);expect[ers]='Second light mark (erased?)';}
+    const marks=[];truth.forEach((oi,gi)=>{if(oi!=null)marks.push([gi,oi,alpha[gi]??0.82+Math.random()*0.15]);});
+    for(const [gi,oi,a] of [...marks,...extra]){const o=t.groups[gi].o[oi];x.fillStyle=`rgba(30,30,40,${a})`;x.beginPath();
+      x.ellipse((o[0]+(Math.random()-.5)*0.4)*s,(o[1]+(Math.random()-.5)*0.4)*s,t.r*(0.85+Math.random()*0.12)*s,t.r*(0.8+Math.random()*0.12)*s,Math.random()*3,0,7);x.fill();}
+    if(k===1)truth[dbl]=null;
+    const W=1600,Hh=2100,p=document.createElement('canvas');p.width=W;p.height=Hh;const g=p.getContext('2d');
+    const gr=g.createLinearGradient(0,0,W,Hh);gr.addColorStop(0,'#7a6a58');gr.addColorStop(1,'#a08f7a');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+    const ang=(Math.random()-.5)*7*Math.PI/180+(k===4?Math.PI:0),sc=0.88*Hh/c.height*(0.92+Math.random()*0.06);
+    g.save();g.translate(W/2+(Math.random()-.5)*50,Hh/2+(Math.random()-.5)*50);g.rotate(ang);g.scale(sc,sc);
+    g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=24;g.drawImage(c,-c.width/2,-c.height/2);g.restore();
+    const rg=g.createRadialGradient(W*0.3,Hh*0.2,100,W*0.5,Hh*0.5,Hh*0.8);rg.addColorStop(0,'rgba(255,250,230,0.08)');rg.addColorStop(1,'rgba(0,0,0,0.2)');g.fillStyle=rg;g.fillRect(0,0,W,Hh);
+    const id=g.getImageData(0,0,W,Hh);for(let i=0;i<id.data.length;i+=4){const nz=(Math.random()-.5)*16;id.data[i]+=nz;id.data[i+1]+=nz;id.data[i+2]+=nz;}g.putImageData(id,0,0);
+    addSheet(await loadImg(p.toDataURL('image/jpeg',0.9)),`demo-${t.id}-${k+1}.jpg`);
+    SHEETS[SHEETS.length-1].truth={t:t.id,truth,expect};
+    out.push(SHEETS[SHEETS.length-1]);refresh();await sleep(10);
+  }
+  return out;
+}
+$('#demo').onclick=async()=>{
+  const sel=$('#tplSel').value;$('#msg').textContent='Making demo photos…';await sleep(20);
+  if(sel==='auto'){for(const t of TEMPLATES)await makeDemo(t,[1,4]);}else await makeDemo(tplById(sel),[0,1,2,3,4,5]);
+  renderKey();$('#msg').textContent=`${SHEETS.length} sheet(s) read`;
+};
+
+/* ---------- start ---------- */
+(async()=>{
+  const own=await buildOwn();
+  TEMPLATES=[...(window.OMR_TEMPLATES||[]),own];
+  for(const t of TEMPLATES){
+    if(!t.refG){const im=await loadImg(t.ref),G=grayFrom(im,99999);t.refG=G.g;t.refW=G.w;t.refH=G.h;}
+    if(!t.imgEl)t.imgEl=await loadImg(t.img);
+    prep(t);
+  }
+  $('#tplSel').innerHTML='<option value="auto">Auto-detect</option>'+TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('#keyTpl').innerHTML=TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  if(!window.OMR_TEMPLATES)$('#msg').textContent='omr_templates.js is missing: only our own sheet is available.';
+  renderCards();renderKey();renderTable();
+})();
+</script>
+</body>
+</html>

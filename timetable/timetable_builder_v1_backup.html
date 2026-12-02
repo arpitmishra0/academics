@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timetable Builder</title>
+<style>
+:root{--navy:#0D2A62;--red:#CB3438;--bg:#F2F4F9;--surface:#fff;--ink:#1F232C;--muted:#5B6476;--line:#DDE2EC;--chip:#E8EDF7;--ok:#1E7B4A;--bad:#CB3438;--warn:#B26A00;--off:#F3D6D7;--na:#EEF0F4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--chip:#1C2742;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--off:#4A2528;--na:#0F1729}}
+:root[data-theme="dark"]{--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--chip:#1C2742;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--off:#4A2528;--na:#0F1729}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:12px 20px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+header b{font-size:17px}
+header .sub{color:#C8CFDC;font-size:13px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:#fff;color:#0D2A62;font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+section{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+h2,h3{margin:0 0 8px;font-size:17px}
+h3{font-size:15px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;min-height:36px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+select,input[type=number]{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]{width:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.tw{overflow-x:auto}
+table{border-collapse:collapse}
+.list{width:100%;font-size:13px}
+.list th,.list td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.list th{color:var(--muted);font-weight:600}
+.rule{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}
+.rule .id{font:700 12px "JetBrains Mono",Consolas,monospace;color:var(--muted);padding-top:2px}
+.rule b{display:block}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.t-ok{background:rgba(30,123,74,.14);color:var(--ok)}
+.t-bad{background:rgba(203,52,56,.14);color:var(--bad)}
+.t-warn{background:rgba(178,106,0,.15);color:var(--warn)}
+/* sudoku grid */
+.grid{font-size:11px;user-select:none}
+.grid th,.grid td{border:1px solid var(--line);padding:0;text-align:center}
+.grid th{background:var(--chip);color:var(--muted);font-weight:600;padding:3px 2px}
+.grid th.name{text-align:left;padding:3px 8px;white-space:nowrap;background:var(--surface);color:var(--ink);position:sticky;left:0;z-index:1}
+.grid th.name small{display:block;color:var(--muted);font-weight:400}
+.grid td{width:34px;min-width:34px;height:34px;cursor:pointer;line-height:1.1;position:relative}
+.grid td.dstart{border-left:2px solid var(--muted)}
+.grid th.dstart{border-left:2px solid var(--muted)}
+.grid td.na{background:var(--na);cursor:default;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.12) 4px 6px)}
+.grid td.off{background:var(--off);background-image:repeating-linear-gradient(-45deg,transparent 0 4px,rgba(203,52,56,.25) 4px 6px)}
+.grid td.les{color:#fff;font-weight:700}
+.grid td.les small{display:block;font-weight:400;font-size:9px;opacity:.9}
+.grid td.lock{outline:3px solid #F29F05;outline-offset:-3px}
+.grid td.flash{animation:fl .5s}
+@keyframes fl{from{filter:brightness(1.8)}to{filter:none}}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.log{font:12px/1.6 "JetBrains Mono",Consolas,monospace;max-height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px 10px}
+.card-tt{width:100%;font-size:13px}
+.card-tt th,.card-tt td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
+.card-tt th{background:var(--chip);color:var(--muted)}
+.card-tt td.les{color:#fff}
+textarea{width:100%;min-height:380px;font:12px/1.5 "JetBrains Mono",Consolas,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sud{display:grid;grid-template-columns:repeat(6,40px);gap:2px;margin:6px 0 10px}
+.sud div{height:34px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <b>Timetable builder</b><span class="sub">Prototype · sudoku-style solver · dummy data</span>
+  <nav><button data-t="rules" class="on">1 · Method and rules</button><button data-t="data">2 · Data</button><button data-t="tt">3 · Timetable</button></nav>
+</header>
+<main>
+<!-- ======================= RULES ======================= -->
+<section id="tab-rules">
+  <div class="cols">
+    <div class="card">
+      <h2>The sudoku method</h2>
+      <p>The week is a sudoku board. <b>Rows</b> are batches, <b>columns</b> are time slots (6 days × 6 periods). Each cell holds one lecture or stays free.</p>
+      <ol style="margin:0 0 10px;padding-left:20px">
+        <li><b>Givens.</b> Lectures the coordinator locks in place are written in first, like the printed numbers of a sudoku.</li>
+        <li><b>Pencil marks.</b> For every empty cell, list what could still go there: each subject the batch still needs whose teacher is free, available and allowed by every rule.</li>
+        <li><b>Column rule.</b> Writing "Physics with Rao" in Monday P4 removes Rao from every other cell in that column, the same way a digit is crossed out of its column.</li>
+        <li><b>Row rule.</b> Each batch row must contain each subject exactly its weekly count, the way a sudoku row holds each digit once.</li>
+        <li><b>Naked single.</b> A cell with only one possible lecture is filled at once.</li>
+        <li><b>Hidden single.</b> If Physics fits in exactly as many cells of a row as Physics lectures are still needed, it must go in those cells.</li>
+        <li><b>Guess and backtrack.</b> When no cell is forced, take the cell with the fewest options, try one, and undo it if a later cell runs out of options.</li>
+        <li><b>Polish.</b> Once every hard rule holds, swap lectures inside a batch row to reduce teacher gaps and spread the load, and never break a hard rule while doing it.</li>
+      </ol>
+      <div class="muted">Example row (XI JEE A, Monday to Saturday, evening):</div>
+      <div class="sud" id="sudDemo"></div>
+      <p class="muted">Before solving, it checks that the puzzle can be solved at all: enough slots for each batch, enough free hours for each teacher, and enough rooms in each centre. A clear message names the problem instead of a silent failure.</p>
+    </div>
+    <div class="card">
+      <h2>Hard rules <span class="muted">(never broken)</span></h2>
+      <div id="hardRules"></div>
+      <h2 style="margin-top:16px">Comfort rules <span class="muted">(scored, the solver tries to reduce)</span></h2>
+      <div id="softRules"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section id="tab-data" hidden>
+  <div class="cols">
+    <div class="card">
+      <h2>Centres, teachers and batches</h2>
+      <div id="dataSummary"></div>
+    </div>
+    <div class="card">
+      <h2>Before solving: can it work?</h2>
+      <div id="prechecks"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Edit data (JSON)</h2><button class="btn" id="applyJson">Apply</button><button class="btn ghost" id="resetData">Reset to demo data</button><span id="jsonMsg" class="muted"></span></div>
+    <p class="muted">Each batch lists its weekly needs as [subject, lectures per week, teacher id]. Teacher "off" lists slots like "Wed-P5" when the teacher cannot teach. Batch "periods" is the batch's time window.</p>
+    <textarea id="json" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<!-- ======================= TIMETABLE ======================= -->
+<section id="tab-tt" hidden>
+  <div class="card row">
+    <button class="btn" id="gen">Generate timetable</button>
+    <button class="btn ghost" id="another">Another version</button>
+    <button class="btn ghost" id="replay">Replay the sudoku fill</button>
+    <button class="btn ghost" id="unlock">Clear locks</button>
+    <button class="btn ghost" id="csv">Export CSV</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Board: batches × time slots</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <p class="muted">Click a lecture to lock it (orange frame); locked lectures stay where they are when you generate again. Grey cells are outside the batch's time window.</p>
+    <div class="tw"><table class="grid" id="gridB"></table></div>
+  </div>
+  <div class="card">
+    <h2>Teachers × time slots</h2>
+    <p class="muted">Click any cell to mark the teacher unavailable (leave, school duty), or click again to clear it. If a lecture was there, only the affected part of the timetable is re-planned, and you are told what moved.</p>
+    <div class="tw"><table class="grid" id="gridT"></table></div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Weekly card</h2><select id="cardSel"></select></div>
+      <div class="tw" id="cardView"></div>
+    </div>
+    <div class="card">
+      <h2>Rule check</h2>
+      <div id="checks"></div>
+      <h2 style="margin-top:14px">How it was solved</h2>
+      <div id="stats"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ======================= demo data (dummy names) ======================= */
+const DEMO={
+  days:['Mon','Tue','Wed','Thu','Fri','Sat'],
+  periods:[{n:'P1',s:'07:30',e:'09:00'},{n:'P2',s:'09:15',e:'10:45'},{n:'P3',s:'11:00',e:'12:30'},{n:'P4',s:'15:00',e:'16:30'},{n:'P5',s:'16:45',e:'18:15'},{n:'P6',s:'18:30',e:'20:00'}],
+  centres:[{id:'ALK',name:'Alkapuri',city:'Vadodara',rooms:3},{id:'VAS',name:'Vasna',city:'Vadodara',rooms:2},{id:'MAN',name:'Manjalpur',city:'Vadodara',rooms:2},{id:'AND',name:'Anand',city:'Anand',rooms:2}],
+  teachers:[
+    {id:'T1',name:'R. Rao',subjects:['Physics'],centres:['ALK','VAS'],maxDay:3,off:[]},
+    {id:'T2',name:'K. Mehta',subjects:['Physics'],centres:['ALK','VAS'],maxDay:4,off:[]},
+    {id:'T3',name:'S. Shah',subjects:['Chemistry'],centres:['ALK','VAS'],maxDay:3,off:['Wed-P4','Wed-P5','Wed-P6']},
+    {id:'T4',name:'A. Iyer',subjects:['Chemistry'],centres:['ALK','VAS'],maxDay:4,off:[]},
+    {id:'T5',name:'N. Desai',subjects:['Maths'],centres:['ALK'],maxDay:3,off:[]},
+    {id:'T6',name:'M. Patel',subjects:['Maths'],centres:['ALK','MAN'],maxDay:4,off:[]},
+    {id:'T7',name:'P. Joshi',subjects:['Biology'],centres:['VAS'],maxDay:3,off:['Sat-P4','Sat-P5','Sat-P6']},
+    {id:'T8',name:'D. Trivedi',subjects:['Science'],centres:['MAN'],maxDay:3,off:[]},
+    {id:'T9',name:'H. Pandya',subjects:['Physics','Chemistry'],centres:['AND'],maxDay:3,off:[]},
+    {id:'T10',name:'V. Bhatt',subjects:['Maths'],centres:['AND','MAN'],maxDay:3,off:[]},
+    {id:'T11',name:'L. Vyas',subjects:['Chemistry'],centres:['VAS'],maxDay:3,off:[]}
+  ],
+  batches:[
+    {id:'XI-JA',name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',4,'T5']]},
+    {id:'XI-JB',name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T4'],['Maths',4,'T6']]},
+    {id:'XII-JA',name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',5,'T5']]},
+    {id:'DROP',name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',5,'T2'],['Chemistry',5,'T4'],['Maths',5,'T6']]},
+    {id:'XI-N',name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
+    {id:'XII-N',name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
+    {id:'F-IX',name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
+    {id:'F-X',name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',4,'T8']]},
+    {id:'XI-AN',name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
+    {id:'XII-AN',name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',4,'T10']]}
+  ]
+};
+const SUBJ={Physics:'#3E6FB5',Chemistry:'#1E8F55',Maths:'#B26A00',Biology:'#8E44AD',Science:'#0F8B8D'};
+const subColor=s=>SUBJ[s]||'#5B6476';
+const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:1,travel:true,sameCity:30,otherCity:75,wGap:3,wTwo:2,wBal:1,wSpread:1};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let DATA=store.get('ttData')||structuredClone(DEMO);
+let R={...DEF_R,...(store.get('ttRules')||{})};
+let LOCKS=new Set(store.get('ttLocks')||[]);   // "batchId|Mon-P4|Physics"
+let SOL=null;                                   // last solution
+let SEED=1;
+const save=()=>{store.set('ttData',DATA);store.set('ttRules',R);store.set('ttLocks',[...LOCKS]);};
+
+/* ======================= model ======================= */
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+function model(){
+  const D=DATA.days.length,P=DATA.periods.length,S=D*P;
+  const cIdx=Object.fromEntries(DATA.centres.map((c,i)=>[c.id,i])),tIdx=Object.fromEntries(DATA.teachers.map((t,i)=>[t.id,i]));
+  const pr=DATA.periods.map(p=>({...p,a:mins(p.s),b:mins(p.e)}));
+  const key=s=>DATA.days[Math.floor(s/P)]+'-'+DATA.periods[s%P].n;
+  const errs=[];
+  const T=DATA.teachers.map(t=>({...t,offS:new Set(t.off||[]),maxDay:t.maxDay||P}));
+  const B=DATA.batches.map(b=>{
+    if(cIdx[b.centre]==null)errs.push(`${b.name}: unknown centre ${b.centre}`);
+    const J=b.needs.map(([sub,n,t])=>{const ti=tIdx[t];
+      if(ti==null)errs.push(`${b.name} ${sub}: unknown teacher ${t}`);
+      else{const tt=DATA.teachers[ti];if(!tt.subjects.includes(sub))errs.push(`${b.name}: ${tt.name} does not teach ${sub}`);if(!tt.centres.includes(b.centre))errs.push(`${b.name}: ${tt.name} does not teach at ${b.centre}`);}
+      return{sub,n:+n,t:ti};});
+    const allowed=Array.from({length:S},(_,s)=>!R.window||b.periods.includes(DATA.periods[s%P].n));
+    return{...b,c:cIdx[b.centre],J,allowed};
+  });
+  return{D,P,S,pr,B,T,C:DATA.centres,key,errs};
+}
+function travel(M,c1,c2){if(c1===c2)return 0;return M.C[c1].city===M.C[c2].city?R.sameCity:R.otherCity;}
+
+/* ======================= solver state ======================= */
+function newState(M){
+  const nb=M.B.length,nt=M.T.length;
+  const st={grid:new Int16Array(nb*M.S).fill(-2),rem:M.B.map(b=>b.J.map(j=>j.n)),tBusy:new Int16Array(nt*M.S).fill(-1),
+    tDay:new Int16Array(nt*M.D),rooms:new Int16Array(M.C.length*M.S),sub:M.B.map(b=>new Int16Array(b.J.length*M.D)),unf:new Int16Array(nb),lock:new Uint8Array(nb*M.S)};
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){if(b.allowed[s])st.unf[bi]++;else st.grid[bi*M.S+s]=-1;}});
+  return st;
+}
+/* why a lecture cannot go here (null = it can) */
+function blocker(M,st,b,s,j){
+  const bb=M.B[b],t=bb.J[j].t,d=Math.floor(s/M.P),T=M.T[t];
+  const o=st.tBusy[t*M.S+s];if(o>=0&&o!==b)return'H1';
+  if(R.off&&T.offS.has(M.key(s)))return'H4';
+  if(R.maxDay&&st.tDay[t*M.D+d]>=T.maxDay)return'H7';
+  if(R.rooms&&st.rooms[bb.c*M.S+s]>=M.C[bb.c].rooms)return'H6';
+  if(R.perDayOn&&st.sub[b][j*M.D+d]>=R.perDay)return'H9';
+  if(R.travel){const p=s%M.P;
+    for(let q=0;q<M.P;q++){if(q===p)continue;const ob=st.tBusy[t*M.S+d*M.P+q];if(ob<0)continue;const c2=M.B[ob].c;if(c2===bb.c)continue;
+      const gap=q>p?M.pr[q].a-M.pr[p].b:M.pr[p].a-M.pr[q].b;if(gap<travel(M,bb.c,c2))return'H8';}}
+  return null;
+}
+const can=(M,st,b,s,j)=>blocker(M,st,b,s,j)===null;
+function put(M,st,b,s,v){
+  st.grid[b*M.S+s]=v;st.unf[b]--;
+  if(v>=0){const bb=M.B[b],t=bb.J[v].t,d=Math.floor(s/M.P);st.rem[b][v]--;st.tBusy[t*M.S+s]=b;st.tDay[t*M.D+d]++;st.rooms[bb.c*M.S+s]++;st.sub[b][v*M.D+d]++;}
+}
+function take(M,st,b,s){
+  const v=st.grid[b*M.S+s];st.grid[b*M.S+s]=-2;st.unf[b]++;
+  if(v>=0){const bb=M.B[b],t=bb.J[v].t,d=Math.floor(s/M.P);st.rem[b][v]++;st.tBusy[t*M.S+s]=-1;st.tDay[t*M.D+d]--;st.rooms[bb.c*M.S+s]--;st.sub[b][v*M.D+d]--;}
+}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---- pre-checks: is the puzzle solvable at all? ---- */
+function prechecks(M){
+  const out=[...M.errs.map(e=>({bad:true,t:e}))];
+  M.B.forEach(b=>{const cells=b.allowed.filter(Boolean).length,need=b.J.reduce((a,j)=>a+j.n,0);
+    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, window has ${cells} slots`});
+    if(R.perDayOn)b.J.forEach(j=>{if(j.n>M.D*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${M.D} days allowed`});});});
+  M.T.forEach((t,ti)=>{
+    const mine=M.B.flatMap(b=>b.J.filter(j=>j.t===ti).map(j=>({b,j})));if(!mine.length)return;
+    const load=mine.reduce((a,x)=>a+x.j.n,0);
+    const avail=new Set();mine.forEach(({b})=>b.allowed.forEach((ok,s)=>{if(ok&&!(R.off&&t.offS.has(M.key(s))))avail.add(s);}));
+    const cap=Math.min(avail.size,R.maxDay?t.maxDay*M.D:1e9);
+    out.push({bad:load>cap,t:`${t.name}: ${load} lectures a week, room for ${cap}`});
+  });
+  M.C.forEach((c,ci)=>{const bs=M.B.filter(b=>b.c===ci);if(!bs.length)return;
+    for(let s=0;s<M.S;s++){const n=bs.filter(b=>b.allowed[s]).length;if(n>c.rooms&&R.rooms){const need=bs.reduce((a,b)=>a+b.J.reduce((x,j)=>x+j.n,0),0);const slots=new Set();bs.forEach(b=>b.allowed.forEach((ok,q)=>ok&&slots.add(q)));
+      out.push({bad:need>slots.size*c.rooms,t:`${c.name}: ${need} lectures for ${c.rooms} rooms × ${slots.size} slots`});break;}}});
+  return out;
+}
+
+/* ---- the sudoku search ---- */
+function solve(opts={}){
+  const M=model(),st=newState(M),seed=opts.seed||1,rnd=rng(seed),t0=performance.now();
+  const ctx={nodes:0,limit:opts.limit||60000,single:0,hidden:0,guess:0,back:0,path:[]};
+  const pc=prechecks(M).filter(x=>x.bad);
+  if(pc.length)return{ok:false,M,why:'Not solvable as entered:',list:pc.map(x=>x.t)};
+  /* givens: locked lectures and lectures to keep */
+  const giv=[...(opts.keep||[]),...[...LOCKS].map(k=>({k,lock:true}))];
+  const bIdx=Object.fromEntries(M.B.map((b,i)=>[b.id,i]));const sIdx={};for(let s=0;s<M.S;s++)sIdx[M.key(s)]=s;
+  const bad=[];
+  for(const g of giv){const [bid,sk,sub]=g.k.split('|'),b=bIdx[bid],s=sIdx[sk];if(b==null||s==null){continue;}
+    const j=M.B[b].J.findIndex(x=>x.sub===sub);
+    if(j>=0&&st.grid[b*M.S+s]===j){if(g.lock)st.lock[b*M.S+s]=1;continue;}
+    if(j<0||st.grid[b*M.S+s]!==-2||st.rem[b][j]<=0){if(g.lock)bad.push(g.k);continue;}
+    const why=blocker(M,st,b,s,j);if(why){if(g.lock)bad.push(`${M.B[b].name} ${sk} ${sub} (${why})`);continue;}
+    put(M,st,b,s,j);if(g.lock)st.lock[b*M.S+s]=1;ctx.path.push({b,s,v:j,why:'given'});}
+  if(bad.length)return{ok:false,M,why:'Locked lectures break a rule:',list:bad};
+  const nb=M.B.length,S=M.S,nt=M.T.length,avail=new Uint8Array(nt*S);
+  /* which (batch, subject) pairs each teacher still owes */
+  const owes=M.T.map((t,ti)=>M.B.flatMap((b,bi)=>b.J.map((j,ji)=>j.t===ti?[bi,ji]:null).filter(Boolean)));
+  const lastS=M.B.map(b=>new Int16Array(b.J.length).fill(-1));
+  const bDay=new Int16Array(nb*M.D);
+  for(let b=0;b<nb;b++)for(let s=0;s<S;s++)if(st.grid[b*S+s]>=0)bDay[b*M.D+Math.floor(s/M.P)]++;
+  /* Each step: for every lecture still to place, list the cells it could go in (its pencil marks).
+     Fewer cells than lectures left -> dead end. Exactly as many -> forced (hidden single).
+     Otherwise place the most constrained lecture first and try its cells in a sensible order. */
+  function search(){
+    if(++ctx.nodes>ctx.limit)throw'limit';
+    avail.fill(0);let best=null;
+    for(let b=0;b<nb;b++){
+      const bb=M.B[b],nJ=bb.J.length;let need=0;const union=new Set();
+      for(let j=0;j<nJ;j++){const r=st.rem[b][j];if(r<=0)continue;need+=r;
+        const c=[];for(let s=lastS[b][j]+1;s<S;s++)if(st.grid[b*S+s]===-2&&can(M,st,b,s,j)){c.push(s);union.add(s);avail[bb.J[j].t*S+s]=1;}
+        if(c.length<r)return false;
+        const slack=c.length-r;
+        if(!best||slack<best.slack||(slack===best.slack&&r>best.r))best={b,j,c,r,slack};
+      }
+      if(union.size<need)return false;
+    }
+    if(!best)return true;
+    for(let t=0;t<nt;t++){let need=0;for(const [b,j] of owes[t])need+=st.rem[b][j];if(!need)continue;
+      let room=0;for(let d=0;d<M.D;d++){let a=0;for(let p=0;p<M.P;p++)a+=avail[t*S+d*M.P+p];room+=R.maxDay?Math.min(a,M.T[t].maxDay-st.tDay[t*M.D+d]):a;}
+      if(room<need)return false;}
+    const {b,j,c,slack}=best,t=M.B[b].J[j].t;
+    const why=c.length===1?'single':slack===0?'hidden':'guess';
+    let order=c;
+    if(why==='guess'){ctx.guess++;
+      order=c.map(s=>{const d=Math.floor(s/M.P);return[s,bDay[b*M.D+d]*1.2+st.tDay[t*M.D+d]*0.8+(s-c[0])*0.02+rnd()*1.2];}).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);}
+    else{ctx[why]++;order=[c[0]];}
+    const prev=lastS[b][j];
+    for(const s of order){
+      put(M,st,b,s,j);lastS[b][j]=s;bDay[b*M.D+Math.floor(s/M.P)]++;ctx.path.push({b,s,v:j,why});
+      if(search())return true;
+      ctx.path.pop();take(M,st,b,s);lastS[b][j]=prev;bDay[b*M.D+Math.floor(s/M.P)]--;ctx.back++;
+    }
+    return false;
+  }
+  let ok=false;
+  try{ok=search();}catch(e){if(e!=='limit')throw e;return{ok:false,M,why:'Gave up after '+ctx.limit+' steps. Loosen a rule or add a slot, then try again.',list:[]};}
+  if(!ok)return{ok:false,M,why:'No timetable satisfies every hard rule. Loosen a rule, add a slot or a room, or free a teacher.',list:[]};
+  for(let b=0;b<nb;b++)for(let s=0;s<S;s++)if(st.grid[b*S+s]===-2)put(M,st,b,s,-1);
+  const pathLen=ctx.path.length,before=score(M,st);
+  const imp=improve(M,st,rnd,opts.iters??25000);
+  return{ok:true,M,st,ctx,before,after:score(M,st),swaps:imp,ms:performance.now()-t0,pathLen,seed};
+}
+
+/* ---- comfort score (lower is better) ---- */
+function score(M,st){
+  let gap=0,two=0,bal=0,spread=0;
+  M.T.forEach((t,ti)=>{for(let d=0;d<M.D;d++){const ps=[],cs=new Set();for(let p=0;p<M.P;p++){const b=st.tBusy[ti*M.S+d*M.P+p];if(b>=0){ps.push(p);cs.add(M.B[b].c);}}
+    if(ps.length>1){for(let k=1;k<ps.length;k++){const g=ps[k]-ps[k-1]-1;if(g>0&&!(ps[k-1]<3&&ps[k]>=3))gap+=g;}}if(cs.size>1)two++;}});
+  M.B.forEach((b,bi)=>{const loads=[];for(let d=0;d<M.D;d++){let n=0;for(let p=0;p<M.P;p++)if(st.grid[bi*M.S+d*M.P+p]>=0)n++;loads.push(n);}
+    const m=loads.reduce((a,x)=>a+x,0)/M.D;bal+=loads.reduce((a,x)=>a+(x-m)**2,0);
+    b.J.forEach((j,ji)=>{for(let d=1;d<M.D;d++)if(st.sub[bi][ji*M.D+d]&&st.sub[bi][ji*M.D+d-1]&&j.n<=M.D/2)spread++;});});
+  return{gap,two,bal:+bal.toFixed(1),spread,total:+(R.wGap*gap+R.wTwo*two+R.wBal*bal+R.wSpread*spread).toFixed(1)};
+}
+function improve(M,st,rnd,iters){
+  let cur=score(M,st).total,swaps=0;
+  const cells=M.B.map((b,bi)=>[...Array(M.S).keys()].filter(s=>b.allowed[s]&&!st.lock[bi*M.S+s]));
+  for(let it=0;it<iters;it++){
+    const b=Math.floor(rnd()*M.B.length),cs=cells[b];if(cs.length<2)continue;
+    const s1=cs[Math.floor(rnd()*cs.length)],s2=cs[Math.floor(rnd()*cs.length)];
+    const v1=st.grid[b*M.S+s1],v2=st.grid[b*M.S+s2];if(s1===s2||v1===v2)continue;
+    take(M,st,b,s1);take(M,st,b,s2);
+    let ok=true;
+    if(v2>=0&&!can(M,st,b,s1,v2))ok=false;
+    if(ok){put(M,st,b,s1,v2);if(v1>=0&&!can(M,st,b,s2,v1)){take(M,st,b,s1);ok=false;}else put(M,st,b,s2,v1);}
+    if(ok){const sc=score(M,st).total;if(sc<=cur){if(sc<cur)swaps++;cur=sc;continue;}take(M,st,b,s1);take(M,st,b,s2);}
+    put(M,st,b,s1,v1);put(M,st,b,s2,v2);
+  }
+  return swaps;
+}
+
+/* ---- independent rule check on the finished board ---- */
+function check(M,st){
+  const v={H1:0,H2:0,H3:0,H4:0,H5:0,H6:0,H7:0,H8:0,H9:0};
+  const tAt=new Map(),room=new Map(),tDay=new Map(),subDay=new Map();
+  M.B.forEach((b,bi)=>{const cnt=b.J.map(()=>0);
+    for(let s=0;s<M.S;s++){const x=st.grid[bi*M.S+s];if(x<0)continue;cnt[x]++;const J=b.J[x],T=M.T[J.t],d=Math.floor(s/M.P);
+      if(!b.periods.includes(DATA.periods[s%M.P].n))v.H5++;
+      if(T.offS.has(M.key(s)))v.H4++;
+      const k=J.t+'|'+s;if(tAt.has(k))v.H1++;tAt.set(k,bi);
+      const rk=b.c+'|'+s;room.set(rk,(room.get(rk)||0)+1);
+      const dk=J.t+'|'+d;tDay.set(dk,(tDay.get(dk)||0)+1);
+      const sk=bi+'|'+x+'|'+d;subDay.set(sk,(subDay.get(sk)||0)+1);}
+    b.J.forEach((j,ji)=>{if(cnt[ji]!==j.n)v.H3++;});});
+  room.forEach((n,k)=>{if(n>M.C[+k.split('|')[0]].rooms)v.H6++;});
+  tDay.forEach((n,k)=>{if(n>M.T[+k.split('|')[0]].maxDay)v.H7++;});
+  subDay.forEach(n=>{if(n>R.perDay)v.H9++;});
+  M.T.forEach((t,ti)=>{for(let d=0;d<M.D;d++){const L=[];for(let p=0;p<M.P;p++){const b=tAt.get(ti+'|'+(d*M.P+p));if(b!=null)L.push([p,M.B[b].c]);}
+    for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++)if(L[a][1]!==L[c][1]&&M.pr[L[c][0]].a-M.pr[L[a][0]].b<travel(M,L[a][1],L[c][1]))v.H8++;}});
+  return v;
+}
+
+/* ======================= rules UI ======================= */
+const HARD=[
+  ['H1','One teacher, one class at a time','A teacher appears at most once in each time slot (the sudoku column rule).',null],
+  ['H2','One class per batch per slot','A batch has at most one lecture in a slot.',null],
+  ['H3','Exact weekly lectures','Each batch gets exactly its weekly count for every subject (the sudoku row rule).',null],
+  ['H4','Teacher availability','No lecture in a slot the teacher marked unavailable (leave, school duty, other job).','off'],
+  ['H5','Batch time window','Lectures only inside the batch window, e.g. school students only after 15:00.','window'],
+  ['H6','Rooms per centre','Lectures running at once in a centre ≤ its rooms.','rooms'],
+  ['H7','Teacher daily limit','A teacher takes at most their daily maximum (set per teacher).','maxDay'],
+  ['H8','Travel time between centres','Back-to-back lectures at two centres need a break ≥ travel time: <input type="number" data-r="sameCity" min="0"> min in the same city, <input type="number" data-r="otherCity" min="0"> min between cities.','travel'],
+  ['H9','Subject per day','A batch has at most <input type="number" data-r="perDay" min="1" max="3"> lecture(s) of the same subject a day.','perDayOn']
+];
+const SOFT=[
+  ['S1','Few idle gaps for teachers','Empty periods between a teacher\'s lectures on the same half-day.','wGap'],
+  ['S2','One centre a day per teacher','Penalty when a teacher has to visit two centres in a day.','wTwo'],
+  ['S3','Even daily load for batches','Batches should not have 3 lectures one day and none the next.','wBal'],
+  ['S4','Spread each subject','Light subjects (3 a week or fewer) should not fall on consecutive days.','wSpread']
+];
+function renderRules(){
+  $('#hardRules').innerHTML=HARD.map(([id,t,d,k])=>`<div class="rule"><span class="id">${id}</span><div><b>${t}</b><span class="muted">${d}</span></div>
+    ${k?`<label class="row" style="gap:6px"><input type="checkbox" data-rk="${k}" ${R[k]?'checked':''}>on</label>`:'<span class="tag t-ok">always</span>'}</div>`).join('');
+  $('#softRules').innerHTML=SOFT.map(([id,t,d,k])=>`<div class="rule"><span class="id">${id}</span><div><b>${t}</b><span class="muted">${d}</span></div>
+    <label class="row" style="gap:6px">weight <input type="number" min="0" max="10" data-r="${k}"></label></div>`).join('');
+  document.querySelectorAll('[data-r]').forEach(i=>{i.value=R[i.dataset.r];i.oninput=()=>{R[i.dataset.r]=+i.value||0;save();renderData();};});
+  document.querySelectorAll('[data-rk]').forEach(i=>i.onchange=()=>{R[i.dataset.rk]=i.checked;save();renderData();});
+  const demo=['Physics','Chemistry','Maths','Physics','Chemistry','Maths'];
+  $('#sudDemo').innerHTML=demo.map((s,i)=>`<div style="background:${subColor(s)}">${s[0]}<small style="font-weight:400;margin-left:2px">${['Mon','Tue','Wed','Thu','Fri','Sat'][i].slice(0,2)}</small></div>`).join('');
+}
+
+/* ======================= data UI ======================= */
+function renderData(){
+  const M=model();
+  const tLoad=M.T.map((t,ti)=>M.B.reduce((a,b)=>a+b.J.filter(j=>j.t===ti).reduce((x,j)=>x+j.n,0),0));
+  $('#dataSummary').innerHTML=`<h3>Centres</h3><table class="list"><tr><th>Centre</th><th>City</th><th>Rooms</th><th>Batches</th></tr>${M.C.map((c,ci)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.city)}</td><td>${c.rooms}</td><td>${M.B.filter(b=>b.c===ci).map(b=>esc(b.name)).join(', ')}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Teachers</h3><table class="list"><tr><th>Teacher</th><th>Subjects</th><th>Centres</th><th>Max/day</th><th>Lectures/week</th><th>Unavailable</th></tr>${M.T.map((t,ti)=>`<tr><td>${esc(t.name)}</td><td>${t.subjects.join(', ')}</td><td>${t.centres.join(', ')}</td><td>${t.maxDay}</td><td>${tLoad[ti]}</td><td>${(t.off||[]).join(', ')||'–'}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Batches</h3><table class="list"><tr><th>Batch</th><th>Centre</th><th>Window</th><th>Weekly lectures</th></tr>${M.B.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.centre)}</td><td>${b.periods.join(' ')}</td><td>${b.J.map(j=>`${j.sub} ${j.n} (${esc(M.T[j.t]?.name||'?')})`).join(', ')}</td></tr>`).join('')}</table>`;
+  const pc=prechecks(M);
+  $('#prechecks').innerHTML=(pc.some(x=>x.bad)?'<p><span class="tag t-bad">Cannot be solved as entered</span></p>':'<p><span class="tag t-ok">All capacity checks pass</span></p>')+
+    pc.map(x=>`<div class="stat"><span>${esc(x.t)}</span><span class="tag ${x.bad?'t-bad':'t-ok'}">${x.bad?'too tight':'ok'}</span></div>`).join('');
+  if(document.activeElement!==$('#json'))$('#json').value=JSON.stringify(DATA,null,1);
+}
+$('#applyJson').onclick=()=>{try{const d=JSON.parse($('#json').value);if(!d.days||!d.periods||!d.batches||!d.teachers||!d.centres)throw new Error('needs days, periods, centres, teachers, batches');DATA=d;save();renderData();$('#jsonMsg').textContent='Applied. Generate again on the Timetable tab.';}catch(e){$('#jsonMsg').textContent='Not applied: '+e.message;}};
+$('#resetData').onclick=()=>{DATA=structuredClone(DEMO);R={...DEF_R};LOCKS.clear();save();renderRules();renderData();$('#jsonMsg').textContent='Demo data restored.';};
+
+/* ======================= timetable UI ======================= */
+function lessonAt(M,st,b,s){const v=st.grid[b*M.S+s];return v>=0?M.B[b].J[v]:null;}
+function headRows(M){
+  return `<tr><th class="name" rowspan="2"></th>${DATA.days.map(d=>`<th class="dstart" colspan="${M.P}">${d}</th>`).join('')}</tr>
+    <tr>${DATA.days.map(()=>DATA.periods.map((p,i)=>`<th class="${i?'':'dstart'}" title="${p.s}–${p.e}">${p.n.slice(1)}</th>`).join('')).join('')}</tr>`;
+}
+const initials=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
+function renderGrid(hide){
+  if(!SOL||!SOL.ok){$('#gridB').innerHTML='';$('#gridT').innerHTML='';return;}
+  const {M,st}=SOL;
+  $('#legend').innerHTML=[...new Set(M.B.flatMap(b=>b.J.map(j=>j.sub)))].map(s=>`<span><i style="background:${subColor(s)}"></i>${s}</span>`).join('')+'<span><i style="outline:3px solid #F29F05;outline-offset:-3px"></i>locked</span>';
+  let h=headRows(M);
+  M.B.forEach((b,bi)=>{h+=`<tr><th class="name">${esc(b.name)}<small>${esc(M.C[b.c].name)}</small></th>`;
+    for(let s=0;s<M.S;s++){const ds=s%M.P===0?' dstart':'';
+      if(!b.allowed[s]){h+=`<td class="na${ds}"></td>`;continue;}
+      const J=lessonAt(M,st,bi,s);const lk=J&&LOCKS.has(`${b.id}|${M.key(s)}|${J.sub}`);
+      const shown=J&&(!hide||hide.has(bi*M.S+s));
+      h+=shown?`<td class="les${ds}${lk?' lock':''}" data-b="${bi}" data-s="${s}" style="background:${subColor(J.sub)}" title="${esc(b.name)} · ${M.key(s)} · ${J.sub} · ${esc(M.T[J.t].name)}">${J.sub[0]}<small>${initials(M.T[J.t].name)}</small></td>`
+        :`<td class="${ds.trim()}" data-b="${bi}" data-s="${s}"></td>`;}
+    h+='</tr>';});
+  $('#gridB').innerHTML=h;
+  let t=headRows(M);
+  M.T.forEach((T,ti)=>{t+=`<tr><th class="name">${esc(T.name)}<small>${T.subjects.join(', ')}</small></th>`;
+    for(let s=0;s<M.S;s++){const ds=s%M.P===0?' dstart':'',b=st.tBusy[ti*M.S+s],off=T.offS.has(M.key(s));
+      if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];t+=`<td class="les${ds}${off?' off':''}" data-t="${ti}" data-s="${s}" style="background:${subColor(J.sub)}" title="${esc(T.name)} · ${M.key(s)} · ${esc(M.B[b].name)} (${esc(M.C[M.B[b].c].name)})">${esc(M.B[b].id.split('-').pop())}<small>${esc(M.C[M.B[b].c].id)}</small></td>`;}
+      else t+=`<td class="${off?'off':''}${ds}" data-t="${ti}" data-s="${s}" title="${esc(T.name)} · ${M.key(s)}${off?' · unavailable':''}"></td>`;}
+    t+='</tr>';});
+  $('#gridT').innerHTML=t;
+  document.querySelectorAll('#gridB td.les').forEach(td=>td.onclick=()=>{const b=+td.dataset.b,s=+td.dataset.s,J=lessonAt(M,st,b,s),k=`${M.B[b].id}|${M.key(s)}|${J.sub}`;
+    LOCKS.has(k)?LOCKS.delete(k):LOCKS.add(k);save();td.classList.toggle('lock');});
+  document.querySelectorAll('#gridT td[data-t]').forEach(td=>td.onclick=()=>toggleOff(+td.dataset.t,+td.dataset.s));
+}
+function renderCard(){
+  if(!SOL||!SOL.ok){$('#cardView').innerHTML='';return;}
+  const {M,st}=SOL,sel=$('#cardSel').value||'b0',[kind,ix]=[sel[0],+sel.slice(1)];
+  let h=`<table class="card-tt"><tr><th></th>${DATA.periods.map(p=>`<th>${p.n}<br><span style="font-weight:400">${p.s}–${p.e}</span></th>`).join('')}</tr>`;
+  for(let d=0;d<M.D;d++){h+=`<tr><th>${DATA.days[d]}</th>`;
+    for(let p=0;p<M.P;p++){const s=d*M.P+p;
+      if(kind==='b'){const J=lessonAt(M,st,ix,s);h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b>${J.sub}</b><br>${esc(M.T[J.t].name)}</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
+      else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}</td>`;}
+        else h+=`<td style="${M.T[ix].offS.has(M.key(s))?'background:var(--off)':''}"></td>`;}}
+    h+='</tr>';}
+  $('#cardView').innerHTML=h+'</table>';
+}
+function renderSide(note){
+  if(!SOL){$('#checks').innerHTML='<p class="muted">Not generated yet.</p>';$('#stats').innerHTML='';$('#log').innerHTML='';return;}
+  if(!SOL.ok){$('#checks').innerHTML=`<p><span class="tag t-bad">No timetable</span></p><p>${esc(SOL.why)}</p>${SOL.list.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join('')}`;$('#stats').innerHTML='';$('#log').innerHTML='';return;}
+  const {M,st,ctx}=SOL,v=check(M,st),total=Object.values(v).reduce((a,x)=>a+x,0);
+  $('#checks').innerHTML=`<p><span class="tag ${total?'t-bad':'t-ok'}">${total?total+' rule breaks':'All hard rules hold'}</span></p>`+
+    HARD.map(([id,t,,k])=>`<div class="stat"><span>${id} · ${t}${k&&!R[k]?' <span class="muted">(off)</span>':''}</span><span class="tag ${v[id]?'t-bad':'t-ok'}">${v[id]?v[id]+' broken':'ok'}</span></div>`).join('');
+  const sc=SOL.after;
+  $('#stats').innerHTML=(note?`<p><span class="tag t-warn">${esc(note)}</span></p>`:'')+[
+    ['Board',`${M.B.length} batches × ${M.S} slots, ${M.B.reduce((a,b)=>a+b.J.reduce((x,j)=>x+j.n,0),0)} lectures`],
+    ['Givens (locked / kept)',ctx.path.filter(x=>x.why==='given').length],['Naked singles',ctx.single],['Hidden singles',ctx.hidden],['Guesses',ctx.guess],['Backtracks',ctx.back],['Restarts',SOL.restarts||0],
+    ['Polish swaps',`${SOL.swaps} (comfort ${SOL.before.total} → ${sc.total})`],
+    ['Teacher idle gaps',sc.gap],['Teacher days at two centres',sc.two],['Time',`${Math.round(SOL.ms)} ms`]
+  ].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+  const nm={given:'given',single:'only option',hidden:'hidden single',guess:'guess',free:'free'};
+  $('#log').innerHTML=ctx.path.filter(x=>x.v>=0).slice(0,160).map((x,i)=>{const b=M.B[x.b],J=b.J[x.v];return`${String(i+1).padStart(3)}. ${b.name} · ${M.key(x.s)} → ${J.sub} (${M.T[J.t].name}) <span style="color:var(--muted)">${nm[x.why]}</span>`;}).join('<br>');
+}
+function renderAll(note){
+  if(SOL&&SOL.ok){const M=SOL.M;const cur=$('#cardSel').value;
+    $('#cardSel').innerHTML=`<optgroup label="Batches">${M.B.map((b,i)=>`<option value="b${i}">${esc(b.name)}</option>`).join('')}</optgroup><optgroup label="Teachers">${M.T.map((t,i)=>`<option value="t${i}">${esc(t.name)}</option>`).join('')}</optgroup>`;
+    if(cur&&[...$('#cardSel').options].some(o=>o.value===cur))$('#cardSel').value=cur;}
+  renderGrid();renderCard();renderSide(note);
+}
+$('#cardSel').onchange=renderCard;
+
+/* restarts: a stuck search is abandoned quickly and tried again in a different order */
+function solveR(opts,budgetMs=5000){
+  const t0=performance.now();let res;
+  for(let k=0;;k++){res=solve({...opts,seed:opts.seed+k*7919,limit:2500+k*300});
+    if(res.ok||res.why.indexOf('Gave up')<0){res.restarts=k;break;}
+    if(performance.now()-t0>budgetMs){res.why=`No timetable found in ${Math.round(budgetMs/1000)} s (${k+1} attempts). It is probably impossible with these rules.`;break;}}
+  return res;
+}
+function generate(seed,keep,note){
+  $('#msg').textContent='Solving…';
+  setTimeout(()=>{
+    const res=solveR({seed,keep});
+    if(!res.ok&&!res.list.length&&!keep){ /* which rule blocks it? retry with each switchable rule off */
+      const names={travel:'H8 travel time',perDayOn:'H9 subject per day',maxDay:'H7 teacher daily limit',rooms:'H6 rooms',off:'H4 teacher availability',window:'H5 batch time window'},hits=[];
+      for(const k of Object.keys(names)){if(!R[k])continue;R[k]=false;const r=solveR({seed,keep,iters:0},1500);R[k]=true;if(r.ok)hits.push(names[k]);}
+      res.list=hits.length?hits.map(h=>`Possible if "${h}" is relaxed: look at the teachers or batches it affects.`):['Not fixed by relaxing any single rule: check teacher loads and batch needs.'];
+    }
+    SOL=res;$('#msg').textContent=res.ok?`Solved in ${Math.round(res.ms)} ms`:'No timetable';renderAll(note);
+  },20);
+}
+$('#gen').onclick=()=>generate(SEED);
+$('#another').onclick=()=>{SEED++;generate(SEED);};
+$('#unlock').onclick=()=>{LOCKS.clear();save();renderGrid();};
+
+/* teacher leave: re-plan only what is needed */
+function lessonsOf(M,st,filter){const out=[];M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const v=st.grid[bi*M.S+s];if(v>=0&&filter(bi,s,v))out.push({k:`${b.id}|${M.key(s)}|${b.J[v].sub}`});}});return out;}
+function toggleOff(ti,s){
+  if(!SOL||!SOL.ok)return;
+  const {M,st}=SOL,T=DATA.teachers[ti],k=M.key(s),off=new Set(T.off||[]);
+  if(off.has(k)){off.delete(k);T.off=[...off];save();renderData();SOL.M=model();renderAll(`${T.name} available again on ${k}. Generate to use the freed slot.`);return;}
+  off.add(k);T.off=[...off];save();renderData();
+  const b=st.tBusy[ti*M.S+s];
+  if(b<0){SOL.M=model();renderAll(`${T.name} marked unavailable on ${k}. No lecture there, nothing changes.`);return;}
+  /* the lecture in that cell must move; try the smallest change first */
+  const d=Math.floor(s/M.P),before=new Set(lessonsOf(M,st,()=>true).map(x=>x.k));
+  const dayBatches=new Set();for(let p=0;p<M.P;p++){const ob=st.tBusy[ti*M.S+d*M.P+p];if(ob>=0)dayBatches.add(ob);}
+  for(const k2 of [...LOCKS])if(k2.startsWith(M.B[b].id+'|'+k+'|'))LOCKS.delete(k2);
+  const levels=[
+    ['that day for the affected batch',lessonsOf(M,st,(bi,ss)=>!(bi===b&&Math.floor(ss/M.P)===d))],
+    ['that day for the teacher\'s batches',lessonsOf(M,st,(bi,ss)=>!(dayBatches.has(bi)&&Math.floor(ss/M.P)===d))],
+    ['the whole week of the affected batch',lessonsOf(M,st,bi=>bi!==b)],
+    ['the whole week of the teacher\'s batches',lessonsOf(M,st,bi=>!M.B[bi].J.some(j=>j.t===ti))],
+    ['the full timetable',[]]];
+  for(const [scope,keep] of levels){
+    const res=solveR({seed:SEED,keep,iters:scope==='the full timetable'?25000:0},scope==='the full timetable'?5000:800);
+    if(res.ok){const after=new Set(lessonsOf(res.M,res.st,()=>true).map(x=>x.k));const moved=[...after].filter(x=>!before.has(x)).length;
+      SOL=res;$('#msg').textContent='';renderAll(`${T.name} unavailable on ${k}: re-planned ${scope}, ${moved} lecture(s) moved.`);flashChanged(before);return;}
+  }
+  SOL=solveR({seed:SEED});renderAll(`${T.name} unavailable on ${k}: no timetable possible. Undo by clicking the cell again.`);
+}
+function flashChanged(before){if(!SOL.ok)return;const {M,st}=SOL;
+  document.querySelectorAll('#gridB td.les').forEach(td=>{const b=+td.dataset.b,s=+td.dataset.s,J=lessonAt(M,st,b,s);if(!before.has(`${M.B[b].id}|${M.key(s)}|${J.sub}`)){td.style.outline='3px dashed #CB3438';td.style.outlineOffset='-3px';}});}
+
+/* replay the order in which the solver filled the board */
+let replayTimer=null;
+$('#replay').onclick=()=>{
+  if(!SOL||!SOL.ok)return;clearInterval(replayTimer);
+  const {M}=SOL,steps=SOL.ctx.path.filter(x=>x.v>=0),shown=new Set();
+  renderGrid(shown);let i=0;
+  const col={given:'#0D2A62',single:'#1E9E5A',hidden:'#2F6FE0',guess:'#F29F05'};
+  $('#msg').innerHTML='Replaying: <span style="color:#1E9E5A">■ only option</span> <span style="color:#2F6FE0">■ hidden single</span> <span style="color:#F29F05">■ guess</span> <span style="color:#0D2A62">■ given</span>';
+  replayTimer=setInterval(()=>{
+    for(let n=0;n<3&&i<steps.length;n++,i++){const x=steps[i];
+      const td=document.querySelector(`#gridB td[data-b="${x.b}"][data-s="${x.s}"]`);if(!td)continue;
+      const J=M.B[x.b].J[x.v];td.className='les flash'+(x.s%M.P===0?' dstart':'');td.style.background=col[x.why]||'#555';td.innerHTML=`${J.sub[0]}<small>${initials(M.T[J.t].name)}</small>`;}
+    if(i>=steps.length){clearInterval(replayTimer);setTimeout(()=>{renderGrid();$('#msg').textContent=`Replay done: ${steps.length} lectures placed in this order, then ${SOL.swaps} polish swaps gave the final board.`;},900);}
+  },30);
+};
+$('#csv').onclick=()=>{
+  if(!SOL||!SOL.ok)return;const {M,st}=SOL,rows=[['batch','centre','day','period','start','end','subject','teacher']];
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const J=lessonAt(M,st,bi,s);if(!J)continue;const p=DATA.periods[s%M.P];rows.push([b.name,M.C[b.c].name,DATA.days[Math.floor(s/M.P)],p.n,p.s,p.e,J.sub,M.T[J.t].name]);}});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='timetable.csv';a.click();
+};
+
+/* tabs + start */
+function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const s of ['rules','data','tt'])$('#tab-'+s).hidden=s!==t;}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+renderRules();renderData();renderSide();
+</script>
+</body>
+</html>

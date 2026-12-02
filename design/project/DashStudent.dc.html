@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.card{background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:14px}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;padding:8px 0;min-width:44px;min-height:44px;font-size:12px;color:#5B6476;text-decoration:none;border:1px solid transparent}
+.day b{font-size:16px;color:#1F232C}
+.day.on{background:#0D2A62;color:#E8EDF7}.day.on b{color:#fff}
+.tl{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #EBEEF4}
+.tl:last-child{border-bottom:0}
+.tl .t{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:#5B6476;padding-top:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.track{position:relative;height:10px;background:#EBEEF4;border-radius:5px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#0D2A62;border-radius:5px}
+.avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:#8A4B00}
+.top{position:absolute;top:-4px;bottom:-4px;width:2px;background:#0D2A62}
+.stat{display:flex;flex-direction:column;gap:2px;background:#F5F7FB;border-radius:10px;padding:8px 10px}
+.stat b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:18px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5B6476;text-decoration:none;min-width:56px;min-height:44px;justify-content:center}
+.tb.on{color:#0D2A62;font-weight:700}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+</style>
+</helmet>
+<div style="width: 390px; height: 1700px; box-sizing: border-box; background: #F2F4F9; font-family: Roboto, system-ui, sans-serif; color: #1F232C; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #0D2A62; color: #fff; border-bottom: 3px solid #CB3438; padding: 20px 16px 18px; display: flex; justify-content: space-between; align-items: flex-start">
+    <div><div style="font-size: 12px; color: #C8CFDC">Tuesday 17 Nov · 10:42</div><div style="font-size: 22px; font-weight: 700">Hi Kavya</div><div style="font-size: 13px; color: #C8CFDC">Class 11 JEE · Batch 11 JEE-A · Anand</div></div>
+    <a href="#" aria-label="Updates, 2 new" style="color: #fff; position: relative; min-width: 44px; min-height: 44px; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span style="position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #E8A317"></span></a>
+  </div>
+
+  <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <section class="card" aria-label="Now and next" style="border: 2px solid #0D2A62">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span class="lbl" style="color: #0D2A62">Now · till 11:15</span><span class="pill info">Room 2</span></div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 4px">Chemistry</div>
+      <div style="color: #5B6476">S. Iyer · Chemical bonding</div>
+      <div class="track" style="margin-top: 10px" role="img" aria-label="27 of 45 minutes done"><div class="fill" style="width: 60%"></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #EBEEF4">
+        <div><div class="lbl">Next · 11:15</div><div style="font-weight: 600">Maths · M. Shah · Room 3</div></div>
+      </div>
+    </section>
+
+    <section aria-label="This week">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px">Timetable</h2><a class="lnk" href="#">Full week</a></div>
+      <div role="tablist" aria-label="Day" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 4px">
+        <a class="day" href="#" role="tab" aria-selected="false">Mon<b>16</b></a>
+        <a class="day on" href="#" role="tab" aria-selected="true">Tue<b>17</b></a>
+        <a class="day" href="#" role="tab" aria-selected="false">Wed<b>18</b></a>
+        <a class="day" href="#" role="tab" aria-selected="false">Thu<b>19</b></a>
+        <a class="day" href="#" role="tab" aria-selected="false">Fri<b>20</b></a>
+        <a class="day" href="#" role="tab" aria-selected="false" style="border-color: #E8A39C">Sat<b>21</b><span style="color: #C0392B; font-size: 10px; font-weight: 700">TEST</span></a>
+      </div>
+      <div class="card" style="margin-top: 10px; padding-top: 4px; padding-bottom: 4px">
+        <div class="tl" style="opacity: .6"><span class="t">08:00</span><div><span class="dot" style="background: #8A93A3"></span><b>Physics</b> · R. Desai · R3<div style="font-size: 12px; color: #5B6476">Rotational motion · done</div></div></div>
+        <div class="tl" style="opacity: .6"><span class="t">09:00</span><div><span class="dot" style="background: #4C7FC0"></span><b>Maths practice</b> · M. Shah · R3<div style="font-size: 12px; color: #5B6476">Sequences worksheet · done</div></div></div>
+        <div class="tl"><span class="t">10:30</span><div><span class="dot" style="background: #0D2A62"></span><b>Chemistry</b> · S. Iyer · R2 <span class="pill info">Now</span></div></div>
+        <div class="tl"><span class="t">11:15</span><div><span class="dot" style="background: #8A93A3"></span><b>Maths</b> · M. Shah · R3</div></div>
+        <div class="tl"><span class="t">14:00</span><div><span class="dot" style="background: #1E8A4C"></span><b>Doubt counter</b> · Physics, Maths · R1<div style="font-size: 12px; color: #5B6476">R. Desai till 15:30 · M. Shah till 15:00</div></div></div>
+        <div class="tl" style="background: #FFF8EC; margin: 0 -14px; padding-left: 14px; padding-right: 14px"><span class="t">16:00</span><div><span class="dot" style="background: #B26A00"></span><b>Backup: Sequences</b> · P. Rao · R2<div style="font-size: 12px; color: #8A4B00">For the class you missed on 16 Nov</div></div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Next test">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span class="lbl">Next test</span><span class="pill warn">in 4 days</span></div>
+      <div style="font-weight: 700; font-size: 16px; margin-top: 2px">CPT-5 · Sat 21 Nov · 09:00</div>
+      <div style="font-size: 13px; color: #5B6476">OMR · all batches of Class 11 JEE · ranked together</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><span class="pill gray">Physics: Rotational motion</span><span class="pill gray">Chemistry: Bonding</span><span class="pill gray">Maths: Sequences</span></div>
+    </section>
+
+    <section aria-label="Test analysis" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px">Test analysis</h2><a class="lnk" href="TestAnalysis.dc.html">All tests</a></div>
+      <div class="card">
+        <div class="lbl">CPT-4 · Online · 14 Nov</div>
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 2px"><span class="num" style="font-size: 30px; font-weight: 500">212</span><span style="color: #5B6476">/ 300 · 70.7%</span><span class="pill good" style="margin-left: auto">+5 vs CPT-3</span></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+          <div class="stat"><span class="lbl">Rank</span><b>12 / 140</b></div>
+          <div class="stat"><span class="lbl">In your batch</span><b>4 / 38</b></div>
+          <div class="stat"><span class="lbl">Percentile</span><b>92</b></div>
+          <div class="stat"><span class="lbl">Accuracy</span><b>78%</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="lbl">By subject · out of 100</span>
+          <span style="font-size: 11px; color: #5B6476"><i style="display: inline-block; width: 2px; height: 10px; background: #8A4B00; vertical-align: -1px"></i> class avg <i style="display: inline-block; width: 2px; height: 10px; background: #0D2A62; vertical-align: -1px; margin-left: 6px"></i> top</span></div>
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px">
+          <div><div style="display: flex; justify-content: space-between"><b>Physics</b><span class="num">78</span></div><div class="track" style="margin-top: 6px" role="img" aria-label="Physics 78, class average 52, top 94"><div class="fill" style="width: 78%"></div><div class="avg" style="left: 52%"></div><div class="top" style="left: 94%"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><b>Chemistry</b><span class="num">62</span></div><div class="track" style="margin-top: 6px" role="img" aria-label="Chemistry 62, class average 55, top 90"><div class="fill" style="width: 62%; background: #B26A00"></div><div class="avg" style="left: 55%"></div><div class="top" style="left: 90%"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><b>Maths</b><span class="num">72</span></div><div class="track" style="margin-top: 6px" role="img" aria-label="Maths 72, class average 48, top 96"><div class="fill" style="width: 72%"></div><div class="avg" style="left: 48%"></div><div class="top" style="left: 96%"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">Last 5 tests · your %</div>
+        <div role="img" aria-label="Scores 58, 61, 64, 66, 71 percent; class average about 55" style="display: flex; align-items: flex-end; gap: 10px; height: 90px; margin-top: 10px; border-bottom: 1px solid #DDE2EC; position: relative">
+          <div style="position: absolute; left: 0; right: 0; bottom: 55%; border-top: 1px dashed #8A4B00"></div>
+          <div style="flex: 1; height: 58%; background: #A9B8DD; border-radius: 4px 4px 0 0"></div>
+          <div style="flex: 1; height: 61%; background: #A9B8DD; border-radius: 4px 4px 0 0"></div>
+          <div style="flex: 1; height: 64%; background: #A9B8DD; border-radius: 4px 4px 0 0"></div>
+          <div style="flex: 1; height: 66%; background: #A9B8DD; border-radius: 4px 4px 0 0"></div>
+          <div style="flex: 1; height: 71%; background: #0D2A62; border-radius: 4px 4px 0 0"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 11px; color: #5B6476; text-align: center; margin-top: 4px"><span>CPT-1</span><span>UT-1</span><span>CPT-2</span><span>CPT-3</span><span>CPT-4</span></div>
+        <div style="font-size: 12px; color: #5B6476; margin-top: 6px">Dashed line: class average (about 55%)</div>
+      </div>
+      <div class="card">
+        <div class="lbl">How you attempted · 75 questions</div>
+        <div style="display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px" role="img" aria-label="50 correct, 14 wrong, 11 left"><i style="width: 66.7%; background: #1E8A4C"></i><i style="width: 18.7%; background: #D2554B"></i><i style="width: 14.6%; background: #C8CFDC"></i></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px"><span><b class="num">50</b> correct</span><span><b class="num">14</b> wrong (−14 marks)</span><span><b class="num">11</b> left</span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Fix these first</div>
+        <p style="margin: 4px 0 8px; font-size: 13px; color: #5B6476">Most of the class got these right; you didn't.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div><b>Unit conversion</b><div style="font-size: 12px; color: #5B6476">Physics · Q14, Q22 · 82% of class right</div></div><a href="#" class="lnk" style="min-height: 0">Solutions</a></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div><b>Hybridisation</b><div style="font-size: 12px; color: #5B6476">Chemistry · Q41 · 69% of class right</div></div><a href="#" class="lnk" style="min-height: 0">Solutions</a></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div><b>Sum of a GP</b><div style="font-size: 12px; color: #5B6476">Maths · Q58 · 71% of class right</div></div><a href="#" class="lnk" style="min-height: 0">Solutions</a></div>
+        </div>
+      </div>
+      <div class="card" style="background: #F1F4FB; border-color: #C7D2EA">
+        <div class="lbl">From your teacher · R. Desai</div>
+        <p style="margin: 4px 0 0">Chemistry has dropped three papers in a row, mostly bonding. Do the hybridisation set before Saturday.</p>
+      </div>
+    </section>
+  </div>
+
+  <nav aria-label="Student app" style="display: flex; justify-content: space-around; border-top: 1px solid #DDE2EC; background: #fff; padding: 6px 0 10px">
+    <a class="tb on" href="DashStudent.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</a>
+    <a class="tb" href="TestAnalysis.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Tests</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg>Homework</a>
+    <a class="tb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
