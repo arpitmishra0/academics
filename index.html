@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Academics platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F6F7FB;--surface:#fff;--surface-2:#EEF1FA;--text:#0E1A3A;--muted:#5B6478;--line:#D0D5DD;--primary:#2B3C88;--primary-strong:#1C326C;--on-primary:#fff;--primary-tint:#E6EAF8;--red:#D7262E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--surface:#151E33;--surface-2:#1C2742;--text:#E6EAF2;--muted:#A7B0C2;--line:#3B4763;--primary:#8FA3FF;--primary-strong:#C7D0FF;--on-primary:#0B1220;--primary-tint:#222E52;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:relative}header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:3px;background:linear-gradient(90deg,var(--primary-strong) 0 70%,var(--red) 70% 100%)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}.top{display:flex;align-items:center;gap:12px;min-height:64px}
+.mk{width:38px;height:38px;border-radius:11px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+h1{font-size:30px;margin:34px 0 6px}h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+.lead{color:var(--muted);max-width:640px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+a.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(14,26,58,.06),0 4px 16px rgba(14,26,58,.05)}
+a.card:hover{border-color:var(--primary)}a.card b{font-size:17px}a.card span{color:var(--muted);font-size:14px}
+a.card.main{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}a.card.main span{color:var(--on-primary);opacity:.85}
+.tag{align-self:flex-start;font-size:12px;font-weight:650;border-radius:999px;padding:2px 10px;background:var(--primary-tint);color:var(--primary)}
+a.card.main .tag{background:rgba(255,255,255,.18);color:var(--on-primary)}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px;font-size:14px}.how b{display:block;margin-bottom:4px}.how ol{margin:0;padding-left:20px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;margin:40px 0 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><span class="mk"><svg viewBox="0 0 24 24"><path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></span><b>Academics platform</b></div></header>
+<main class="wrap">
+<h1>Everything in one place</h1>
+<p class="lead">The academics app for students, parents, teachers and admins, a demo to try it, the planning tools, the documents and the downloads.</p>
+
+<h2>The app</h2>
+<div class="grid">
+  <a class="card main" href="app/"><span class="tag">Sign in</span><b>Open the academics app</b><span>Students: roll number + date of birth. Parents: mobile number. Staff: ID and password from the office.</span></a>
+  <a class="card" href="demo/"><span class="tag">No sign-in data needed</span><b>Try the demo</b><span>The same app with dummy data on your device. Pick a demo login on the sign-in screen.</span></a>
+  <a class="card" href="downloads/AcademicsApp.apk" download><span class="tag">Android · 128 KB</span><b>Android app</b><span>Download, open, allow "install from this source" once.</span></a>
+</div>
+<div class="how"><b>iPhone: put the app on the home screen</b><ol><li>Open <a href="app/">the app</a> in Safari.</li><li>Tap Share, then "Add to Home Screen".</li></ol></div>
+
+<h2>Tools</h2>
+<div class="grid">
+  <a class="card" href="tools/timetable/"><b>Timetable builder</b><span>Builds the week for every batch and teacher, with leave re-planning. Works in the browser.</span></a>
+  <a class="card" href="tools/omr/"><b>OMR checker</b><span>Checks scanned OMR answer sheets against the answer key. Works in the browser.</span></a>
+</div>
+
+<h2>Documents</h2>
+<div class="grid">
+  <a class="card" href="docs/Academics_Build_Document.pdf"><span class="tag">PDF · 436 KB</span><b>Academics build document</b><span>Scope, roles, rules, workflows and build steps.</span></a>
+  <a class="card" href="docs/Requirements_and_Features.pdf"><span class="tag">PDF · 318 KB</span><b>Requirements and features</b><span>What the institute asked for.</span></a>
+  <a class="card" href="docs/screens/"><span class="tag">63 screens</span><b>Design screens</b><span>Every screen of the design, light and dark. <span style="white-space:nowrap">All in one PDF: 4.7 MB</span></span></a>
+  <a class="card" href="docs/Wireframes.pdf"><span class="tag">PDF · 3.1 MB</span><b>Wireframes</b><span>The first layouts.</span></a>
+  <a class="card" href="docs/Super_Admin_Dashboard.pdf"><span class="tag">PDF · 666 KB</span><b>Super Admin dashboard</b><span>The dashboard design.</span></a>
+  <a class="card" href="docs/All_Screens.pdf"><span class="tag">PDF · 4.7 MB</span><b>All design screens (PDF)</b><span>For printing or sending.</span></a>
+</div>
+
+<h2>Downloads</h2>
+<div class="grid">
+  <a class="card" href="downloads/Institute_Data_Templates.xlsx" download><span class="tag">Excel · 476 KB</span><b>Institute data templates</b><span>Centres, rooms, teachers, batches, weekly plan, students. Fill it in, then import it on the app's Data page.</span></a>
+  <a class="card" href="downloads/OMR_sheet_A4.pdf" download><span class="tag">PDF · 250 KB</span><b>OMR answer sheet</b><span>A4, ready to print.</span></a>
+  <a class="card" href="downloads/answer_key_template.csv" download><span class="tag">CSV</span><b>Answer-key template</b><span>For uploading an exam's answer key.</span></a>
+</div>
+<footer>Updated 01 Dec 2026. Not listed in search engines.</footer>
+</main>
+</body>
+</html>
