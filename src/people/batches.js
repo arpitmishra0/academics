@@ -8,8 +8,13 @@ const okMobile=m=>/^[6-9]\d{9}$/.test(m);
 let BFORM=null,SFORM=null,BDEL=null;
 function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderData();renderPeople();renderAll();$('#peopleMsg').textContent=msg;$('#msg').textContent=msg;}
 
+let PEOPLE_VIEW='students';
+function peopleView(){document.querySelectorAll('#pvSeg [data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===PEOPLE_VIEW));
+  document.querySelectorAll('#tab-people [data-pvc]').forEach(c=>{if(c.id==='loginsCard'&&!canEdit())return;c.style.display=c.dataset.pvc===PEOPLE_VIEW?'':'none';});
+  if($('#batchForm'))$('#batchForm').style.display=PEOPLE_VIEW==='batches'?'':'none';}
+document.querySelectorAll('#pvSeg [data-pv]').forEach(b=>b.onclick=()=>{PEOPLE_VIEW=b.dataset.pv;peopleView();if(PEOPLE_VIEW==='logins')renderLogins();});
 function renderPeople(){
-  const ed=canEdit();
+  const ed=canEdit();peopleView();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>

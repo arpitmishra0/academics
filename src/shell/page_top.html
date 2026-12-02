@@ -6,5 +6,5 @@
 <title>Academics App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
-<script>try{var th=localStorage.getItem('acTheme');if(th==='"light"'||th==='"dark"')document.documentElement.setAttribute('data-theme',JSON.parse(th));}catch(e){}</script>
+<script>try{var th=localStorage.getItem('acTheme');th=th==='"light"'||th==='"dark"'?JSON.parse(th):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <style>

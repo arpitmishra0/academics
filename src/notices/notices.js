@@ -59,12 +59,13 @@ function noteFor(n,k,me,myBs){if(k==='admin')return true;const a=n.aud||{};
 function noticeCount(){const b=document.querySelector('nav button[data-t="notices"]');if(!b)return;let n=0;try{const s=seenSet();n=noticesFor().filter(x=>!s.has(x.id)).length;}catch(e){}
   setCount('notices',n);}
 function renderNotices(){const el=$('#noticesView'),k=roleKind(),list=noticesFor(),seen=seenSet();
-  el.innerHTML=`${k==='admin'?noteFormHtml():''}<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2>${list.some(x=>!seen.has(x.id))?'<button class="btn ghost" id="ntAll">Mark all read</button>':''}</div>
+  el.innerHTML=`${k==='admin'?noteFormHtml():''}<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2>${list.some(x=>!seen.has(x.id))?'<button class="btn ghost sm" id="ntAll">Mark all read</button>':list.length?'<button class="btn ghost sm" id="ntNone">Mark all unread</button>':''}</div>
     ${list.length?`<div class="ntc">${list.slice(0,60).map(x=>`<div class="${seen.has(x.id)?'':'new'}" data-nid="${esc(x.id)}"><b>${esc(x.title)}</b><span class="note">${esc(x.at.length>10?fmtAt(x.at):x.at?fmtD(x.at.slice(0,10)):'')}</span><div>${esc(x.body)}</div>
       <div class="row" style="gap:6px;margin-top:4px">${x.act&&x.act.sub?`<button class="btn" data-sya="${esc(x.act.sub)}">I'll take it</button><button class="btn ghost" data-syd="${esc(x.act.sub)}">I can't</button>`:''}${x.go?`<button class="btn ghost" data-go="${x.go}">Open</button>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nothing new.</p>'}
     <p class="note">${k==='parent'||k==='student'?'You see changes to your classes, exams, results and attendance. On the phone app these also arrive as alerts once the server is connected.':'Changes reach the people they affect: teachers see their own lectures, students and parents their batch, never a leave reason.'}</p></div>`;
   if(k==='admin')bindNoteForm();
   if($('#ntAll'))$('#ntAll').onclick=()=>{store.set(seenKey(),[...new Set([...seen,...list.map(x=>x.id)])].slice(-500));renderNotices();noticeCount();};
+  if($('#ntNone'))$('#ntNone').onclick=()=>{const ids=new Set(list.map(x=>x.id));store.set(seenKey(),[...seen].filter(id=>!ids.has(id)));renderNotices();noticeCount();};
   document.querySelectorAll('[data-nid]').forEach(d=>d.onclick=e=>{if(e.target.closest('button'))return;const s=seenSet();s.add(d.dataset.nid);store.set(seenKey(),[...s].slice(-500));d.classList.remove('new');noticeCount();});
   bindSubAnswers(renderNotices);bindWard(renderNotices);}
 /* a substitute answers a request (from Notices or My day) */

@@ -15,7 +15,8 @@ function renderRoles(){
 }
 $('#roleSel').onchange=()=>{ROLE=$('#roleSel').value;store.set('acRole',ROLE);EFORM=null;EMSG='';applyRole(true);renderWho();};
 function roleCard(){if(!SOL||!SOL.ok)return;const t=myT(),bs=myStudentBatches();
-  if(t)$('#cardSel').value='t'+SOL.M.T.findIndex(x=>x.id===t);else if(bs)$('#cardSel').value='b'+SOL.M.B.findIndex(b=>b.id===bs[0]);renderCard();}
+  const wb=myParent()?((DATA.students.find(s=>s.id===curWard())||{}).batch||bs[0]):bs&&bs[0];
+  if(t)$('#cardSel').value='t'+SOL.M.T.findIndex(x=>x.id===t);else if(bs)$('#cardSel').value='b'+SOL.M.B.findIndex(b=>b.id===wb);renderCard();}
 function applyRole(goHome){
   const ed=canEdit(),k=roleKind(),tabs=allowedTabs(),nav=$('nav');SELCELL=null;boardForRole();demoSeed2();
   ['#gen','#another','#unlock','#modeWrap','#replay','#ttUpWrap'].forEach(x=>$(x).hidden=!ed);if(!ed)$('#ttUpBox').hidden=true;
@@ -23,6 +24,6 @@ function applyRole(goHome){
   tabs.forEach(t=>nav.appendChild(nav.querySelector(`[data-t="${t}"]`)));nav.appendChild($('#moreBtn'));navLayout(tabs);
   document.body.dataset.role=k;$('#brandSub').textContent=k==='admin'?(adminCentre()?`${adminCentre()} centre · Centre Admin`:'All centres · '+roleName()):k==='teacher'?'Teacher':k==='student'?'Student':'Parent';
   if(goHome||!tabs.includes(CURTAB))showTab(k==='admin'?(SOL&&SOL.ok&&DATA.tt?'attn':'tt'):tabs[0]);
-  renderAll();roleCard();renderSettings();attnCount();reqCount();
+  renderAll();roleCard();renderSettings();attnCount();reqCount();if(goHome)setTimeout(askWardOnce,300);
 }
 

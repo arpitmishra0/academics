@@ -56,7 +56,7 @@ const TR={
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
     'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Good morning':'સુપ્રભાત','Good afternoon':'શુભ બપોર','Good evening':'શુભ સાંજ',
-    'Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
+    'Check results':'પરિણામ તપાસો','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -65,17 +65,17 @@ const TR={
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
     'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Good morning':'सुप्रभात','Good afternoon':'शुभ दोपहर','Good evening':'शुभ संध्या',
-    'Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
+    'Check results':'परिणाम जाँचें','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';
   document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
   if(typeof applyRole==='function'&&typeof SESSION!=='undefined')applyRole(false);}
 
-/* ---------- theme: auto (follow the phone) → light → dark ---------- */
-let THEME=store.get('acTheme')||'auto';
-function applyTheme(){const r=document.documentElement;if(THEME==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',THEME);
-  const b=$('#thBtn');if(b){b.innerHTML=ic(THEME==='light'?'sun':THEME==='dark'?'moon':'auto')+`<span class="lb">${THEME==='auto'?'Auto':THEME==='light'?'Light':'Dark'}</span>`;b.title='Theme: '+(THEME==='auto'?'follows the phone':THEME)+' (click to change)';}}
+/* ---------- theme: light or dark (Arpit 2026-12-03: no third "auto" mode). The first time it follows the phone. ---------- */
+let THEME=store.get('acTheme');if(THEME!=='light'&&THEME!=='dark')THEME=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+function applyTheme(){document.documentElement.setAttribute('data-theme',THEME);
+  const b=$('#thBtn');if(b){b.innerHTML=ic(THEME==='dark'?'moon':'sun')+`<span class="lb">${THEME==='dark'?'Dark':'Light'}</span>`;b.title=THEME==='dark'?'Dark mode: tap for light':'Light mode: tap for dark';}}
 
 /* ---------- toast with Undo, side sheet ---------- */
 function toast(msg,undo){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
@@ -93,7 +93,7 @@ const PHONE_BAR=4;
 /* short menu words on a phone (the full name stays as the tooltip) */
 const SHORT={'Results & analysis':'Results','Homework tracker':'Homework','My timetable':'Timetable','Needs attention':'To do','Faculty & leave':'Leave',
   'Tests & marks':'Tests','Topics I covered':'Topics','What was taught':'Topics','Batches & students':'Students','Visibility & privacy':'Privacy',
-  'Privacy & consent':'Privacy','Timetable maker':'Maker','Exams & marks':'Marks','Topics covered':'Topics','My leave':'Leave'};
+  'Privacy & consent':'Privacy','Timetable maker':'Maker','Exams & marks':'Marks','Check results':'Results','Topics covered':'Topics','My leave':'Leave'};
 const PHONE=matchMedia('(max-width:899px)');
 function navWords(){document.querySelectorAll('nav button[data-t] .lb').forEach(l=>{const full=l.dataset.full||l.textContent;l.dataset.full=full;
   const en=Object.keys(SHORT).find(k=>k===full||tr(k)===full),short=en?tr(SHORT[en]):null;   /* works in every language */
@@ -120,7 +120,7 @@ const BTN_ICON=[[/^(save|save changes|save attendance|save marks|apply|post|use 
   [/^publish/i,'send'],[/^(generate|another version)/i,'layers'],[/^(replay)/i,'refresh'],[/^(clear locks)/i,'lock'],
   [/^(open|review|profile|view all|full week|my week|all exams|all results|all|today board|calendar|open tracker|view tracker)$/i,'arrow'],
   [/^(take it|take attendance|mark attendance|change attendance|i'll take it|all present)/i,'checksq'],[/^(\+|add|new|paste a list)/i,'plus'],
-  [/^(re-admit|take back)/i,'undo'],[/^(request leave|write topics|enter marks)/i,'edit'],[/^(talked to them|log the call|mark all read)/i,'check']];
+  [/^(re-admit|take back)/i,'undo'],[/^(request leave|write topics|enter marks)/i,'edit'],[/^(talked to them|log the call|mark all read)/i,'check'],[/^(mark all unread)/i,'bell']];
 const TAG_SYM=[[/^(approved|present|shown|yes|own password|everyone has a login|published|done|saved|ok|online)\b/i,'✓'],
   [/^(pending|waiting|to take|first password|asked|now|today|topic due|not taken)\b/i,'⏳'],
   [/^(rejected|not approved|absent|cancelled|no|off|locked|no class|not shown|overdue|left)\b/i,'✕'],[/^(no login yet|late)\b/i,'⚠']];
@@ -138,13 +138,22 @@ function polish(root){if(!root||!root.querySelectorAll)return;
 const POLISH_OBS=new MutationObserver(ms=>{const set=new Set();ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)set.add(n);}));if(set.size)requestAnimationFrame(()=>set.forEach(polish));});
 POLISH_OBS.observe(document.body,{childList:true,subtree:true});
 polish(document.body);   /* the screens that are part of the page from the start */
+/* ---------- pages 1, 2, 3 for long tables: PAGE[key] is the page shown; pager(key,total,per) draws the buttons ---------- */
+const PAGE={};
+const pageOf=(key,total,per)=>{const n=Math.max(1,Math.ceil(total/per));PAGE[key]=Math.min(Math.max(1,PAGE[key]||1),n);return PAGE[key];};
+const pageSlice=(key,list,per)=>{const p=pageOf(key,list.length,per);return list.slice((p-1)*per,p*per);};
+function pager(key,total,per){const n=Math.ceil(total/per);if(n<=1)return'';const p=pageOf(key,total,per),show=new Set([1,n,p-1,p,p+1].filter(x=>x>=1&&x<=n));
+  let last=0,out=`<button data-pg="${key}|${p-1}" ${p===1?'disabled':''} aria-label="Previous page">‹</button>`;
+  [...show].sort((a,b)=>a-b).forEach(i=>{if(i-last>1)out+='<span class="note">…</span>';out+=`<button data-pg="${key}|${i}" ${i===p?'aria-current="page"':''}>${i}</button>`;last=i;});
+  return`<div class="pager" role="navigation" aria-label="Pages">${out}<button data-pg="${key}|${p+1}" ${p===n?'disabled':''} aria-label="Next page">›</button><span class="note" style="margin-left:6px">${(p-1)*per+1}–${Math.min(p*per,total)} of ${total}</span></div>`;}
+function bindPager(key,re){document.querySelectorAll(`[data-pg^="${key}|"]`).forEach(b=>b.onclick=()=>{PAGE[key]=+b.dataset.pg.split('|')[1];re();});}
 /* a friendly greeting for the time of day, in the chosen language */
 function greet(){const h=new Date().getHours();return tr(h<12?'Good morning':h<17?'Good afternoon':'Good evening');}
 /* how to greet someone: "Mrs. Mehta" stays as it is, "Aarav Mehta" becomes "Aarav" */
 const firstName=n=>{n=String(n||'').trim();return /^(mr|mrs|ms|dr|shri|smt)\.?\s/i.test(n)?n:n.split(/\s+/)[0];};
 
 $('#brandMk').innerHTML=ic('cap');
-$('#thBtn').onclick=()=>{THEME=THEME==='auto'?'light':THEME==='light'?'dark':'auto';store.set('acTheme',THEME);applyTheme();};
+$('#thBtn').onclick=()=>{THEME=THEME==='dark'?'light':'dark';store.set('acTheme',THEME);applyTheme();};
 $('#langSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('#langSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
 document.documentElement.lang=LANG==='en'?'en':LANG;
