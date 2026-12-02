@@ -19,7 +19,7 @@ function roleCard(){if(!SOL||!SOL.ok)return;const t=myT(),bs=myStudentBatches();
 function applyRole(goHome){
   const ed=canEdit(),k=roleKind(),tabs=allowedTabs(),nav=$('nav');SELCELL=null;boardForRole();demoSeed2();
   ['#gen','#another','#unlock','#modeWrap','#replay','#ttUpWrap'].forEach(x=>$(x).hidden=!ed);if(!ed)$('#ttUpBox').hidden=true;
-  document.querySelectorAll('nav button[data-t]').forEach(b=>{b.hidden=!tabs.includes(b.dataset.t);b.querySelector('.lb').textContent=tr((TAB_LABEL[k]||{})[b.dataset.t]||b.dataset.label);});
+  document.querySelectorAll('nav button[data-t]').forEach(b=>{b.hidden=!tabs.includes(b.dataset.t);const lb=b.querySelector('.lb');lb.dataset.full=tr((TAB_LABEL[k]||{})[b.dataset.t]||b.dataset.label);lb.textContent=lb.dataset.full;});navWords();
   tabs.forEach(t=>nav.appendChild(nav.querySelector(`[data-t="${t}"]`)));nav.appendChild($('#moreBtn'));navLayout(tabs);
   document.body.dataset.role=k;$('#brandSub').textContent=k==='admin'?(adminCentre()?`${adminCentre()} centre · Centre Admin`:'All centres · '+roleName()):k==='teacher'?'Teacher':k==='student'?'Student':'Parent';
   if(goHome||!tabs.includes(CURTAB))showTab(k==='admin'?(SOL&&SOL.ok&&DATA.tt?'attn':'tt'):tabs[0]);

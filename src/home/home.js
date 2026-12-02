@@ -11,6 +11,12 @@ function homeDay(fn,teacher){const today=addDays(0),ls=fn(today);
   return`<p class="muted">No classes today${wdOf(today)>=DATA.days.length?' (Sunday)':''}.</p>${nd?`<p class="note">Next: <b>${fmtD(nd)}</b></p>${lessonRows(fn(nd),teacher)}`:''}`;}
 /* calendar entries in the next two weeks for this person */
 function comingUp(){const t=addDays(0),e=addDays(14);return(DATA.cal||[]).filter(c=>(c.to||c.from)>=t&&c.from<=e&&calRelevant(c)).sort((a,b)=>a.from.localeCompare(b.from));}
+/* one short, kind line about the latest result, in the person's own terms (only when the batch comparison is shown) */
+function cheerLine(last,k,first){if(!last||last.me.ab||!visOn('ClassAvg')||(k==='parent'&&!visOn('Marks')))return'';const b=bandOf(last.res,last.me);if(!b)return'';
+  const you=k==='student',msg=b.t==='Top 25% of batch'?(you?'🔥 Top 25% in your last test. Keep it up!':`🔥 ${first} is in the top 25% of the batch.`)
+    :b.t==='Above batch average'?(you?'👍 Above your batch average in the last test.':`👍 ${first} is above the batch average.`)
+    :(you?'💪 A little below the batch average. Ask for a backup class if a chapter is hard.':`💪 ${first} is a little below the batch average. A backup class can help.`);
+  return`<p style="margin:10px 0 0;font-weight:600">${esc(msg)}${!you||b.t!=='Below batch average'?'':` <button class="btn ghost sm" data-go="req">Ask</button>`}</p>`;}
 /* small score line (latest tests), best point in gold */
 function sparkLine(p){const W=300,H=70,pad=8,n=p.length,x=i=>pad+(n===1?(W-2*pad)/2:i*(W-2*pad)/(n-1)),y=v=>H-pad-v/100*(H-2*pad),best=Math.max(...p);
   return`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Score trend" style="margin-top:6px"><line x1="${pad}" x2="${W-pad}" y1="${y(50)}" y2="${y(50)}" stroke="var(--line)"/>
@@ -33,7 +39,8 @@ function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.in
   const mo=addDays(0).slice(0,7),mL=att.list.filter(x=>x.iso.startsWith(mo)&&x.st!=='N'),mPct=mL.length?Math.round(100*mL.filter(x=>x.st!=='A').length/mL.length):null;
   const avgOn=visOn('ClassAvg'),pts=rs.filter(x=>!x.me.ab).slice(-8).map(x=>x.me.pct);
   el.innerHTML=`${wardSelHtml()?`<div>${wardSelHtml()}</div>`:''}
-  <div class="card"><div class="row"><span class="av lg">${esc(initials(S.name))}</span><div><h2 style="margin:0">${k==='student'?'Hello, '+esc(first):esc(S.name)}</h2><span class="muted">${esc(B.name||'')} · ${esc(cName(B.centre))} · Roll ${esc(S.roll)}</span></div></div>
+  <div class="card"><div class="row"><span class="av lg">${esc(initials(S.name))}</span><div><h2 style="margin:0">${greet()}, ${esc(k==='student'?first:firstName((DATA.parents.find(p=>p.id===myParent())||{}).name)||'')}</h2><span class="muted">${k==='parent'?`${esc(first)} · `:''}${esc(B.name||'')} · ${esc(cName(B.centre))} · ${esc(S.roll)}</span></div></div>
+    ${cheerLine(last,k,first)}
     <div class="statusline ${dSt}" style="margin-top:12px"><b>${esc(statusTxt)}</b><div class="muted">${todayRec?'':`${tr('Today')}: ${today.length?`${today.length} class(es) from ${hm(today[0].a)}`:'no classes'}.${today.some(L=>L.a<=now)?' Attendance not marked yet.':''}`}</div></div></div>
   <div class="cols">
     ${nextL?`<div class="card nowcard"><span class="nowpill">${nextL.iso===addDays(0)&&nextL.a<=now?'● Now':tr('Next class')} · ${nextL.iso===addDays(0)?'':esc(fmtD(nextL.iso))+' · '}${hm(nextL.a)}–${hm(nextL.b)}</span>
@@ -65,7 +72,7 @@ function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),mine=
   const nowCard=cur?`<div class="card nowcard"><div class="row" style="justify-content:space-between"><span class="nowpill">${cur.a<=nw?'● Now':tr('Next class')} · ${hm(cur.a)}–${hm(cur.b)}</span><span class="muted">${esc(cur.room||'')}</span></div>
     <h2 style="margin:8px 0 2px;font-size:22px">${esc(cur.batch)}</h2><div class="muted">${esc(cur.sub)} · ${esc(cur.cent)} ${lessonTag(cur,me)}</div>
     ${cur.a<=nw+10?`<p style="margin:12px 0 0"><button class="btn" style="width:100%;min-height:48px" id="hmAtt">${ic('checksq')} ${attOf(cur.id)?'Change attendance':'Mark attendance'}</button></p>`:''}</div>`:'';
-  el.innerHTML=`${nowCard}<div class="card"><h2 style="margin:0">Good day, ${esc(T.name)}</h2><span class="muted">${T.subjects.join(', ')} · ${T.centres.map(cName).join(', ')} · ${[...new Set(bl.map(x=>x.b))].length} batch(es)</span>
+  el.innerHTML=`${nowCard}<div class="card"><h2 style="margin:0">${greet()}, ${esc(T.name)}</h2><span class="muted">${T.subjects.join(', ')} · ${T.centres.map(cName).join(', ')} · ${[...new Set(bl.map(x=>x.b))].length} batch(es)</span>
     <div class="kpi"><div><b>${today.length}</b><span>lecture(s) today</span></div><div><b>${week}</b><span>this week</span></div><div><b style="color:${due.length?'var(--bad)':'inherit'}">${due.length}</b><span>topic(s) to write</span></div><div><b style="color:${todo.length?'var(--bad)':'inherit'}">${todo.reduce((a,x)=>a+x.n,0)}</b><span>marks to enter</span></div><div><b style="color:${attTodo.length?'var(--bad)':'inherit'}">${attTodo.length}</b><span>attendance to take</span></div></div></div>
   ${reqs.length?`<div class="card" style="border-color:var(--warn)"><h2>Substitute request${reqs.length>1?'s':''}</h2><table class="list">${reqs.map(L=>`<tr><td style="white-space:nowrap"><b>${fmtD(L.iso)}</b><br>${L.pn} ${hm(L.a)}</td><td>${esc(L.batch)} · ${esc(L.sub)}<br><span class="note">${esc(L.cent)}${L.room?' · '+esc(L.room):''} · for ${esc(tName(L.t0))}</span></td><td><button class="btn" data-sya="${esc(L.id)}">I'll take it</button> <button class="btn ghost" data-syd="${esc(L.id)}">I can't</button></td></tr>`).join('')}</table></div>`:''}
   <div class="cols">

@@ -61,14 +61,15 @@ function renderAttn(){const el=$('#attnView');if(roleKind()!=='admin'){el.innerH
     A+=(a.absent||[]).length;exp+=(size[bid]||0)-(a.na||[]).length;});
   const pct7=exp>0?Math.round(100*(exp-A)/exp):null,onLv=DATA.teachers.filter(t=>(!aqCentre()||t.centres.includes(aqCentre()))&&(DATA.leaves||[]).some(l=>l.t===t.id&&l.status==='approved'&&l.dFrom&&l.dFrom<=today&&today<=(l.dTo||l.dFrom)));
   const next=lec.filter(L=>L.b>now).sort((a,b)=>a.a-b.a).slice(0,6),sev={bad:'bad',warn:'warn','':''};
-  el.innerHTML=`<div class="pghead"><div><h1>Needs attention</h1><div class="muted">${fmtD(today)} · ${open.length} item(s) to clear</div></div>
+  const who=firstName((typeof ME!=='undefined'&&ME&&ME.name)||'');
+  el.innerHTML=`<div class="pghead"><div><h1>${greet()}${who&&!/admin/i.test(who)?', '+esc(who):''}</h1><div class="muted">${fmtD(today)} · ${open.length?`${open.length} thing${open.length>1?'s':''} need${open.length>1?'':'s'} you today`:'all clear'}</div></div>
     ${adminCentre()?`<span class="tag t-info">${esc(cName(adminCentre()))}</span>`:`<label class="row" style="gap:6px">${ic('building')}<select id="aqCen"><option value="">All centres</option>${DATA.centres.map(c=>`<option value="${c.id}" ${AQ_CEN===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`}</div>
   <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
     <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today's list</h2><span class="muted">${done.length} of ${Q.length} cleared</span></div>
       <div class="progress" style="margin:10px 0 4px"><i style="width:${Q.length?Math.round(100*done.length/Q.length):100}%"></i></div>
       ${open.length?`<div class="queue">${open.map(i=>`<div class="qi"><span class="ic ${sev[i.sev]}">${ic(i.icon)}</span><div><div class="ttl">${esc(i.title)}</div><div class="muted">${esc(i.sub)}</div></div>
         <div class="acts">${i.acts.map(([l,a],j)=>`<button class="btn ${j?'ghost':''} sm" data-aq="${esc(i.id)}" data-act="${esc(a)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>`
-      :`<p class="muted" style="margin-top:10px">Nothing waiting. Well done.</p>`}
+      :`<p style="margin-top:14px;font-weight:600">✓ All clear. Nothing needs you right now.</p>`}
       ${done.length?`<p style="margin-top:10px"><button class="btn ghost sm" id="aqShow">${AQ_SHOWDONE?'Hide':'Show'} cleared (${done.length})</button></p>${AQ_SHOWDONE?`<div class="queue">${done.map(i=>{const f=DATA.follow[i.id];return`<div class="qi" style="opacity:.75"><span class="ic">${ic('checksq')}</span><div><div class="ttl">${esc(i.title)}</div><div class="note">${esc(f.what||'Done')} · ${esc(f.by||'')} · ${esc(fmtAt(f.at))}${f.note?' · '+esc(f.note):''}</div></div><div class="acts"><button class="btn ghost sm" data-aqu="${esc(i.id)}">Undo</button></div></div>`;}).join('')}</div>`:''}`:''}</div>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="card"><h2>Today${aqCentre()?' at '+esc(cName(aqCentre())):''}</h2><div class="kpi"><div><b>${lec.length}</b><span>lectures today</span></div><div><b>${pct7==null?'–':pct7+'%'}</b><span>present, last 7 days</span></div><div><b>${n}</b><span>students</span></div><div><b>${onLv.length}</b><span>teacher(s) on leave</span></div></div>
