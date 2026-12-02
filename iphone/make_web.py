@@ -1,5 +1,5 @@
-"""Build the iPhone home-screen web app (PWA) from ../student_portal.html into ./web.
-Upload the whole ./web folder to any HTTPS host, open it in Safari, then Share -> Add to Home Screen."""
+"""App icons for the iPhone home-screen web app. Only icon() is used now: make_app_web.py reads it from here.
+(This file once built the old student portal, which was removed on 3 Dec 2026; do not run it on its own.)"""
 import json, pathlib
 from PIL import Image, ImageDraw
 
