@@ -533,7 +533,12 @@ let R={...DEF_R,...(store.get('acRules')||{})};
 let LOCKS=new Set(store.get('acLocks')||[]);   // "batchId|Mon-P4|Physics"
 let SOL=null;                                   // last solution
 let SEED=1;
-const save=()=>{if(LIVE){liveSave();return;}store.set('acData',DATA);store.set('acRules',R);store.set('acLocks',[...LOCKS]);};
+/* worked-out results (exam results, attendance per student) are kept until the data changes: every save() bumps DATA_V,
+   and a new DATA object (sign-in, import, refresh) starts afresh. memo(key, fn) returns the kept value or works it out. */
+let DATA_V=0;const MEMO={data:null,v:-1,m:new Map()};
+function memo(key,fn){if(MEMO.data!==DATA||MEMO.v!==DATA_V){MEMO.data=DATA;MEMO.v=DATA_V;MEMO.m=new Map();}if(!MEMO.m.has(key))MEMO.m.set(key,fn());return MEMO.m.get(key);}
+const stuById=id=>memo('stuIdx',()=>new Map((DATA.students||[]).map(s=>[s.id,s]))).get(id);
+const save=()=>{DATA_V++;if(LIVE){liveSave();return;}store.set('acData',DATA);store.set('acRules',R);store.set('acLocks',[...LOCKS]);};
 
 /* ======================= shared look: icons, menu, theme, language, toast, side sheet =======================
    Look and rules taken from the IIT Ashram demo (reference/vercel_demo). Feature files call ic(), toast(), sheet(), tr(). */
@@ -1611,16 +1616,19 @@ function renderStudents(){
   $('#stBatch').innerHTML=`<option value="all">All batches (${activeStudents().length})</option>`+DATA.batches.map(b=>`<option value="${b.id}">${esc(b.name)} (${enrolled(b.id)})</option>`).join('')+`<option value="left">Left the institute</option>`;
   $('#stBatch').value=[...$('#stBatch').options].some(o=>o.value===cur)?cur:'all';const fb=$('#stBatch').value;
   let L=DATA.students.filter(s=>fb==='left'?s.status==='left':s.status!=='left'&&(fb==='all'||s.batch===fb));
-  if(q)L=L.filter(s=>[s.name,s.roll,s.phone,...DATA.parents.filter(p=>p.wards.includes(s.id)).map(p=>p.mobile+' '+p.name)].join(' ').toLowerCase().includes(q));
-  const par=s=>DATA.parents.filter(p=>p.wards.includes(s.id));
-  $('#studentList').innerHTML=L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
+  /* 5,000 students: parents looked up once, and at most SHOW_MAX rows drawn (pick a batch or search for the rest) */
+  const pIdx=memo('parIdx',()=>{const m=new Map();(DATA.parents||[]).forEach(p=>(p.wards||[]).forEach(w=>(m.get(w)||m.set(w,[]).get(w)).push(p)));return m;}),par=s=>pIdx.get(s.id)||[];
+  if(q)L=L.filter(s=>[s.name,s.roll,s.phone,...par(s).map(p=>p.mobile+' '+p.name)].join(' ').toLowerCase().includes(q));
+  const SHOW_MAX=100,total=L.length;L=L.slice(0,SHOW_MAX);
+  const moveOpts=ed?DATA.batches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''):'';
+  $('#studentList').innerHTML=(total>SHOW_MAX?`<p class="note">Showing ${SHOW_MAX} of ${total}. Pick a batch above or search by name, roll number or parent's mobile.</p>`:'')+(L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
     <td class="note" style="white-space:nowrap">${esc(s.roll||'')}</td><td><b>${esc(s.name)}</b>${s.phone?`<br><span class="note">${esc(s.phone)}</span>`:''}${s.status==='left'?'<br><span class="tag t-bad">left</span>':''}</td>
     <td>${esc(bName(s.batch))}${(s.history||[]).length?`<br><span class="note">moved from ${s.history.map(h=>esc(bName(h.from))).join(', ')}</span>`:''}</td>
     <td>${esc(s.dob||'–')}<br><span class="note">${esc(s.school||'')}</span></td>
     <td>${par(s).map(p=>`${esc(p.name)} <span class="note">${esc(p.rel||'')} · ${esc(p.mobile||'')}${p.wards.length>1?' · '+p.wards.length+' wards':''}</span>`).join('<br>')||'<span class="note">none linked</span>'}</td>
-    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${DATA.batches.filter(b=>b.id!==s.batch).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>`:'<p class="muted">No students here yet.</p>';
+    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${moveOpts}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>`:'<p class="muted">No students here yet.</p>');
   document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>openStudent(b.dataset.se));
-  document.querySelectorAll('[data-sm]').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const s=DATA.students.find(x=>x.id===sel.dataset.sm),from=s.batch;
+  document.querySelectorAll('[data-sm]').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const s=DATA.students.find(x=>x.id===sel.dataset.sm),from=s.batch;if(sel.value===from){sel.value='';return;}
     (s.history=s.history||[]).push({from,to:sel.value,on:nowStr()});s.batch=sel.value;save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} moved from ${bName(from)} to ${bName(sel.value)}. Old homework stays in the record; new homework comes from the new batch.`;});
   document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const s=DATA.students.find(x=>x.id===b.dataset.sl);s.status='left';s.leftOn=nowStr();save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} marked as left; kept in the record, hidden from batch lists.`;});
   document.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{const s=DATA.students.find(x=>x.id===b.dataset.sr);s.status='active';save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} re-admitted to ${bName(s.batch)}.`;});
@@ -1730,7 +1738,9 @@ function demoExams(){const w=todayIdx(),last=-(w+1),next=6-w||7;
 }
 const isAB=v=>v==='AB';
 const blank=v=>v==null||v==='';
-function examResults(e){const max=e.subjects.reduce((a,[,m])=>a+ +m,0),mk=(DATA.marks||{})[e.id]||{};
+/* worked out once per exam until the data changes (the admin's lists call this for every student) */
+function examResults(e){return memo('ex|'+e.id+'|'+(e.published?1:0)+'|'+(typeof ME!=='undefined'&&ME?ME.role:ROLE),()=>examResults0(e));}
+function examResults0(e){const max=e.subjects.reduce((a,[,m])=>a+ +m,0),mk=(DATA.marks||{})[e.id]||{};
   const rows=activeStudents().filter(s=>e.batches.includes(s.batch)).map(s=>{const m=mk[s.id]||{};
     const missing=e.subjects.filter(([sub])=>blank(m[sub])).length,ab=!missing&&e.subjects.every(([sub])=>isAB(m[sub]));
     const tot=e.subjects.reduce((a,[sub])=>a+(isAB(m[sub])||blank(m[sub])?0:+m[sub]),0);return{s,m,tot,ab,missing,pct:max?tot*100/max:0};});
@@ -1738,7 +1748,7 @@ function examResults(e){const max=e.subjects.reduce((a,[,m])=>a+ +m,0),mk=(DATA.
   ranked.forEach((r,i)=>r.rank=i&&r.tot===ranked[i-1].tot?ranked[i-1].rank:i+1);
   const sub={};e.subjects.forEach(([s])=>{const v=rows.map(r=>r.m[s]).filter(x=>!blank(x)&&!isAB(x)).map(Number);sub[s]={avg:v.length?v.reduce((a,x)=>a+x,0)/v.length:0,top:v.length?Math.max(...v):0};});
   const q75=ranked.length?ranked[Math.max(0,Math.ceil(ranked.length/4)-1)].tot:null;
-  return liveStats(e,{rows,max,ranked,sub,n:ranked.length,q75,avg:ranked.length?ranked.reduce((a,r)=>a+r.tot,0)/ranked.length:0,missing:rows.reduce((a,r)=>a+r.missing,0)});}
+  return liveStats(e,{rows,byId:new Map(rows.map(r=>[r.s.id,r])),max,ranked,sub,n:ranked.length,q75,avg:ranked.length?ranked.reduce((a,r)=>a+r.tot,0)/ranked.length:0,missing:rows.reduce((a,r)=>a+r.missing,0)});}
 /* the demo's rule: learners see a band, not a rank (rank only if the institute switches it on) */
 function bandOf(res,me){if(!me||me.ab||me.missing||!res.n)return null;
   if(res.q75!=null&&me.tot>=res.q75&&res.n>=4)return{t:'Top 25% of batch',c:'t-ok'};return me.tot>=res.avg?{t:'Above batch average',c:'t-info'}:{t:'Below batch average',c:'t-warn'};}
@@ -1753,8 +1763,10 @@ function examOverlap(e){const d=(new Date(e.date+'T12:00').getDay()+6)%7;if(d>=D
 function marksTodo(tid){const ts=teacherSubs(tid),out=[];
   (DATA.exams||[]).filter(e=>!e.published&&dayDiff(e.date)<=0).forEach(e=>{const mk=(DATA.marks||{})[e.id]||{};
     ts.filter(x=>e.batches.includes(x.b)&&e.subjects.some(([s])=>s===x.sub)).forEach(x=>{const n=activeStudents().filter(s=>s.batch===x.b&&blank((mk[s.id]||{})[x.sub])).length;if(n)out.push({e,b:x.b,sub:x.sub,n});});});return out;}
-function learnerResults(sid){const S=DATA.students.find(x=>x.id===sid);if(!S)return[];
-  return(DATA.exams||[]).filter(e=>e.published&&e.batches.includes(S.batch)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{const res=examResults(e);return{e,res,me:res.rows.find(r=>r.s.id===sid)};}).filter(x=>x.me);}
+/* a student's published results; in live mode an admin/teacher has older tests' marks only after opening them (examLoaded) */
+function learnerResults(sid){return memo('lr|'+sid,()=>{const S=stuById(sid);if(!S)return[];
+  return(DATA.exams||[]).filter(e=>e.published&&e.batches.includes(S.batch)&&examLoaded(e)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{const res=examResults(e);return{e,res,me:res.byId.get(sid)};}).filter(x=>x.me);});}
+const examLoaded=e=>typeof LV_MARKS==='undefined'||!LV_MARKS||LV_MARKS.has(e.id)||!LV_ALLEX.has(e.id);   /* made after loading = nothing on the server yet */
 const pctS=x=>x.toFixed(0)+'%';
 const subjList=e=>e.subjects.map(([s,m])=>`<span class="chip" style="background:${subColor(s)}"></span>${s} <span class="note">(${m})</span>`).join(' &nbsp;');
 const modeTag=m=>`<span class="tag ${m==='Online'?'t-ok':m==='OMR'?'t-warn':''}">${m}</span>`;
@@ -1799,7 +1811,10 @@ function bindExamForm(){const f=EFORM;
 function marksCard(list){const past=list.filter(e=>dayDiff(e.date)<=0).reverse(),me=myT(),admin=canEdit();
   if(!past.length)return`<div class="card"><h2>${me?'Marks':'Marks and results'}</h2><p class="muted">No exams held yet.</p></div>`;
   if(!past.some(e=>e.id===EXSEL))EXSEL=(past.find(e=>!e.published)||past[0]).id;
-  const e=DATA.exams.find(x=>x.id===EXSEL),res=examResults(e);let rows=res.rows;
+  const e0=DATA.exams.find(x=>x.id===EXSEL);
+  if(!examLoaded(e0)){setTimeout(()=>loadExamMarks(e0.id));   /* an older test: its marks come from the server now */
+    return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${me?'Enter marks':'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e0.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div><p class="muted">Loading the marks of ${esc(e0.name)}…</p></div>`;}
+  const e=e0,res=examResults(e);let rows=res.rows;
   if(me)rows=rows.filter(r=>e.subjects.some(([s])=>canMark(e,r.s.batch,s)));
   const owe={};res.rows.forEach(r=>e.subjects.forEach(([s])=>{if(blank(r.m[s])){const k=r.s.batch+'|'+s;owe[k]=(owe[k]||0)+1;}}));
   const oweL=Object.entries(owe).map(([k,n])=>{const [b,s]=k.split('|');return`${bName(b)} ${s} (${teacherOf(b,s)}): ${n}`;});
@@ -1856,6 +1871,7 @@ function renderExams(){const k=roleKind(),el=$('#examsView'),list=examsForRole()
   if($('#exNew'))$('#exNew').onclick=()=>newExamForm(null);
   document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>newExamForm(DATA.exams.find(x=>x.id===b.dataset.ee)));
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=DATA.exams.find(x=>x.id===b.dataset.ed);
+    if(!examLoaded(e)){EMSG='Open this exam under Marks and results first (its marks load), then delete it.';renderExams();return;}
     if(Object.keys((DATA.marks||{})[e.id]||{}).length){EMSG='This exam already has marks; it cannot be deleted.';renderExams();return;}
     DATA.exams=DATA.exams.filter(x=>x!==e);save();EMSG=`"${e.name}" deleted.`;renderExams();});
   if(admin&&EFORM)bindExamForm();bindMarks();const ee=DATA.exams.find(y=>y.id===EXSEL);if(ee)bindOnline(ee);bindKeyAdmin();}
@@ -2109,7 +2125,7 @@ function renderLogins(){if(LIVE)return liveLogins();const el=$('#loginsCard');if
   const lk=k=>{const x=L[k];return x&&x.until&&x.until>Date.now()?'<span class="tag t-bad">locked</span>':'';};
   el.innerHTML=`<h2>Logins</h2><p class="muted">Students sign in with roll number + date of birth (DDMMYYYY) until they choose their own password; parents with their mobile number and a one-time code; staff with an ID and password. Five wrong tries lock a login for ${LOCK_MIN} minutes.</p>
     <div class="cols"><div class="tw"><table class="list"><tr><th>Staff</th><th>ID</th><th>Role</th><th></th></tr>${DATA.staff.map((x,i)=>`<tr><td>${esc(x.name)} ${lk('staff:'+x.login.toLowerCase())}</td><td>${esc(x.login)}</td><td>${x.role==='sa'?'Super Admin':x.role==='ca'?'Centre Admin':'Teacher'}</td><td>${sa||x.role.startsWith('t:')?`<button class="btn ghost" data-rs="${i}">Reset password</button>`:''}</td></tr>`).join('')}</table></div>
-    <div class="tw"><table class="list"><tr><th>Student</th><th>Roll</th><th>Password</th><th></th></tr>${activeStudents().map(s=>`<tr><td>${esc(s.name)} ${lk('student:'+s.roll.toLowerCase())}</td><td>${esc(s.roll)}</td><td>${s.pw?'own':s.dob?'date of birth':'<span class="tag t-warn">no date of birth</span>'}</td><td><button class="btn ghost" data-rd="${s.id}">Reset to date of birth</button></td></tr>`).join('')}</table></div></div>
+    <div class="tw"><table class="list"><tr><th>Student</th><th>Roll</th><th>Password</th><th></th></tr>${activeStudents().slice(0,100).map(s=>`<tr><td>${esc(s.name)} ${lk('student:'+s.roll.toLowerCase())}</td><td>${esc(s.roll)}</td><td>${s.pw?'own':s.dob?'date of birth':'<span class="tag t-warn">no date of birth</span>'}</td><td><button class="btn ghost" data-rd="${s.id}">Reset to date of birth</button></td></tr>`).join('')}</table></div></div>
     <p class="note" id="lgAdm"></p>`;
   const unlock=k=>{const M=store.get('acLock')||{};delete M[k];store.set('acLock',M);};
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const x=DATA.staff[+b.dataset.rs],np='Tmp'+Math.floor(10000+Math.random()*89999);x.pw=np;unlock('staff:'+x.login.toLowerCase());save();renderLogins();$('#lgAdm').innerHTML=`${esc(x.name)}: temporary password <b>${np}</b>. Give it to them in person; they change it after signing in.`;});
@@ -2197,16 +2213,40 @@ async function flushSave(){
   return errs;}
 async function flushNow(){clearTimeout(SAVE_T);while(SAVING)await new Promise(r=>setTimeout(r,100));return flushSave();}
 addEventListener('beforeunload',e=>{if(LIVE&&(DIRTY||SAVING)){e.preventDefault();e.returnValue='';}});
-async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await SB.from(t).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;from+=1000;}}
-async function loadAll(){const T={};await Promise.all(LV_TABLES.map(async([t])=>{try{T[t]=await fetchAll(t);}
+/* f(query) adds a filter, e.g. q=>q.gte('day', '2026-11-01') */
+async function fetchAll(t,f){let out=[],from=0;for(;;){let q=SB.from(t).select('*');if(f)q=f(q);const {data,error}=await q.range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;from+=1000;}}
+const fetchIn=async(t,col,ids)=>{let out=[];for(let i=0;i<ids.length;i+=40)out=out.concat(await fetchAll(t,q=>q.in(col,ids.slice(i,i+40))));return out;};
+/* load less (2026-12-02 load test, 5,000 students): admins and teachers get the last LV_RECENT days of attendance plus a
+   per-student summary of the rest of the term (ATT_OLD, from att_summary), and the marks of recent or unpublished tests
+   only (LV_MARKS = the tests whose marks are here); an older test's marks load when it is opened (loadExamMarks).
+   Students and parents get only their own rows anyway (the server's rules), so they load everything of theirs. */
+const LV_RECENT=45;let LV_MARKS=null,LV_ALLEX=new Set(),ATT_OLD={};
+async function loadAll(){const T={},staff=!!ME&&['sa','ca','teacher'].includes(ME.role),cut=addDays(-LV_RECENT),later=staff?['marks','responses']:[];
+  await Promise.all(LV_TABLES.filter(([t])=>!later.includes(t)).map(async([t])=>{try{T[t]=await fetchAll(t,staff&&t==='attendance'?q=>q.gte('day',cut):null);}
   catch(e){if(!LV_NEW.includes(t))throw e;T[t]=[];console.warn(`table ${t} not on the server yet: run academics_schema.sql again`,e);}}));
+  LV_MARKS=null;ATT_OLD={};
+  if(staff){const ids=T.exams.filter(r=>!r.published||String((r.data||{}).date||'')>=cut).map(r=>r.id);LV_MARKS=new Set(ids);LV_ALLEX=new Set(T.exams.map(r=>r.id));
+    for(const t of later)T[t]=ids.length?await fetchIn(t,'exam_id',ids):[];
+    const {data,error}=await SB.rpc('att_summary',{before:cut});
+    if(error)console.warn('att_summary not on the server yet (run academics_schema.sql again): term attendance shows the last weeks only',error);
+    else ATT_OLD=Object.fromEntries((data||[]).map(r=>[r.student_id,{P:r.p,A:r.a,L:r.l,N:r.n}]));}
   /* students and parents cannot read the attendance table (it names everyone absent): their own rows come from my_attendance() */
   if(ME&&(ME.role==='student'||ME.role==='parent')){const {data,error}=await SB.rpc('my_attendance');if(error)throw error;const by={};
     (data||[]).forEach(r=>{const x=by[r.id]=by[r.id]||{id:r.id,day:r.day,batch:r.batch,subject:r.subject,absent:[],data:{mine:true,late:[],na:[]}};
       if(r.status==='A')x.absent.push(r.student_id);else if(r.status==='L')x.data.late.push(r.student_id);else if(r.status==='N')x.data.na.push(r.student_id);});T.attendance=Object.values(by);}
   return T;}
 async function loadStats(){STATS={};if(!(ME&&(ME.role==='student'||ME.role==='parent')))return;
-  await Promise.all((DATA.exams||[]).filter(e=>e.published).map(async e=>{const {data}=await SB.rpc('exam_stats',{e:e.id});if(data)STATS[e.id]=data;}));}
+  await Promise.all((DATA.exams||[]).filter(e=>e.published).map(async e=>{const {data}=await SB.rpc('exam_stats',{e:e.id});if(data)STATS[e.id]=data;}));DATA_V++;}
+/* an older test opened by an admin or teacher: fetch its marks and answers, and count them as already saved */
+const LV_LOADING=new Set();
+async function loadExamMarks(eid){if(!LIVE||!LV_MARKS||LV_MARKS.has(eid)||LV_LOADING.has(eid))return;LV_LOADING.add(eid);
+  try{await flushNow();const [mk,rs]=await Promise.all([fetchIn('marks','exam_id',[eid]),fetchIn('responses','exam_id',[eid])]);
+    mk.forEach(r=>{const e=DATA.marks[r.exam_id]=DATA.marks[r.exam_id]||{},s=e[r.student_id]=e[r.student_id]||{};s[r.subject]=r.value==='AB'?'AB':+r.value;});
+    rs.forEach(r=>{(DATA.resp[r.exam_id]=DATA.resp[r.exam_id]||{})[r.student_id]=r.data;});
+    const rows=toRows();[['marks','exam_id,student_id,subject'],['responses','exam_id,student_id']].forEach(([t,pk])=>{SNAP[t]=new Map(rows[t].map(x=>[pkOf(x,pk),JSON.stringify(x)]));});
+    LV_MARKS.add(eid);DATA_V++;}
+  catch(e){syncNote('Could not load the marks: '+(e.message||e),true);}finally{LV_LOADING.delete(eid);}
+  renderExams();}
 /* a student or parent cannot read other students' marks: averages, highest and rank come from the server's exam_stats */
 function liveStats(e,res){if(!LIVE||!ME||!(ME.role==='student'||ME.role==='parent'))return res;const S=STATS[e.id];if(!S)return res;
   /* the server sends the batch average, the top-25% line and the count; every total (for a rank) only if the institute shows ranks */
@@ -2265,13 +2305,16 @@ function livePw(){const d=$('#pwDlg');d.hidden=false;
     const r2=await SB.auth.updateUser({password:b});if(r2.error)return say('Could not change it: '+r2.error.message);
     await SB.rpc('password_changed');ME.must_change_password=false;SESSION.dob=false;d.hidden=true;renderWho();$('#msg').textContent='Password changed.';};}
 async function liveLogins(){const el=$('#loginsCard');if(!canEdit()){el.hidden=true;return;}el.hidden=false;el.innerHTML='<h2>Logins</h2><p class="muted">Loading…</p>';
-  const {data,error}=await SB.from('app_users').select('login,role,ref,name,active,must_change_password').order('role');
-  if(error){el.innerHTML=`<h2>Logins</h2><p class="muted">Could not load the logins: ${esc(error.message)}</p>`;return;}
+  /* every login's role and ref (light, all pages), but only the staff and the first logins listed by name */
+  let data=[];try{for(let from=0;;from+=1000){const r=await SB.from('app_users').select('login,role,ref,name,active,must_change_password').order('role').order('login').range(from,from+999);if(r.error)throw r.error;data=data.concat(r.data);if(r.data.length<1000)break;}}
+  catch(error){el.innerHTML=`<h2>Logins</h2><p class="muted">Could not load the logins: ${esc(error.message)}</p>`;return;}
+  const byRole=data.reduce((m,u)=>(m[u.role]=(m[u.role]||0)+1,m),{}),shown=[...data.filter(u=>!['student','parent'].includes(u.role)),...data.filter(u=>['student','parent'].includes(u.role)).slice(0,100)];
   const has=new Set(data.map(u=>u.role+':'+u.ref)),noS=activeStudents().filter(s=>!has.has('student:'+s.id)),noT=DATA.teachers.filter(t=>!has.has('teacher:'+t.id)),noP=DATA.parents.filter(p=>!has.has('parent:'+p.id));
   const rl={sa:'Super Admin',ca:'Centre Admin',teacher:'Teacher',student:'Student',parent:'Parent'};
   el.innerHTML=`<h2>Logins</h2><p class="muted">Logins are made and reset on the office PC with <b>backend/admin/academics_admin.py</b>, which holds the secret key (it never goes in the app): <b>sync-logins</b> after adding people, <b>reset LOGIN</b> for a forgotten password. Students sign in with their roll number (first password: date of birth DDMMYYYY), parents with their mobile number, teachers with TCH001 and so on.</p>
     ${noS.length+noT.length+noP.length?`<p><span class="tag t-warn">No login yet</span> ${noS.length} student(s), ${noT.length} teacher(s), ${noP.length} parent(s): run <b>python academics_admin.py sync-logins</b>.</p>`:'<p><span class="tag t-ok">Everyone has a login</span></p>'}
-    <div class="tw"><table class="list"><tr><th>Name</th><th>Login</th><th>Role</th><th>Status</th></tr>${data.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.login)}</td><td>${rl[u.role]||u.role}</td><td>${!u.active?'<span class="tag t-bad">off</span>':u.must_change_password?'<span class="tag t-warn">first password</span>':'<span class="tag t-ok">own password</span>'}</td></tr>`).join('')}</table></div>`;}
+    <p class="note">${Object.entries(byRole).map(([r,n])=>`${n} ${rl[r]||r}${n>1?'s':''}`).join(' · ')}${shown.length<data.length?` · showing all staff and the first 100 students and parents`:''}</p>
+    <div class="tw"><table class="list"><tr><th>Name</th><th>Login</th><th>Role</th><th>Status</th></tr>${shown.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.login)}</td><td>${rl[u.role]||u.role}</td><td>${!u.active?'<span class="tag t-bad">off</span>':u.must_change_password?'<span class="tag t-warn">first password</span>':'<span class="tag t-ok">own password</span>'}</td></tr>`).join('')}</table></div>`;}
 function liveBoot(){
   const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   sc.onload=async()=>{
@@ -2598,12 +2641,16 @@ let ATSEL=null,ATDRAFT=null,ATMSG='',ATDATE=null,ATBATCH='';
 const rosterOf=L=>{const bs=L.cg?((DATA.combos||[]).find(c=>c.id===L.cg)||{batches:[L.bid]}).batches:[L.bid];return activeStudents().filter(s=>bs.includes(s.batch)).sort((a,b)=>String(a.roll).localeCompare(String(b.roll)));};
 const canTakeAtt=L=>liveLesson(L)&&(canEdit()||(!!myT()&&L.t===myT()&&L.iso>=addDays(-1)&&L.iso<=addDays(0)));
 /* attendance of one student: every recorded lecture of their batch, newest first */
-function studentAtt(sid){const S=DATA.students.find(x=>x.id===sid);if(!S)return{n:0,abs:[],list:[],P:0,A:0,L:0,N:0,pct:null};const list=[];
-  Object.entries(DATA.att||{}).forEach(([id,a])=>{const [iso,bid,pn]=id.split('|');if(bid!==S.batch)return;const st=stOf(a,sid);list.push({id,iso,pn,st,absent:st==='A',sub:a.sub||''});});
-  list.sort((a,b)=>b.iso.localeCompare(a.iso)||b.pn.localeCompare(a.pn));const c={P:0,A:0,L:0,N:0};list.forEach(x=>c[x.st]++);const exp=c.P+c.A+c.L;
-  return{n:exp,abs:list.filter(x=>x.st==='A'),list,...c,pct:exp?100*(c.P+c.L)/exp:null};}
+/* the recorded lectures of each batch, newest first: worked out once until the data changes */
+const attByBatch=()=>memo('attIdx',()=>{const m=new Map();Object.entries(DATA.att||{}).forEach(([id,a])=>{const [iso,bid,pn]=id.split('|');(m.get(bid)||m.set(bid,[]).get(bid)).push({id,iso,pn,a});});
+  m.forEach(l=>l.sort((x,y)=>y.iso.localeCompare(x.iso)||y.pn.localeCompare(x.pn)));return m;});
+/* live mode, admins and teachers: only the last weeks are loaded; ATT_OLD[sid] = {P,A,L,N} for the rest of the term (server) */
+function studentAtt(sid){return memo('att|'+sid,()=>{const S=stuById(sid);if(!S)return{n:0,abs:[],list:[],P:0,A:0,L:0,N:0,pct:null};
+  const list=(attByBatch().get(S.batch)||[]).map(({id,iso,pn,a})=>{const st=stOf(a,sid);return{id,iso,pn,st,absent:st==='A',sub:a.sub||''};});
+  const o=(typeof ATT_OLD!=='undefined'&&ATT_OLD[sid])||{P:0,A:0,L:0,N:0},c={P:o.P,A:o.A,L:o.L,N:o.N};list.forEach(x=>c[x.st]++);const exp=c.P+c.A+c.L;
+  return{n:exp,abs:list.filter(x=>x.st==='A'),list,...c,pct:exp?100*(c.P+c.L)/exp:null};});}
 /* absent in a row, newest first: "Not attending" is skipped, Present or Late ends the run */
-function absentStreak(sid){let n=0;for(const x of studentAtt(sid).list){if(x.st==='A')n++;else if(x.st==='N')continue;else break;}return n;}
+function absentStreak(sid){return memo('streak|'+sid,()=>{let n=0;for(const x of studentAtt(sid).list){if(x.st==='A')n++;else if(x.st==='N')continue;else break;}return n;});}
 function lastPresent(sid){const x=studentAtt(sid).list.find(y=>y.st==='P'||y.st==='L');return x?x.iso:null;}
 function saveAtt(L,all,draft){const at=new Date().toISOString(),by=roleName();DATA.att=DATA.att||{};const pick=v=>[...draft].filter(([,s])=>s===v).map(([id])=>id);
   lessonGroup(L,all).forEach(x=>{const bs=new Set(activeStudents().filter(s=>s.batch===x.bid).map(s=>s.id)),f=v=>pick(v).filter(id=>bs.has(id));
@@ -2862,6 +2909,7 @@ function readInstituteWorkbook(wb){const err=[],warn=[],E=(sheet,row,m)=>err.pus
 
 function applyInstituteData(D){const keepCal=(DATA.cal||[]).filter(c=>!(c.batches||[]).length&&c.type!=='extra'&&(!c.centre||D.centres.some(x=>x.id===c.centre)));
   DATA={...DATA,...D,colors:DATA.colors,plan:{},exams:[],marks:{},keys:{},resp:{},leaves:[],topics:{},daily:{},att:{},hw:[],subs:{},cal:keepCal,notes:DATA.notes||[],
+    reqs:[],follow:{},consent:{},   /* requests, follow-ups and consent belong to the old students and parents */
     tt:null,ttDraft:null,ttVer:[],staff:DATA.staff||[]};
   allSubjects().forEach(s=>{if(!DATA.colors[s])DATA.colors[s]=['#3E6FB5','#1E8F55','#B26A00','#8E44AD','#0F8B8D','#C0392B','#2C3E50','#D35400'][Object.keys(DATA.colors).length%8];});
   LOCKS.clear();SOL=null;ensureData();save();renderRoles();renderData();renderSettings();renderAll();}
@@ -2882,6 +2930,8 @@ function renderImport(){const el=$('#impCard');if(!el)return;if(ROLE!=='sa'){el.
   if($('#impNo'))$('#impNo').onclick=()=>{IMP=null;renderImport();};
   if($('#impSure'))$('#impSure').onchange=()=>{$('#impGo').disabled=!$('#impSure').checked;};
   if($('#impGo'))$('#impGo').onclick=()=>{const D=IMP.D;applyInstituteData(D);IMP=null;
+    /* live: older attendance was never loaded (load less), so clear it on the server too; the new term starts empty */
+    if(LIVE){LV_MARKS=null;ATT_OLD={};flushNow().then(()=>SB.from('attendance').delete().lt('day',addDays(-LV_RECENT))).then(r=>{if(r&&r.error)console.warn('old attendance not cleared',r.error);});}
     IMPMSG=`Imported ${D.centres.length} centres, ${D.teachers.length} teachers, ${D.batches.length} batches, ${D.students.length} students. Next: Timetable → Upload from Excel / CSV, check it, then Publish.`;renderImport();};}
 
 /* the current data in the template's layout (no checks or dropdowns: for a backup, or to edit and import again) */
