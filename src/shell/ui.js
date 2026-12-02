@@ -30,6 +30,16 @@ const ICON={
   plane:'<path d="M3 13.5 21 6l-4 14-5-5-3 4v-6z"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  check:'<path d="m4 12.5 5 5L20 6.5"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  download:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  send:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   cap:'<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>',
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
@@ -45,7 +55,8 @@ const TR={
     'Next class':'આગલો વર્ગ','Trend':'પ્રગતિ','This month':'આ મહિને','Batch average':'બેચ સરેરાશ','Top 25% of batch':'બેચના ટોચના 25%',
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
-    'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
+    'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Good morning':'સુપ્રભાત','Good afternoon':'શુભ બપોર','Good evening':'શુભ સાંજ',
+    'Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -53,7 +64,8 @@ const TR={
     'Next class':'अगली कक्षा','Trend':'प्रगति','This month':'इस महीने','Batch average':'बैच औसत','Top 25% of batch':'बैच के शीर्ष 25%',
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
-    'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
+    'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Good morning':'सुप्रभात','Good afternoon':'शुभ दोपहर','Good evening':'शुभ संध्या',
+    'Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';
@@ -78,6 +90,15 @@ const closeSheet=()=>document.querySelector('.sheet-bg')?.remove();
 document.querySelectorAll('nav button[data-t]').forEach(b=>{b.dataset.label=b.textContent;b.innerHTML=ic(TAB_ICON[b.dataset.t]||'grid')+`<span class="lb">${esc(b.textContent)}</span><span class="count"></span>`;});
 $('#moreBtn').innerHTML=ic('grid')+'<span class="lb">More</span><span class="count"></span>';
 const PHONE_BAR=4;
+/* short menu words on a phone (the full name stays as the tooltip) */
+const SHORT={'Results & analysis':'Results','Homework tracker':'Homework','My timetable':'Timetable','Needs attention':'To do','Faculty & leave':'Leave',
+  'Tests & marks':'Tests','Topics I covered':'Topics','What was taught':'Topics','Batches & students':'Students','Visibility & privacy':'Privacy',
+  'Privacy & consent':'Privacy','Timetable maker':'Maker','Exams & marks':'Marks','Topics covered':'Topics','My leave':'Leave'};
+const PHONE=matchMedia('(max-width:899px)');
+function navWords(){document.querySelectorAll('nav button[data-t] .lb').forEach(l=>{const full=l.dataset.full||l.textContent;l.dataset.full=full;
+  const en=Object.keys(SHORT).find(k=>k===full||tr(k)===full),short=en?tr(SHORT[en]):null;   /* works in every language */
+  l.textContent=PHONE.matches&&short?short:full;l.closest('button').title=full;});}
+PHONE.addEventListener('change',navWords);
 function navLayout(tabs){const many=tabs.length>PHONE_BAR+1;
   document.querySelectorAll('nav button[data-t]').forEach(b=>{const i=tabs.indexOf(b.dataset.t);b.classList.toggle('pri',i>=0&&(!many||i<PHONE_BAR));});
   $('#moreBtn').hidden=!many;$('#moreBtn .lb').textContent=tr('More');markMore();}
@@ -88,6 +109,39 @@ function setCount(tab,n){const b=document.querySelector(`nav button[data-t="${ta
 $('#moreBtn').onclick=()=>{const bs=[...document.querySelectorAll('nav button[data-t]:not(.pri):not([hidden])')];
   const sh=sheet(`<h3>${tr('More')}</h3><div class="mlist">${bs.map(b=>`<button data-go="${b.dataset.t}" class="${b.classList.contains('on')?'on':''}">${ic(TAB_ICON[b.dataset.t]||'grid')}<span>${esc(b.querySelector('.lb').textContent)}</span><span class="tag t-bad" style="margin-left:auto" ${b.querySelector('.count').textContent?'':'hidden'}>${b.querySelector('.count').textContent}</span></button>`).join('')}</div>`);
   sh.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{closeSheet();showTab(x.dataset.go);});};
+
+/* ---------- less text, more symbols (Arpit 2026-12-02: "UI with less text, use symbols, tailored human") ----------
+   One tidy-up pass runs whenever a screen draws, so every feature file gets it without changes:
+   - a long help paragraph folds behind a small ⓘ beside the card's title (tap to read it),
+   - a known button gets a symbol in front of its word, - a status tag gets ✓ ✕ ⏳ in front. */
+const BTN_ICON=[[/^(save|save changes|save attendance|save marks|apply|post|use this timetable)$/i,'check'],[/^(edit|correct)/i,'edit'],
+  [/^(delete|remove|remove key|click again to delete)/i,'trash'],[/^(approve)/i,'check'],[/^(say no|reject|i can't|revoke|mark left)/i,'x'],
+  [/^(cancel|close)$/i,'x'],[/^call/i,'phone'],[/^remind/i,'bell'],[/^upload/i,'upload'],[/^(excel template|export|download)/i,'download'],
+  [/^publish/i,'send'],[/^(generate|another version)/i,'layers'],[/^(replay)/i,'refresh'],[/^(clear locks)/i,'lock'],
+  [/^(open|review|profile|view all|full week|my week|all exams|all results|all|today board|calendar|open tracker|view tracker)$/i,'arrow'],
+  [/^(take it|take attendance|mark attendance|change attendance|i'll take it|all present)/i,'checksq'],[/^(\+|add|new|paste a list)/i,'plus'],
+  [/^(re-admit|take back)/i,'undo'],[/^(request leave|write topics|enter marks)/i,'edit'],[/^(talked to them|log the call|mark all read)/i,'check']];
+const TAG_SYM=[[/^(approved|present|shown|yes|own password|everyone has a login|published|done|saved|ok|online)\b/i,'✓'],
+  [/^(pending|waiting|to take|first password|asked|now|today|topic due|not taken)\b/i,'⏳'],
+  [/^(rejected|not approved|absent|cancelled|no|off|locked|no class|not shown|overdue|left)\b/i,'✕'],[/^(no login yet|late)\b/i,'⚠']];
+function polish(root){if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll('.btn:not([data-p])').forEach(b=>{b.dataset.p=1;if(b.querySelector('svg'))return;const t=b.textContent.trim().replace(/^\+\s*/,m=>m?'+':'');
+    const hit=BTN_ICON.find(([re])=>re.test(t));if(hit){b.insertAdjacentHTML('afterbegin',ic(hit[1]));if(t.startsWith('+'))b.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/^\s*\+\s*/,'');});}});
+  root.querySelectorAll('.tag:not([data-p])').forEach(g=>{g.dataset.p=1;const t=g.textContent.trim(),hit=TAG_SYM.find(([re])=>re.test(t));if(hit&&!t.startsWith(hit[1]))g.textContent=hit[1]+' '+t;});
+  root.querySelectorAll('p.muted:not([data-p]),p.note:not([data-p])').forEach(p=>{p.dataset.p=1;
+    if(p.id||p.closest('#login,#pwDlg,.toast,table,.sheet,.lgBox')||p.querySelector('a,button,input,select'))return;
+    if(p.textContent.trim().length<110)return;
+    const card=p.closest('.card,section'),h=card&&card.querySelector('h1,h2');
+    const btn=document.createElement('button');btn.type='button';btn.className='infobtn';btn.innerHTML=ic('info');btn.title='What is this?';btn.setAttribute('aria-label','What is this?');btn.setAttribute('aria-expanded','false');
+    p.hidden=true;p.classList.add('helptext');btn.onclick=()=>{p.hidden=!p.hidden;btn.setAttribute('aria-expanded',String(!p.hidden));};
+    if(h&&!h.querySelector('.infobtn'))h.appendChild(btn);else p.before(btn);});}
+const POLISH_OBS=new MutationObserver(ms=>{const set=new Set();ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)set.add(n);}));if(set.size)requestAnimationFrame(()=>set.forEach(polish));});
+POLISH_OBS.observe(document.body,{childList:true,subtree:true});
+polish(document.body);   /* the screens that are part of the page from the start */
+/* a friendly greeting for the time of day, in the chosen language */
+function greet(){const h=new Date().getHours();return tr(h<12?'Good morning':h<17?'Good afternoon':'Good evening');}
+/* how to greet someone: "Mrs. Mehta" stays as it is, "Aarav Mehta" becomes "Aarav" */
+const firstName=n=>{n=String(n||'').trim();return /^(mr|mrs|ms|dr|shri|smt)\.?\s/i.test(n)?n:n.split(/\s+/)[0];};
 
 $('#brandMk').innerHTML=ic('cap');
 $('#thBtn').onclick=()=>{THEME=THEME==='auto'?'light':THEME==='light'?'dark':'auto';store.set('acTheme',THEME);applyTheme();};
