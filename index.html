@@ -756,7 +756,8 @@ function model(){
       if(ti==null)errs.push(`${b.name} ${sub}: unknown teacher ${t}`);
       else{const tt=DATA.teachers[ti];if(!tt.subjects.includes(sub))errs.push(`${b.name}: ${tt.name} does not teach ${sub}`);if(!tt.centres.includes(b.centre))errs.push(`${b.name}: ${tt.name} does not teach at ${b.centre}`);}
       return{sub,n:+n,t:ti};});
-    const allowed=Array.from({length:S},(_,s)=>!R.window||b.periods.includes(DATA.periods[s%P].n));
+    /* a batch meets only in its time window AND on its days: every day, Mon-Wed-Fri or Tue-Thu-Sat (Arpit 2026-12-03) */
+    const allowed=Array.from({length:S},(_,s)=>(!R.window||b.periods.includes(DATA.periods[s%P].n))&&batchDayOk(b,DATA.days[Math.floor(s/P)]));
     return{...b,c:cIdx[b.centre],J,allowed,str:+b.strength||0};
   });
   /* combined classes: one lecture that sits in every member batch's row at the same time */
@@ -825,8 +826,10 @@ function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.im
 function prechecks(M){
   const out=[...M.errs.map(e=>({bad:true,t:e}))];
   M.B.forEach(b=>{const cells=b.allowed.filter(Boolean).length,need=b.J.reduce((a,j)=>a+j.n,0);
-    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, window has ${cells} slots`});
-    if(R.perDayOn)b.J.forEach(j=>{if(j.n>M.D*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${M.D} days allowed`});});});
+    /* the days the batch meets (all, Mon-Wed-Fri or Tue-Thu-Sat) */
+    const nd=[...Array(M.D).keys()].filter(d=>[...Array(M.P).keys()].some(p=>b.allowed[d*M.P+p])).length;
+    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, ${nd} day(s) × window = ${cells} slots`});
+    if(R.perDayOn)b.J.forEach(j=>{if(j.n>nd*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${nd} days allowed`});});});
   M.T.forEach((t,ti)=>{
     const mine=M.B.flatMap(b=>b.J.filter(j=>j.t===ti&&(!j.cg||j.lead)).map(j=>({b,j})));if(!mine.length)return;
     const load=mine.reduce((a,x)=>a+x.j.n,0);
@@ -1216,7 +1219,7 @@ function manualMove(b,s1,s2){
   const {M,st}=SOL,v1=st.grid[b*M.S+s1],J1=M.B[b].J[v1];
   /* a combined lecture moves in every batch of the group */
   const rows=J1.cg?M.CG[J1.cg].members.map(x=>x[0]):[b];
-  const bad=rows.find(r=>!M.B[r].allowed[s2]);if(bad!=null){$('#msg').textContent=`${M.B[bad].name} has no lectures at ${M.key(s2)} (time window).`;renderGrid();return;}
+  const bad=rows.find(r=>!M.B[r].allowed[s2]);if(bad!=null){const B=M.B[bad],day=DATA.days[Math.floor(s2/M.P)];$('#msg').textContent=batchDayOk(B,day)?`${B.name} has no lectures at ${M.key(s2)} (time window).`:`${B.name} meets only ${DAY_SETS[daySetOf(B)].n}.`;renderGrid();return;}
   rows.forEach(r=>{const a=st.grid[r*M.S+s1],c=st.grid[r*M.S+s2];
     const ka=a>=0?`${M.B[r].id}|${M.key(s1)}|${jKey(M.B[r].J[a])}`:null,kc=c>=0?`${M.B[r].id}|${M.key(s2)}|${jKey(M.B[r].J[c])}`:null;
     const la=ka&&LOCKS.delete(ka),lc=kc&&LOCKS.delete(kc);
@@ -1656,6 +1659,13 @@ function ensureData(){
 const CLASSES=['6','7','8','9','10','11','12','Dropper'],COURSES=['JEE','NEET','Foundation','Board','Olympiad'],RELS=['Mother','Father','Guardian'];
 const cName=id=>(DATA.centres.find(c=>c.id===id)||{}).name||id,tName=id=>(DATA.teachers.find(t=>t.id===id)||{}).name||'–',bName=id=>(DATA.batches.find(b=>b.id===id)||{}).name||id;
 const activeStudents=()=>DATA.students.filter(s=>s.status!=='left');
+/* which days a batch meets (b.days): classes are held either Mon-Wed-Fri or Tue-Thu-Sat, or every teaching day */
+const DAY_SETS={all:{n:'Every day',d:null},MWF:{n:'Mon · Wed · Fri',d:['Mon','Wed','Fri']},TTS:{n:'Tue · Thu · Sat',d:['Tue','Thu','Sat']}};
+const daySetOf=b=>DAY_SETS[b&&b.days]?b.days:'all';
+const batchDayOk=(b,day)=>{const d=DAY_SETS[daySetOf(b)].d;return!d||d.includes(day);};
+/* read "MWF", "TTS", "Mon Wed Fri", "Tue/Thu/Sat", "All" from a sheet */
+const parseDaySet=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');if(!t||t==='ALL'||t==='EVERYDAY'||t==='DAILY')return'all';
+  if(t==='MWF'||t==='MONWEDFRI')return'MWF';if(t==='TTS'||t==='TTHS'||t==='TUETHUSAT'||t==='TTHSAT')return'TTS';return null;};
 const enrolled=bid=>activeStudents().filter(s=>s.batch===bid).length;
 const allSubjects=()=>[...new Set([...Object.keys(DATA.colors||{}),...DATA.teachers.flatMap(t=>t.subjects)])];
 const okMobile=m=>/^[6-9]\d{9}$/.test(m);
@@ -1670,8 +1680,8 @@ document.querySelectorAll('#pvSeg [data-pv]').forEach(b=>b.onclick=()=>{PEOPLE_V
 function renderPeople(){
   const ed=canEdit();peopleView();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
-  $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
-    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
+  $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Days · time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
+    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${esc(DAY_SETS[daySetOf(b)].n)}<br><span class="note">${b.periods.join(' ')}</span></td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
       <td>${b.needs.map(x=>`<span class="chip" style="background:${subColor(x[0])}"></span>${esc(x[0])} ${x[1]} · ${esc(tName(x[2]))}`).join('<br>')}<br><span class="note">${tot} a week</span></td>
       <td>${ed?`<button class="btn ghost" data-be="${b.id}">Edit</button> <button class="btn ghost" data-bd="${b.id}">${BDEL===b.id?'Click again to delete':'Delete'}</button>`:''}</td></tr>`;}).join('')}</table>`;
@@ -1690,13 +1700,14 @@ function renderBatchForm(){
   const f=BFORM,box=$('#batchForm');if(!f||!canEdit()){box.hidden=true;return;}box.hidden=false;
   const tOpts=sub=>DATA.teachers.filter(t=>t.subjects.includes(sub)&&t.centres.includes(f.centre));
   f.needs.forEach(x=>{const ts=tOpts(x[0]);if(!ts.some(t=>t.id===x[2]))x[2]=(ts[0]||{}).id||'';});
-  const slots=f.periods.length*DATA.days.length,tot=f.needs.reduce((a,x)=>a+(+x[1]||0),0);
+  const nDays=DATA.days.filter(d=>batchDayOk(f,d)).length,slots=f.periods.length*nDays,tot=f.needs.reduce((a,x)=>a+(+x[1]||0),0);
   box.innerHTML=`<h2>${f._edit?'Edit batch: '+esc(f.name):'New batch'}</h2>
     <div class="row" style="margin-bottom:8px"><label>Name <input type="text" id="bfN" value="${esc(f.name)}" placeholder="e.g. XI JEE C"></label>
       <label>Class <select id="bfC">${CLASSES.map(c=>`<option ${c===f.cls?'selected':''}>${c}</option>`).join('')}</select></label>
       <label>Course <select id="bfCo">${COURSES.map(c=>`<option ${c===f.course?'selected':''}>${c}</option>`).join('')}</select></label>
       <label>Centre <select id="bfCe">${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label>Room for <input type="number" id="bfS" value="${f.strength}" min="1"> students</label></div>
+    <div class="row" style="margin-bottom:8px">Days: <span class="seg" id="bfDays" role="group" aria-label="Days">${Object.entries(DAY_SETS).map(([k,v])=>`<button type="button" data-bd2="${k}" aria-pressed="${daySetOf(f)===k}">${v.n}</button>`).join('')}</span></div>
     <div class="row" style="margin-bottom:8px">Time window: ${DATA.periods.map(p=>`<label class="pill"><input type="checkbox" data-bp="${p.n}" ${f.periods.includes(p.n)?'checked':''}> ${p.n} ${p.s}</label>`).join('')}</div>
     <table class="list"><tr><th>Subject</th><th>Lectures a week</th><th>Teacher (teaches it at this centre)</th><th></th></tr>${f.needs.map((x,i)=>{const ts=tOpts(x[0]);
       return`<tr><td><span class="chip" style="background:${subColor(x[0])}"></span><select data-ns="${i}">${allSubjects().map(s=>`<option ${s===x[0]?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="number" data-nn="${i}" value="${x[1]}" min="1" max="12"></td>
@@ -1710,6 +1721,7 @@ function renderBatchForm(){
   ['#bfN','#bfS'].forEach(s=>$(s).onchange=sync);
   document.querySelectorAll('[data-bp],[data-ns],[data-nn],[data-nt]').forEach(i=>i.onchange=()=>{sync();renderBatchForm();});
   document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>{sync();f.needs.splice(+b.dataset.nx,1);renderBatchForm();});
+  document.querySelectorAll('[data-bd2]').forEach(b=>b.onclick=()=>{sync();f.days=b.dataset.bd2;renderBatchForm();});
   $('#bfAdd').onclick=()=>{sync();const used=f.needs.map(x=>x[0]);f.needs.push([allSubjects().find(s=>!used.includes(s))||'Physics',3,'']);renderBatchForm();};
   $('#bfCancel').onclick=()=>{BFORM=null;renderBatchForm();};
   $('#bfSave').onclick=()=>{sync();const err=m=>{$('#bfMsg').innerHTML=`<b style="color:var(--bad)">${esc(m)}</b>`;};
@@ -1719,8 +1731,8 @@ function renderBatchForm(){
     if(!f.needs.length)return err('Add at least one subject.');
     if(new Set(f.needs.map(x=>x[0])).size<f.needs.length)return err('Each subject only once; set its lectures a week instead.');
     const noT=f.needs.find(x=>!x[2]);if(noT)return err(`No teacher teaches ${noT[0]} at ${cName(f.centre)}. Add one to a teacher first (Data tab).`);
-    const tot=f.needs.reduce((a,x)=>a+x[1],0);if(tot>f.periods.length*DATA.days.length)return err(`${tot} lectures do not fit in ${f.periods.length*DATA.days.length} slots; widen the window or reduce lectures.`);
-    const rec={name,cls:f.cls,course:f.course,centre:f.centre,periods:DATA.periods.map(p=>p.n).filter(n=>f.periods.includes(n)),strength:f.strength,needs:f.needs.map(x=>[x[0],+x[1],x[2]])};
+    const nd=DATA.days.filter(d=>batchDayOk(f,d)).length,tot=f.needs.reduce((a,x)=>a+x[1],0);if(tot>f.periods.length*nd)return err(`${tot} lectures do not fit in ${f.periods.length*nd} slots (${nd} days × ${f.periods.length} periods); widen the window, choose every day, or reduce lectures.`);
+    const rec={name,cls:f.cls,course:f.course,centre:f.centre,days:daySetOf(f),periods:DATA.periods.map(p=>p.n).filter(n=>f.periods.includes(n)),strength:f.strength,needs:f.needs.map(x=>[x[0],+x[1],x[2]])};
     if(f._edit){const b=DATA.batches.find(x=>x.id===f.id),moved=b.centre!==rec.centre;Object.assign(b,rec);
       const dropped=(DATA.combos||[]).filter(c=>c.batches.includes(b.id)&&(moved||!rec.needs.some(n=>n[0]===c.sub)));DATA.combos=(DATA.combos||[]).filter(c=>!dropped.includes(c));
       BFORM=null;peopleChanged(`Batch ${name} saved.${dropped.length?' Removed combined class: '+dropped.map(c=>c.name).join(', ')+'.':''} Upload the timetable again.`);}
@@ -2579,7 +2591,7 @@ function ttReadRows(M,rows){rows=rows.map(r=>(r||[]).map(c=>String(c??'').trim()
 /* try the lectures on an empty board; nothing is changed */
 function ttPlace(M,list){const st=newState(M),probs=[],keys=[];let n=0,clash=0;
   for(const x of list){const b=M.B[x.bi],s=x.s,at=`row ${x.row}: ${b.name} ${M.key(s)}`;
-    if(!b.allowed[s]){probs.push(`${at} is outside the batch's time window`);continue;}
+    if(!b.allowed[s]){const day=DATA.days[Math.floor(s/M.P)];probs.push(batchDayOk(b,day)?`${at} is outside the batch's time window`:`${at}: ${b.name} meets only ${DAY_SETS[daySetOf(b)].n}`);continue;}
     const cands=b.J.map((J,v)=>({J,v})).filter(({J})=>subMatch(x.sub,J.sub));
     if(!cands.length){probs.push(`${at}: no ${x.sub} in this batch's weekly plan`);continue;}
     const tm=cands.filter(({J})=>teacherIs(M.T[J.t],x.teacher));
@@ -2961,7 +2973,7 @@ function bindNoteForm(){const f=NFORM;$('#nfT').oninput=()=>f.title=$('#nfT').va
 const WB_SHEETS={days:'Days & periods',centres:'Centres',rooms:'Rooms',travel:'Travel',teachers:'Teachers',batches:'Batches',plan:'Weekly plan',combos:'Combined classes',students:'Students'};
 const WB_HEAD={centres:['Centre ID','Centre name','City'],rooms:['Centre ID','Room name','Seats'],travel:['From centre','To centre','Normal minutes','Peak minutes'],
   teachers:['Teacher ID','Name','Mobile','Subjects','Centres','Max lectures a day','Transport','Unavailable times'],
-  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
+  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)','Days (MWF / TTS / blank = every day)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
   combos:['ID','Name','Batch IDs','Subject','Lectures a week','Teacher ID'],
   students:['Roll number','Student name','Batch ID','Date of birth','School','Student mobile','Parent 1 name','Parent 1 relation','Parent 1 mobile','Parent 2 name','Parent 2 relation','Parent 2 mobile']};
 let IMP=null,IMPMSG='';
@@ -3019,11 +3031,13 @@ function readInstituteWorkbook(wb){const err=[],warn=[],E=(sheet,row,m)=>err.pus
     D.teachers.push({id,name:wbTxt(v[1])||id,mobile:mob,subjects,centres,maxDay:mx>0?Math.round(mx):D.periods.length,transport:/^pub/i.test(wbTxt(v[6]))?'public':'own',off,offWhy});});
   const tch=new Map(D.teachers.map(t=>[t.id,t]));
   /* batches and weekly plan */
-  wbRows(wb,'batches','Batch ID',7,err).forEach(({row,v})=>{const id=wbTxt(v[0]).toUpperCase();if(!okId(id))return E('Batches',row,`Batch ID "${v[0]}": letters, numbers and - only`);
+  wbRows(wb,'batches','Batch ID',8,err).forEach(({row,v})=>{const id=wbTxt(v[0]).toUpperCase();if(!okId(id))return E('Batches',row,`Batch ID "${v[0]}": letters, numbers and - only`);
     if(D.batches.some(b=>b.id===id))return E('Batches',row,`Batch ID ${id} used twice`);const c=wbTxt(v[4]).toUpperCase();if(!cen.has(c))return E('Batches',row,`centre "${v[4]}" is not on the Centres sheet`);
     const ps=wbList(v[5]).map(x=>(/^p/i.test(x)?x:'P'+x).toUpperCase()),bad=ps.filter(p=>!per.has(p));if(bad.length)E('Batches',row,`periods ${bad.join(', ')} are not on Days & periods`);
     const cls=wbTxt(v[2]),course=wbTxt(v[3]);if(cls&&!CLASSES.includes(cls))W('Batches',row,`class "${cls}" is not in the list`);
-    D.batches.push({id,name:wbTxt(v[1])||id,cls:cls||'11',course:course||'JEE',centre:c,periods:ps.length?ps:D.periods.map(p=>p.n),strength:Math.max(1,Math.round(wbNum(v[6])||35)),needs:[]});});
+    /* (an older template had a calculated number in this column: that means every day) */
+    const days=typeof v[7]==='number'?'all':parseDaySet(v[7]);if(days==null)E('Batches',row,`days "${wbTxt(v[7])}": write MWF, TTS, or leave it blank for every day`);
+    D.batches.push({id,name:wbTxt(v[1])||id,cls:cls||'11',course:course||'JEE',centre:c,days:days||'all',periods:ps.length?ps:D.periods.map(p=>p.n),strength:Math.max(1,Math.round(wbNum(v[6])||35)),needs:[]});});
   const bat=new Map(D.batches.map(b=>[b.id,b]));
   wbRows(wb,'plan','Batch ID',4,err).forEach(({row,v})=>{const b=bat.get(wbTxt(v[0]).toUpperCase()),sub=wbTxt(v[1]),n=wbNum(v[2]),t=tch.get(wbTxt(v[3]).toUpperCase());
     if(!b)return E('Weekly plan',row,`batch "${v[0]}" is not on the Batches sheet`);if(!sub)return E('Weekly plan',row,'subject missing');
@@ -3100,7 +3114,7 @@ async function exportInstituteWorkbook(){const X=await loadXlsx(),wb=X.utils.boo
   add('rooms','One row per room.',DATA.centres.flatMap(c=>(c.roomList||[]).map(r=>[c.id,r.name,r.cap])));
   add('travel','Minutes between centres.',Object.entries(DATA.travel||{}).map(([k,v])=>{const [a,b]=k.split('|');return[a,b,v.n,v.p];}));
   add('teachers','One row per teacher.',DATA.teachers.map(t=>[t.id,t.name,t.mobile||'',t.subjects.join(', '),t.centres.join(', '),t.maxDay||'',t.transport==='public'?'Public':'Own',(t.off||[]).filter(k=>!((t.offWhy||{})[k]||'').includes('leave ')).join(', ')]));
-  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'']));
+  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'',daySetOf(b)==='all'?'':daySetOf(b)]));
   add('plan','One row per batch and subject.',DATA.batches.flatMap(b=>b.needs.map(([s,n,t])=>[b.id,s,n,t])));
   add('combos','Batches that sit together for a subject.',(DATA.combos||[]).map(c=>[c.id,c.name,c.batches.join(', '),c.sub,c.n,c.t]));
   add('students','One row per student.',activeStudents().map(s=>{const ps=DATA.parents.filter(p=>p.wards.includes(s.id)),dob=s.dob?s.dob.slice(8,10)+'-'+s.dob.slice(5,7)+'-'+s.dob.slice(0,4):'';
