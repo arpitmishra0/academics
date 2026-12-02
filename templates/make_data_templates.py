@@ -205,12 +205,14 @@ for rr in range(3, te_last + 1):
 # ---------------------------------------------------------------- 5 Batches
 ba, ba_last = sheet("Batches", [("Batch ID", 11, "Short code, e.g. XI-JA. Used on Weekly plan and Students."), ("Batch name", 18, None), ("Class", 9, None), ("Course", 11, None),
                                 ("Centre ID", 10, None), ("Periods allowed", 15, "The periods this batch can have lectures in, e.g. P4, P5, P6 (school students: evening only)"),
-                                ("Students (about)", 10, "How many students, for the room size")],
-                    [["XI-JA", "XI JEE A", "11", "JEE", "ALK", "P4, P5, P6", 40], ["XI-JB", "XI JEE B", "11", "JEE", "ALK", "P4, P5, P6", 38]], 150,
+                                ("Students (about)", 10, "How many students, for the room size"),
+                                ("Days", 9, "MWF = Mon, Wed, Fri only; TTS = Tue, Thu, Sat only; blank = every teaching day")],
+                    [["XI-JA", "XI JEE A", "11", "JEE", "ALK", "P4, P5, P6", 40, "MWF"], ["XI-JB", "XI JEE B", "11", "JEE", "ALK", "P4, P5, P6", 38, "TTS"]], 150,
                     [("Lectures a week", 10, "=IF(A{r}=\"\",\"\",SUMIF('Weekly plan'!$A$3:$A$1002,A{r},'Weekly plan'!$C$3:$C$1002))"),
-                     ("Slots in the week", 10, "=IF(A{r}=\"\",\"\",IF(F{r}=\"\",0,LEN(F{r})-LEN(SUBSTITUTE(F{r},\",\",\"\"))+1)*COUNTIF('Days & periods'!$B$3:$B$9,\"Yes\"))"),
-                     ("Check", 36, "=IF(A{r}=\"\",\"\",IF(COUNTIF($A$3:$A$152,A{r})>1,\"Batch ID used twice\",IF(COUNTIF(Centres!$A$3:$A$22,E{r})=0,\"Centre ID not on the Centres sheet\",IF(H{r}=0,\"No weekly plan yet\",IF(H{r}>I{r},\"More lectures than slots: widen the periods\",\"\")))))")],
+                     ("Slots in the week", 10, "=IF(A{r}=\"\",\"\",IF(F{r}=\"\",0,LEN(F{r})-LEN(SUBSTITUTE(F{r},\",\",\"\"))+1)*IF(OR(H{r}=\"MWF\",H{r}=\"TTS\"),3,COUNTIF('Days & periods'!$B$3:$B$9,\"Yes\")))"),
+                     ("Check", 36, "=IF(A{r}=\"\",\"\",IF(COUNTIF($A$3:$A$152,A{r})>1,\"Batch ID used twice\",IF(COUNTIF(Centres!$A$3:$A$22,E{r})=0,\"Centre ID not on the Centres sheet\",IF(AND(H{r}<>\"\",H{r}<>\"MWF\",H{r}<>\"TTS\"),\"Days: write MWF, TTS or leave blank\",IF(I{r}=0,\"No weekly plan yet\",IF(I{r}>J{r},\"More lectures than slots: widen the periods or choose every day\",\"\"))))))")],
                     "One row per batch.")
+dv_list(ba, f"H3:H{ba_last}", '"MWF,TTS"')
 dv_list(ba, f"C3:C{ba_last}", "=Lists!$A$2:$A$9")
 dv_list(ba, f"D3:D{ba_last}", "=Lists!$B$2:$B$6")
 dv_list(ba, f"E3:E{ba_last}", "=Centres!$A$3:$A$22")
@@ -288,7 +290,7 @@ for i, q in enumerate(questions, 3):
     qs.row_dimensions[i].height = 34
 
 # ---------------------------------------------------------------- red marks on rows with a warning
-for ws, col, last in ((ce, "D", ce_last), (ro, "D", ro_last), (tr, "E", tr_last), (te, "J", te_last), (ba, "J", ba_last), (wp, "E", wp_last), (cc, "G", cc_last), (st, "M", st_last)):
+for ws, col, last in ((ce, "D", ce_last), (ro, "D", ro_last), (tr, "E", tr_last), (te, "J", te_last), (ba, "K", ba_last), (wp, "E", wp_last), (cc, "G", cc_last), (st, "M", st_last)):
     ws.conditional_formatting.add(f"{col}3:{col}{last}", FormulaRule(formula=[f'LEN({col}3)>0'], fill=PatternFill("solid", fgColor="FDE2E3")))
 dp.conditional_formatting.add("G3:G14", FormulaRule(formula=['LEN(G3)>0'], fill=PatternFill("solid", fgColor="FDE2E3")))
 

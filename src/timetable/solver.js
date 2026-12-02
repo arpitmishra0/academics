@@ -40,8 +40,10 @@ function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.im
 function prechecks(M){
   const out=[...M.errs.map(e=>({bad:true,t:e}))];
   M.B.forEach(b=>{const cells=b.allowed.filter(Boolean).length,need=b.J.reduce((a,j)=>a+j.n,0);
-    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, window has ${cells} slots`});
-    if(R.perDayOn)b.J.forEach(j=>{if(j.n>M.D*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${M.D} days allowed`});});});
+    /* the days the batch meets (all, Mon-Wed-Fri or Tue-Thu-Sat) */
+    const nd=[...Array(M.D).keys()].filter(d=>[...Array(M.P).keys()].some(p=>b.allowed[d*M.P+p])).length;
+    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, ${nd} day(s) × window = ${cells} slots`});
+    if(R.perDayOn)b.J.forEach(j=>{if(j.n>nd*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${nd} days allowed`});});});
   M.T.forEach((t,ti)=>{
     const mine=M.B.flatMap(b=>b.J.filter(j=>j.t===ti&&(!j.cg||j.lead)).map(j=>({b,j})));if(!mine.length)return;
     const load=mine.reduce((a,x)=>a+x.j.n,0);

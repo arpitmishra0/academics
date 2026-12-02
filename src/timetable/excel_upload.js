@@ -40,7 +40,7 @@ function ttReadRows(M,rows){rows=rows.map(r=>(r||[]).map(c=>String(c??'').trim()
 /* try the lectures on an empty board; nothing is changed */
 function ttPlace(M,list){const st=newState(M),probs=[],keys=[];let n=0,clash=0;
   for(const x of list){const b=M.B[x.bi],s=x.s,at=`row ${x.row}: ${b.name} ${M.key(s)}`;
-    if(!b.allowed[s]){probs.push(`${at} is outside the batch's time window`);continue;}
+    if(!b.allowed[s]){const day=DATA.days[Math.floor(s/M.P)];probs.push(batchDayOk(b,day)?`${at} is outside the batch's time window`:`${at}: ${b.name} meets only ${DAY_SETS[daySetOf(b)].n}`);continue;}
     const cands=b.J.map((J,v)=>({J,v})).filter(({J})=>subMatch(x.sub,J.sub));
     if(!cands.length){probs.push(`${at}: no ${x.sub} in this batch's weekly plan`);continue;}
     const tm=cands.filter(({J})=>teacherIs(M.T[J.t],x.teacher));
