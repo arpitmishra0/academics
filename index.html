@@ -17,7 +17,7 @@
 <title>Academics App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
-<script>try{var th=localStorage.getItem('acTheme');if(th==='"light"'||th==='"dark"')document.documentElement.setAttribute('data-theme',JSON.parse(th));}catch(e){}</script>
+<script>try{var th=localStorage.getItem('acTheme');th=th==='"light"'||th==='"dark"'?JSON.parse(th):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <style>
 /* ======================= theme: colours from the IIT Ashram demo (reference/vercel_demo/styles.css) =======================
    Light / dark / auto: the header button sets <html data-theme="light|dark">, no attribute = follow the phone. */
@@ -190,6 +190,37 @@ table{border-collapse:collapse}
 .nowpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--primary-tint);color:var(--primary)}
 .statusline{border-left:4px solid var(--success);padding-left:12px}
 .statusline.A{border-color:var(--danger)}.statusline.L{border-color:var(--warning)}.statusline.N{border-color:var(--ctl)}
+/* ---------- 2026-12-03 (Arpit): ovals not squares, cards in a row end level, tables fit (no sideways scroll), headings stay in view ---------- */
+.btn,select,input[type=text],input[type=number],input[type=date],input[type=time],input[type=password],input[type=tel],.hb{border-radius:999px}
+.btn{padding:0 16px}.btn.sm{padding:0 12px}
+.st{border-radius:999px}
+.cols{align-items:stretch}
+.cols>.card{display:flex;flex-direction:column}
+.tw:has(>table.list){overflow-x:visible}
+.list{table-layout:auto}
+.list td{overflow-wrap:anywhere}
+.list th{position:sticky;top:calc(var(--top) + 3px);z-index:5;background:var(--surface-2);box-shadow:0 1px 0 var(--line)}
+.ntc>div{overflow-wrap:anywhere;min-width:0}
+/* the weekly card fits a phone: compact cells, words wrap, topic lines hidden on small screens */
+@media (max-width:700px){
+  .tw:has(>table.card-tt){overflow-x:visible}
+  .card-tt{table-layout:fixed;width:100%;font-size:9.5px;line-height:1.2;letter-spacing:-.1px}
+  .card-tt th,.card-tt td{padding:3px 1px;overflow-wrap:break-word;word-break:normal}
+  .card-tt th:first-child{width:40px;white-space:nowrap}
+  .card-tt tr:first-child th span{font-size:8.5px}
+  .card-tt td.les b{font-size:10px}
+  .card-tt .tt-topic,.card-tt .sfull{display:none}
+}
+@media (min-width:701px){.card-tt .sshort{display:none}}
+main,section,.card{min-width:0;max-width:100%}
+.pager{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+.pager button{min-width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;padding:0 10px}
+.pager button[aria-current="page"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pv{margin-bottom:2px}
+td.own{background:var(--primary-tint);border:2px dashed var(--primary)!important;color:var(--text);cursor:pointer;font-size:12px}
+td.ownadd{cursor:pointer;color:var(--muted);text-align:center}
+td.ownadd:hover{background:var(--surface-2);color:var(--primary)}
 /* less text: help folds behind an ⓘ, buttons carry a symbol */
 .infobtn{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:middle;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;padding:0}
 .infobtn .i{width:18px;height:18px}
@@ -394,21 +425,23 @@ body.out header,body.out main,body.out nav{display:none}
 </section>
 
 <!-- ======================= BATCHES AND STUDENTS ======================= -->
+<!-- one view at a time (Arpit 2026-12-03): Students (batch-wise), Batches, Teachers, Staff & logins (Centre Admins, teachers) -->
 <section id="tab-people" hidden>
-  <div class="card">
+  <div class="row pv"><span class="seg" id="pvSeg" role="group" aria-label="Show"><button data-pv="students">Students</button><button data-pv="batches">Batches</button><button data-pv="teachers">Teachers</button><button data-pv="logins">Staff &amp; logins</button></span></div>
+  <div class="card" data-pvc="batches">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Batches</h2><button class="btn" id="bNew">+ New batch</button></div>
-    <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, generate the timetable again.</p>
+    <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, upload the timetable again.</p>
     <p class="note" id="peopleMsg"></p>
     <div class="tw" id="batchList"></div>
   </div>
   <div class="card" id="batchForm" hidden></div>
-  <div class="card" id="loginsCard" hidden></div>
-  <div class="card">
+  <div class="card" id="loginsCard" data-pvc="logins" hidden></div>
+  <div class="card" data-pvc="teachers">
     <h2>Teachers and their batches</h2>
     <p class="muted">Each teacher teaches only the batches and subjects assigned to them in the batches' weekly plans (and combined classes). The timetable never gives a lecture to anyone else; to change a teacher, edit the batch.</p>
     <div class="tw" id="teacherBatches"></div>
   </div>
-  <div class="card">
+  <div class="card" data-pvc="students">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Students</h2>
       <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button></div></div>
     <div id="studentForm"></div>
@@ -605,7 +638,7 @@ const TR={
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
     'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Good morning':'સુપ્રભાત','Good afternoon':'શુભ બપોર','Good evening':'શુભ સાંજ',
-    'Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
+    'Check results':'પરિણામ તપાસો','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -614,17 +647,17 @@ const TR={
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
     'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Good morning':'सुप्रभात','Good afternoon':'शुभ दोपहर','Good evening':'शुभ संध्या',
-    'Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
+    'Check results':'परिणाम जाँचें','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';
   document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
   if(typeof applyRole==='function'&&typeof SESSION!=='undefined')applyRole(false);}
 
-/* ---------- theme: auto (follow the phone) → light → dark ---------- */
-let THEME=store.get('acTheme')||'auto';
-function applyTheme(){const r=document.documentElement;if(THEME==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',THEME);
-  const b=$('#thBtn');if(b){b.innerHTML=ic(THEME==='light'?'sun':THEME==='dark'?'moon':'auto')+`<span class="lb">${THEME==='auto'?'Auto':THEME==='light'?'Light':'Dark'}</span>`;b.title='Theme: '+(THEME==='auto'?'follows the phone':THEME)+' (click to change)';}}
+/* ---------- theme: light or dark (Arpit 2026-12-03: no third "auto" mode). The first time it follows the phone. ---------- */
+let THEME=store.get('acTheme');if(THEME!=='light'&&THEME!=='dark')THEME=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+function applyTheme(){document.documentElement.setAttribute('data-theme',THEME);
+  const b=$('#thBtn');if(b){b.innerHTML=ic(THEME==='dark'?'moon':'sun')+`<span class="lb">${THEME==='dark'?'Dark':'Light'}</span>`;b.title=THEME==='dark'?'Dark mode: tap for light':'Light mode: tap for dark';}}
 
 /* ---------- toast with Undo, side sheet ---------- */
 function toast(msg,undo){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
@@ -642,7 +675,7 @@ const PHONE_BAR=4;
 /* short menu words on a phone (the full name stays as the tooltip) */
 const SHORT={'Results & analysis':'Results','Homework tracker':'Homework','My timetable':'Timetable','Needs attention':'To do','Faculty & leave':'Leave',
   'Tests & marks':'Tests','Topics I covered':'Topics','What was taught':'Topics','Batches & students':'Students','Visibility & privacy':'Privacy',
-  'Privacy & consent':'Privacy','Timetable maker':'Maker','Exams & marks':'Marks','Topics covered':'Topics','My leave':'Leave'};
+  'Privacy & consent':'Privacy','Timetable maker':'Maker','Exams & marks':'Marks','Check results':'Results','Topics covered':'Topics','My leave':'Leave'};
 const PHONE=matchMedia('(max-width:899px)');
 function navWords(){document.querySelectorAll('nav button[data-t] .lb').forEach(l=>{const full=l.dataset.full||l.textContent;l.dataset.full=full;
   const en=Object.keys(SHORT).find(k=>k===full||tr(k)===full),short=en?tr(SHORT[en]):null;   /* works in every language */
@@ -669,7 +702,7 @@ const BTN_ICON=[[/^(save|save changes|save attendance|save marks|apply|post|use 
   [/^publish/i,'send'],[/^(generate|another version)/i,'layers'],[/^(replay)/i,'refresh'],[/^(clear locks)/i,'lock'],
   [/^(open|review|profile|view all|full week|my week|all exams|all results|all|today board|calendar|open tracker|view tracker)$/i,'arrow'],
   [/^(take it|take attendance|mark attendance|change attendance|i'll take it|all present)/i,'checksq'],[/^(\+|add|new|paste a list)/i,'plus'],
-  [/^(re-admit|take back)/i,'undo'],[/^(request leave|write topics|enter marks)/i,'edit'],[/^(talked to them|log the call|mark all read)/i,'check']];
+  [/^(re-admit|take back)/i,'undo'],[/^(request leave|write topics|enter marks)/i,'edit'],[/^(talked to them|log the call|mark all read)/i,'check'],[/^(mark all unread)/i,'bell']];
 const TAG_SYM=[[/^(approved|present|shown|yes|own password|everyone has a login|published|done|saved|ok|online)\b/i,'✓'],
   [/^(pending|waiting|to take|first password|asked|now|today|topic due|not taken)\b/i,'⏳'],
   [/^(rejected|not approved|absent|cancelled|no|off|locked|no class|not shown|overdue|left)\b/i,'✕'],[/^(no login yet|late)\b/i,'⚠']];
@@ -687,13 +720,22 @@ function polish(root){if(!root||!root.querySelectorAll)return;
 const POLISH_OBS=new MutationObserver(ms=>{const set=new Set();ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)set.add(n);}));if(set.size)requestAnimationFrame(()=>set.forEach(polish));});
 POLISH_OBS.observe(document.body,{childList:true,subtree:true});
 polish(document.body);   /* the screens that are part of the page from the start */
+/* ---------- pages 1, 2, 3 for long tables: PAGE[key] is the page shown; pager(key,total,per) draws the buttons ---------- */
+const PAGE={};
+const pageOf=(key,total,per)=>{const n=Math.max(1,Math.ceil(total/per));PAGE[key]=Math.min(Math.max(1,PAGE[key]||1),n);return PAGE[key];};
+const pageSlice=(key,list,per)=>{const p=pageOf(key,list.length,per);return list.slice((p-1)*per,p*per);};
+function pager(key,total,per){const n=Math.ceil(total/per);if(n<=1)return'';const p=pageOf(key,total,per),show=new Set([1,n,p-1,p,p+1].filter(x=>x>=1&&x<=n));
+  let last=0,out=`<button data-pg="${key}|${p-1}" ${p===1?'disabled':''} aria-label="Previous page">‹</button>`;
+  [...show].sort((a,b)=>a-b).forEach(i=>{if(i-last>1)out+='<span class="note">…</span>';out+=`<button data-pg="${key}|${i}" ${i===p?'aria-current="page"':''}>${i}</button>`;last=i;});
+  return`<div class="pager" role="navigation" aria-label="Pages">${out}<button data-pg="${key}|${p+1}" ${p===n?'disabled':''} aria-label="Next page">›</button><span class="note" style="margin-left:6px">${(p-1)*per+1}–${Math.min(p*per,total)} of ${total}</span></div>`;}
+function bindPager(key,re){document.querySelectorAll(`[data-pg^="${key}|"]`).forEach(b=>b.onclick=()=>{PAGE[key]=+b.dataset.pg.split('|')[1];re();});}
 /* a friendly greeting for the time of day, in the chosen language */
 function greet(){const h=new Date().getHours();return tr(h<12?'Good morning':h<17?'Good afternoon':'Good evening');}
 /* how to greet someone: "Mrs. Mehta" stays as it is, "Aarav Mehta" becomes "Aarav" */
 const firstName=n=>{n=String(n||'').trim();return /^(mr|mrs|ms|dr|shri|smt)\.?\s/i.test(n)?n:n.split(/\s+/)[0];};
 
 $('#brandMk').innerHTML=ic('cap');
-$('#thBtn').onclick=()=>{THEME=THEME==='auto'?'light':THEME==='light'?'dark':'auto';store.set('acTheme',THEME);applyTheme();};
+$('#thBtn').onclick=()=>{THEME=THEME==='dark'?'light':'dark';store.set('acTheme',THEME);applyTheme();};
 $('#langSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('#langSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
 document.documentElement.lang=LANG==='en'?'en':LANG;
@@ -1009,12 +1051,32 @@ function renderCard(){
   for(let d=0;d<M.D;d++){h+=`<tr><th>${DATA.days[d]}</th>`;
     for(let p=0;p<M.P;p++){const s=d*M.P+p;
       const room=(b)=>{const r=roomOf(M,st,b,s);return r?` · ${esc(r.name)}`:'';},comb=J=>J.cg?`<br><span class="tt-topic">Combined: ${esc(M.CG[J.cg].name)}</span>`:'';
-      if(kind==='b'){const J=lessonAt(M,st,ix,s);h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b>${J.sub}</b><br>${esc(M.T[J.t].name)}${room(ix)}${comb(J)}${topic(ix,s,J)}</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
+      if(kind==='b'){const J=lessonAt(M,st,ix,s);
+        /* a free period: the student plans it themself (self study, school, tuition…); parents see it read-only */
+        const own=ownOf(M.B[ix].id),mine=own&&own.p.own[M.key(s)];
+        h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b><span class="sfull">${J.sub}</span><span class="sshort">${subShort(J.sub)}</span></b><br><span class="sfull">${esc(M.T[J.t].name)}</span><span class="sshort">${esc(String(M.T[J.t].name).split(/[\s.]+/).filter(Boolean).pop())}</span><span class="sfull">${room(ix)}${comb(J)}</span>${topic(ix,s,J)}</td>`
+          :mine?`<td class="own" ${own.edit?`data-own="${s}"`:''} title="${own.edit?'Your own plan: tap to change':'Planned by the student'}">✎ ${esc(mine)}</td>`
+          :own&&own.edit?`<td class="ownadd" data-own="${s}" title="Free: tap to plan it">+</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
       else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
         else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
     h+='</tr>';}
-  $('#cardView').innerHTML=h+'</table>';
+  $('#cardView').innerHTML=h+'</table>'+(kind==='b'&&ownOf(M.B[ix].id)&&ownOf(M.B[ix].id).edit?'<p class="note" style="margin-top:6px">+ = a free period. Tap it to plan your own study, school or tuition time.</p>':'');
+  document.querySelectorAll('#cardView [data-own]').forEach(td=>td.onclick=()=>planOwn(+td.dataset.own));
 }
+/* short subject names for the phone's weekly card */
+const subShort=s=>({Physics:'Phy',Chemistry:'Chem',Maths:'Math',Mathematics:'Math',Biology:'Bio',Science:'Sci',English:'Eng',School:'Sch'})[s]||String(s).slice(0,4);
+/* the student's own plan for free periods (Arpit 2026-12-03): kept in their homework planner, DATA.plan[sid].own['Mon-P2'] */
+function ownOf(bid){const sid=myStudent()||(roleKind()==='parent'&&(R.parentHw!==false)?curWard():null),S=sid&&DATA.students.find(x=>x.id===sid);
+  if(!S||S.batch!==bid)return null;const p=planOf(sid);p.own=p.own||{};return{sid,p,edit:!!myStudent()};}
+function planOwn(s){const M=SOL.M,k=M.key(s),o=ownOf(DATA.students.find(x=>x.id===myStudent()).batch);if(!o||!o.edit)return;const cur=o.p.own[k]||'';
+  const sh=sheet(`<h2>${esc(DATA.days[Math.floor(s/M.P)])} ${esc(DATA.periods[s%M.P].n)} <span class="muted">${DATA.periods[s%M.P].s}–${DATA.periods[s%M.P].e}</span></h2>
+    <p class="muted">No class here. What will you do?</p>
+    <div class="row" style="gap:6px;margin-bottom:10px">${['Self study','School','Tuition','Revision','Sports','Rest'].map(x=>`<button class="btn ghost sm" data-q="${x}">${x}</button>`).join('')}</div>
+    <input type="text" id="ownT" value="${esc(cur)}" maxlength="40" placeholder="e.g. Physics: DPP 4" style="width:100%">
+    <div class="row" style="margin-top:12px"><button class="btn" id="ownOk">Save</button>${cur?'<button class="btn ghost" id="ownDel">Clear</button>':''}</div>`);
+  sh.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{sh.querySelector('#ownT').value=b.dataset.q;});
+  sh.querySelector('#ownOk').onclick=()=>{const v=sh.querySelector('#ownT').value.trim();if(v)o.p.own[k]=v;else delete o.p.own[k];save();closeSheet();renderCard();toast(v?`Planned: ${esc(v)}`:'Cleared');};
+  if(sh.querySelector('#ownDel'))sh.querySelector('#ownDel').onclick=()=>{delete o.p.own[k];save();closeSheet();renderCard();toast('Cleared');};}
 function renderSide(note){
   if(!SOL){$('#checks').innerHTML='<p class="muted">Not generated yet.</p>';$('#stats').innerHTML='';$('#log').innerHTML='';return;}
   if(!SOL.ok){$('#checks').innerHTML=`<p><span class="tag t-bad">No timetable</span></p><p>${esc(SOL.why)}</p>${SOL.list.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join('')}`;$('#stats').innerHTML='';$('#log').innerHTML='';return;}
@@ -1219,7 +1281,8 @@ function renderRoles(){
 }
 $('#roleSel').onchange=()=>{ROLE=$('#roleSel').value;store.set('acRole',ROLE);EFORM=null;EMSG='';applyRole(true);renderWho();};
 function roleCard(){if(!SOL||!SOL.ok)return;const t=myT(),bs=myStudentBatches();
-  if(t)$('#cardSel').value='t'+SOL.M.T.findIndex(x=>x.id===t);else if(bs)$('#cardSel').value='b'+SOL.M.B.findIndex(b=>b.id===bs[0]);renderCard();}
+  const wb=myParent()?((DATA.students.find(s=>s.id===curWard())||{}).batch||bs[0]):bs&&bs[0];
+  if(t)$('#cardSel').value='t'+SOL.M.T.findIndex(x=>x.id===t);else if(bs)$('#cardSel').value='b'+SOL.M.B.findIndex(b=>b.id===wb);renderCard();}
 function applyRole(goHome){
   const ed=canEdit(),k=roleKind(),tabs=allowedTabs(),nav=$('nav');SELCELL=null;boardForRole();demoSeed2();
   ['#gen','#another','#unlock','#modeWrap','#replay','#ttUpWrap'].forEach(x=>$(x).hidden=!ed);if(!ed)$('#ttUpBox').hidden=true;
@@ -1227,7 +1290,7 @@ function applyRole(goHome){
   tabs.forEach(t=>nav.appendChild(nav.querySelector(`[data-t="${t}"]`)));nav.appendChild($('#moreBtn'));navLayout(tabs);
   document.body.dataset.role=k;$('#brandSub').textContent=k==='admin'?(adminCentre()?`${adminCentre()} centre · Centre Admin`:'All centres · '+roleName()):k==='teacher'?'Teacher':k==='student'?'Student':'Parent';
   if(goHome||!tabs.includes(CURTAB))showTab(k==='admin'?(SOL&&SOL.ok&&DATA.tt?'attn':'tt'):tabs[0]);
-  renderAll();roleCard();renderSettings();attnCount();reqCount();
+  renderAll();roleCard();renderSettings();attnCount();reqCount();if(goHome)setTimeout(askWardOnce,300);
 }
 
 /* ======================= leave ======================= */
@@ -1364,18 +1427,21 @@ function renderTopics(){
   $('#topicsTitle').textContent=me?'My lectures: topics covered':'Topics covered';
   $('#topicsHelp').textContent=me?'After each lecture, pick the chapter and write the topic you covered, the same day. A substitute fills it for lectures they took. Students and parents see it on the weekly card.':lb?'What was taught in each lecture, written by the teacher after class.':'Every lecture taken needs its topic by the end of the day. Missing ones show as "topic due" here and to the teacher.';
   $('#topicsKpi').innerHTML=`<div><b>${done.length}</b><span>topic(s) filled</span></div><div><b style="color:var(--bad)">${due.length}</b><span>topic(s) due</span></div><div><b>${rows.length-past.length}</b><span>lecture(s) to come</span></div>`;
-  $('#topicsView').innerHTML=rows.length?`<table class="list"><tr><th>When</th><th>Batch</th><th>Subject</th><th>Teacher</th><th>Chapter and topic covered</th><th>Status</th></tr>${rows.map(r=>{const b=M.B[r.bi],tp=DATA.topics[r.k],isPast=r.s<ns,mine=me&&M.T[r.J.t].id===me;
+  /* pages of 20 (Arpit 2026-12-03); the first time it opens on the page with the latest lecture */
+  const PER=20;if(PAGE.topics==null)PAGE.topics=Math.max(1,Math.ceil(Math.max(1,past.length)/PER));const all=rows;rows=pageSlice('topics',rows,PER);
+  $('#topicsView').innerHTML=all.length?`<table class="list"><tr><th>When</th><th>Batch</th><th>Subject</th><th>Teacher</th><th>Chapter and topic covered</th><th>Status</th></tr>${rows.map(r=>{const b=M.B[r.bi],tp=DATA.topics[r.k],isPast=r.s<ns,mine=me&&M.T[r.J.t].id===me;
     const cell=mine&&isPast?`<div class="row" style="gap:6px"><select data-tc="${r.k}">${(SYL[r.J.sub]||['General']).map(c=>`<option ${tp&&tp.ch===c?'selected':''}>${c}</option>`).join('')}</select><input type="text" data-tt="${r.k}" value="${tp?esc(tp.topic):''}" placeholder="e.g. Projectile motion: range and height"><button class="btn ghost" data-ts="${r.k}">Save</button></div>`
       :tp?`<b>${esc(tp.ch)}</b> – ${esc(tp.topic)}<br><span class="note">by ${esc(tp.by)}, ${esc(tp.at)}</span>`:isPast?'<span class="note">not filled yet</span>':'<span class="note">after the lecture</span>';
     const stt=tp?'<span class="tag t-ok">filled</span>':isPast?'<span class="tag t-bad">topic due</span>':'<span class="tag">upcoming</span>';
-    return`<tr><td>${slotLabel(M,r.s)}</td><td>${esc(r.J.cg?M.CG[r.J.cg].name:b.name)}<br><span class="note">${esc(M.C[b.c].name)}</span></td><td><span class="chip" style="background:${subColor(r.J.sub)}"></span>${r.J.sub}</td><td>${esc(M.T[r.J.t].name)}</td><td>${cell}</td><td>${stt}</td></tr>`;}).join('')}</table>`:'<p class="muted">No lectures to show.</p>';
+    return`<tr><td>${slotLabel(M,r.s)}</td><td>${esc(r.J.cg?M.CG[r.J.cg].name:b.name)}<br><span class="note">${esc(M.C[b.c].name)}</span></td><td><span class="chip" style="background:${subColor(r.J.sub)}"></span>${r.J.sub}</td><td>${esc(M.T[r.J.t].name)}</td><td>${cell}</td><td>${stt}</td></tr>`;}).join('')}</table>${pager('topics',all.length,PER)}`:'<p class="muted">No lectures to show.</p>';
+  bindPager('topics',renderTopics);
   document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts,inp=document.querySelector(`[data-tt="${CSS.escape(k)}"]`),t=inp.value.trim(),ch=document.querySelector(`[data-tc="${CSS.escape(k)}"]`).value;
     if(t.length<3){inp.placeholder='Write the topic first';inp.focus();return;}
     /* a combined lecture: one entry fills every batch of the group */
     const [bid,sk,jk]=k.split('|'),cg=jk.includes('+')?jk.split('+')[1]:null,keys=cg?SOL.M.CG[cg].members.map(([mb])=>`${SOL.M.B[mb].id}|${sk}|${jk}`):[k];
     keys.forEach(x=>DATA.topics[x]={ch,topic:t,by:roleName(),at:nowStr()});save();renderTopics();renderCard();});
 }
-$('#topicFilter').onchange=renderTopics;$('#asOf').onchange=()=>{renderTopics();renderHW();};
+$('#topicFilter').onchange=()=>{PAGE.topics=null;renderTopics();};$('#asOf').onchange=()=>{renderTopics();renderHW();};
 if(LIVE)$('#asOf').closest('label').hidden=true;   /* "end of week" is a demo shortcut; live = real time only */
 
 /* ======================= homework tracker: the student's own list and day plan ======================= */
@@ -1596,8 +1662,13 @@ const okMobile=m=>/^[6-9]\d{9}$/.test(m);
 let BFORM=null,SFORM=null,BDEL=null;
 function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderData();renderPeople();renderAll();$('#peopleMsg').textContent=msg;$('#msg').textContent=msg;}
 
+let PEOPLE_VIEW='students';
+function peopleView(){document.querySelectorAll('#pvSeg [data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===PEOPLE_VIEW));
+  document.querySelectorAll('#tab-people [data-pvc]').forEach(c=>{if(c.id==='loginsCard'&&!canEdit())return;c.style.display=c.dataset.pvc===PEOPLE_VIEW?'':'none';});
+  if($('#batchForm'))$('#batchForm').style.display=PEOPLE_VIEW==='batches'?'':'none';}
+document.querySelectorAll('#pvSeg [data-pv]').forEach(b=>b.onclick=()=>{PEOPLE_VIEW=b.dataset.pv;peopleView();if(PEOPLE_VIEW==='logins')renderLogins();});
 function renderPeople(){
-  const ed=canEdit();
+  const ed=canEdit();peopleView();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
@@ -1680,14 +1751,15 @@ function renderStudents(){
   /* 5,000 students: parents looked up once, and at most SHOW_MAX rows drawn (pick a batch or search for the rest) */
   const pIdx=memo('parIdx',()=>{const m=new Map();(DATA.parents||[]).forEach(p=>(p.wards||[]).forEach(w=>(m.get(w)||m.set(w,[]).get(w)).push(p)));return m;}),par=s=>pIdx.get(s.id)||[];
   if(q)L=L.filter(s=>[s.name,s.roll,s.phone,...par(s).map(p=>p.mobile+' '+p.name)].join(' ').toLowerCase().includes(q));
-  const SHOW_MAX=100,total=L.length;L=L.slice(0,SHOW_MAX);
+  const PER=50,total=L.length,key='stu|'+fb+'|'+q;L=pageSlice(key,L,PER);   /* pages of 50 (Arpit 2026-12-03) */
   const moveOpts=ed?DATA.batches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''):'';
-  $('#studentList').innerHTML=(total>SHOW_MAX?`<p class="note">Showing ${SHOW_MAX} of ${total}. Pick a batch above or search by name, roll number or parent's mobile.</p>`:'')+(L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
+  $('#studentList').innerHTML=(L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
     <td class="note" style="white-space:nowrap">${esc(s.roll||'')}</td><td><b>${esc(s.name)}</b>${s.phone?`<br><span class="note">${esc(s.phone)}</span>`:''}${s.status==='left'?'<br><span class="tag t-bad">left</span>':''}</td>
     <td>${esc(bName(s.batch))}${(s.history||[]).length?`<br><span class="note">moved from ${s.history.map(h=>esc(bName(h.from))).join(', ')}</span>`:''}</td>
     <td>${esc(s.dob||'–')}<br><span class="note">${esc(s.school||'')}</span></td>
     <td>${par(s).map(p=>`${esc(p.name)} <span class="note">${esc(p.rel||'')} · ${esc(p.mobile||'')}${p.wards.length>1?' · '+p.wards.length+' wards':''}</span>`).join('<br>')||'<span class="note">none linked</span>'}</td>
-    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${moveOpts}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>`:'<p class="muted">No students here yet.</p>');
+    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${moveOpts}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>${pager(key,total,PER)}`:'<p class="muted">No students here yet.</p>');
+  bindPager(key,renderStudents);
   document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>openStudent(b.dataset.se));
   document.querySelectorAll('[data-sm]').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const s=DATA.students.find(x=>x.id===sel.dataset.sm),from=s.batch;if(sel.value===from){sel.value='';return;}
     (s.history=s.history||[]).push({from,to:sel.value,on:nowStr()});s.batch=sel.value;save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} moved from ${bName(from)} to ${bName(sel.value)}. Old homework stays in the record; new homework comes from the new batch.`;});
@@ -1757,17 +1829,25 @@ const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics
   teacher:['home','att','exams','leave','tt','topics','cal','notices'],
   student:['home','tt','exams','hw','att','req','topics','cal','notices'],
   parent:['home','att','exams','notices','tt','req','hw','topics','cal','privacy']};
-const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
+const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Check results'},student:{home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
 function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&((t!=='ttdev'&&t!=='data')||ROLE==='sa'));}
 let WARD=null;
 function myWards(){const s=myStudent(),p=myParent();if(s)return[s];if(p){const P=DATA.parents.find(x=>x.id===p);return P?P.wards.filter(w=>DATA.students.some(x=>x.id===w)):[];}return[];}
-function curWard(){const w=myWards();if(!w.includes(WARD))WARD=w[0]||null;return WARD;}
+/* a parent's chosen child is remembered on this device (Arpit 2026-12-03: choose once, not again and again) */
+const wardKey=()=>'acWard:'+(myParent()||'');
+function curWard(){const w=myWards();if(!w.includes(WARD)){const keep=myParent()&&store.get(wardKey());WARD=w.includes(keep)?keep:w[0]||null;}return WARD;}
+function setWard(id){WARD=id;if(myParent())store.set(wardKey(),id);}
+/* the first time a parent with several children opens the app: whose app is this? (asked once; the pills still switch) */
+function askWardOnce(){if(roleKind()!=='parent'||myWards().length<2||store.get(wardKey()))return;
+  const sh=sheet(`<h2>${greet()}!</h2><p class="muted">Whose day would you like to see? You can switch any time with the names at the top.</p>
+    <div class="mlist">${myWards().map(id=>{const s=DATA.students.find(x=>x.id===id);return`<button data-pick="${id}"><span class="av">${esc(initials(s.name))}</span><span><b>${esc(s.name)}</b><br><span class="note">${esc(bName(s.batch))}</span></span></button>`;}).join('')}</div>`);
+  sh.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{setWard(b.dataset.pick);closeSheet();showTab(CURTAB);});}
 /* a parent with several children switches with pills (one login for all wards) */
 function wardSelHtml(){const w=myWards();if(w.length<2)return'';curWard();
   return`<div class="childsw" role="group" aria-label="Child">${w.map(id=>{const s=DATA.students.find(x=>x.id===id);return`<button type="button" data-ward="${id}" aria-pressed="${id===WARD}"><span class="av">${esc(initials(s.name))}</span>${esc(s.name.split(' ')[0])} · ${esc(bName(s.batch))}</button>`;}).join('')}</div>`;}
-function bindWard(re){document.querySelectorAll('[data-ward]').forEach(b=>b.onclick=()=>{WARD=b.dataset.ward;re();});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.ex)EXSEL=b.dataset.ex;showTab(b.dataset.go);});}
+function bindWard(re){document.querySelectorAll('[data-ward]').forEach(b=>b.onclick=()=>{setWard(b.dataset.ward);re();});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.ex)EXSEL=b.dataset.ex;showTab(b.dataset.go);});}
 /* the batches and subjects a teacher is assigned to (weekly plans + combined classes) */
 function teacherSubs(tid){const out=[];DATA.batches.forEach(b=>b.needs.forEach(([sub,,t])=>{if(t===tid)out.push({b:b.id,sub});}));
   (DATA.combos||[]).forEach(c=>{if(c.t===tid)c.batches.forEach(b=>{if(!out.some(x=>x.b===b&&x.sub===c.sub))out.push({b,sub:c.sub});});});return out;}
@@ -1874,14 +1954,15 @@ function marksCard(list){const past=list.filter(e=>dayDiff(e.date)<=0).reverse()
   if(!past.some(e=>e.id===EXSEL))EXSEL=(past.find(e=>!e.published)||past[0]).id;
   const e0=DATA.exams.find(x=>x.id===EXSEL);
   if(!examLoaded(e0)){setTimeout(()=>loadExamMarks(e0.id));   /* an older test: its marks come from the server now */
-    return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${me?'Enter marks':'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e0.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div><p class="muted">Loading the marks of ${esc(e0.name)}…</p></div>`;}
+    return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${me?tr('Check results'):'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e0.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div><p class="muted">Loading the marks of ${esc(e0.name)}…</p></div>`;}
   const e=e0,res=examResults(e);let rows=res.rows;
   if(me)rows=rows.filter(r=>e.subjects.some(([s])=>canMark(e,r.s.batch,s)));
   const owe={};res.rows.forEach(r=>e.subjects.forEach(([s])=>{if(blank(r.m[s])){const k=r.s.batch+'|'+s;owe[k]=(owe[k]||0)+1;}}));
   const oweL=Object.entries(owe).map(([k,n])=>{const [b,s]=k.split('|');return`${bName(b)} ${s} (${teacherOf(b,s)}): ${n}`;});
-  const head=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${me?'Enter marks':'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div>
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${me?tr('Check results'):'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div>
     <p class="muted">${modeTag(e.mode)} ${e.mode==='OMR'?'Upload the result file from the OMR machine or software below (Excel or CSV), or type the marks.':e.mode==='Online'?'Marks come from the online test.':'Teachers type the marks for the subjects they teach in their own batches.'} Type AB for absent. ${e.subjects.some(()=>true)?'Negative marks are allowed (negative marking).':''}</p>
-    <div class="kpi"><div><b>${res.rows.length}</b><span>students</span></div><div><b style="color:${res.missing?'var(--bad)':'var(--ok)'}">${res.missing}</b><span>marks missing</span></div><div><b>${res.ranked.length?pctS(res.avg*100/res.max):'–'}</b><span>average</span></div><div><b>${e.published?'Yes':'No'}</b><span>published</span></div></div>`;
+    <div class="kpi"><div><b>${res.rows.length}</b><span>students</span></div><div><b style="color:${res.missing?'var(--bad)':'var(--ok)'}">${res.missing}</b><span>marks missing</span></div><div><b>${res.ranked.length?pctS(res.avg*100/res.max):'–'}</b><span>average</span></div><div><b>${e.published?'Yes':'No'}</b><span>published</span></div></div>
+    ${me?checkSummary(e,res):''}`;
   const tbl=rows.length?`<table class="list"><tr><th>Student</th>${e.subjects.map(([s,m])=>`<th><span class="chip" style="background:${subColor(s)}"></span>${s} /${m}</th>`).join('')}<th>Total /${res.max}</th><th>%</th><th>Rank</th></tr>${rows.map(r=>`<tr><td>${esc(r.s.name)}<br><span class="note">${esc(r.s.roll)} · ${esc(bName(r.s.batch))}</span></td>${e.subjects.map(([s,m])=>{const v=r.m[s],ed=!e.published&&canMark(e,r.s.batch,s);
       return`<td>${ed?`<input type="text" data-mk="${r.s.id}|${s}" value="${blank(v)?'':esc(v)}" style="min-width:0;width:64px" placeholder="/${m}">`:blank(v)?'<span class="note">–</span>':esc(v)}</td>`;}).join('')}<td>${r.missing?'<span class="note">…</span>':r.ab?'AB':r.tot}</td><td>${r.missing||r.ab?'':pctS(r.pct)}</td><td>${r.rank?r.rank+' / '+res.ranked.length:''}</td></tr>`).join('')}</table>`:'<p class="muted">No students in these batches.</p>';
   const anyEd=rows.some(r=>e.subjects.some(([s])=>!e.published&&canMark(e,r.s.batch,s)));
@@ -1900,6 +1981,12 @@ function bindMarks(){if($('#exSel'))$('#exSel').onchange=()=>{EXSEL=$('#exSel').
   if($('#mkPub'))$('#mkPub').onclick=()=>{e.published=true;e.pubAt=nowStr()+' by '+roleName();e.pubIso=new Date().toISOString();save();EMSG=`"${e.name}" published.`;renderExams();};
   if($('#mkUnpub'))$('#mkUnpub').onclick=()=>{e.published=false;save();EMSG='Taken back; students and parents no longer see it until it is published again.';renderExams();};}
 
+/* a teacher checks the result of their own batches and subjects: how many marks are in, the average, the highest,
+   and how many students are below 40% (Arpit 2026-12-03: "checking the result" instead of "marks and results") */
+function checkSummary(e,res){const me=myT();const pairs=teacherSubs(me).filter(x=>e.batches.includes(x.b)&&e.subjects.some(([s])=>s===x.sub));if(!pairs.length)return'';
+  return`<table class="list" style="margin-bottom:10px"><tr><th>Your batch · subject</th><th>Marks in</th><th>Average</th><th>Highest</th><th>Below 40%</th></tr>${pairs.map(({b,sub})=>{const max=+e.subjects.find(x=>x[0]===sub)[1],rows=res.rows.filter(r=>r.s.batch===b),got=rows.filter(r=>!blank(r.m[sub])),v=got.filter(r=>!isAB(r.m[sub])).map(r=>+r.m[sub]);
+    const avg=v.length?v.reduce((a,x)=>a+x,0)/v.length:null,low=v.filter(x=>x<.4*max).length;
+    return`<tr><td><span class="chip" style="background:${subColor(sub)}"></span>${esc(bName(b))} · ${esc(sub)}</td><td>${got.length===rows.length?'<span class="tag t-ok">all in</span>':`<span class="tag t-warn">${got.length}/${rows.length}</span>`}</td><td>${avg==null?'–':`${avg.toFixed(1)} / ${max} <span class="note">(${Math.round(100*avg/max)}%)</span>`}</td><td>${v.length?Math.max(...v):'–'}</td><td>${low?`<b style="color:var(--bad)">${low}</b>`:'0'}</td></tr>`;}).join('')}</table>`;}
 /* students and parents: the syllabus of the next test(s), per subject when the syllabus lists one part per subject */
 function upcomingSylCard(list){const up=list.filter(e=>dayDiff(e.date)>=0).slice(0,2);if(!up.length)return'';
   return`<div class="card nowcard"><h2>${tr('Next test: syllabus')}</h2>${up.map((e,i)=>{const parts=String(e.syl||'').split(/;\s*/).map(s=>s.trim()).filter(Boolean),per=parts.length===e.subjects.length;
@@ -2838,12 +2925,13 @@ function noteFor(n,k,me,myBs){if(k==='admin')return true;const a=n.aud||{};
 function noticeCount(){const b=document.querySelector('nav button[data-t="notices"]');if(!b)return;let n=0;try{const s=seenSet();n=noticesFor().filter(x=>!s.has(x.id)).length;}catch(e){}
   setCount('notices',n);}
 function renderNotices(){const el=$('#noticesView'),k=roleKind(),list=noticesFor(),seen=seenSet();
-  el.innerHTML=`${k==='admin'?noteFormHtml():''}<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2>${list.some(x=>!seen.has(x.id))?'<button class="btn ghost" id="ntAll">Mark all read</button>':''}</div>
+  el.innerHTML=`${k==='admin'?noteFormHtml():''}<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2>${list.some(x=>!seen.has(x.id))?'<button class="btn ghost sm" id="ntAll">Mark all read</button>':list.length?'<button class="btn ghost sm" id="ntNone">Mark all unread</button>':''}</div>
     ${list.length?`<div class="ntc">${list.slice(0,60).map(x=>`<div class="${seen.has(x.id)?'':'new'}" data-nid="${esc(x.id)}"><b>${esc(x.title)}</b><span class="note">${esc(x.at.length>10?fmtAt(x.at):x.at?fmtD(x.at.slice(0,10)):'')}</span><div>${esc(x.body)}</div>
       <div class="row" style="gap:6px;margin-top:4px">${x.act&&x.act.sub?`<button class="btn" data-sya="${esc(x.act.sub)}">I'll take it</button><button class="btn ghost" data-syd="${esc(x.act.sub)}">I can't</button>`:''}${x.go?`<button class="btn ghost" data-go="${x.go}">Open</button>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nothing new.</p>'}
     <p class="note">${k==='parent'||k==='student'?'You see changes to your classes, exams, results and attendance. On the phone app these also arrive as alerts once the server is connected.':'Changes reach the people they affect: teachers see their own lectures, students and parents their batch, never a leave reason.'}</p></div>`;
   if(k==='admin')bindNoteForm();
   if($('#ntAll'))$('#ntAll').onclick=()=>{store.set(seenKey(),[...new Set([...seen,...list.map(x=>x.id)])].slice(-500));renderNotices();noticeCount();};
+  if($('#ntNone'))$('#ntNone').onclick=()=>{const ids=new Set(list.map(x=>x.id));store.set(seenKey(),[...seen].filter(id=>!ids.has(id)));renderNotices();noticeCount();};
   document.querySelectorAll('[data-nid]').forEach(d=>d.onclick=e=>{if(e.target.closest('button'))return;const s=seenSet();s.add(d.dataset.nid);store.set(seenKey(),[...s].slice(-500));d.classList.remove('new');noticeCount();});
   bindSubAnswers(renderNotices);bindWard(renderNotices);}
 /* a substitute answers a request (from Notices or My day) */
