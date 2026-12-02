@@ -171,6 +171,7 @@ table{border-collapse:collapse}
 .qi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:600px){.qi{grid-template-columns:36px 1fr}.qi .acts{grid-column:2;justify-content:flex-start}}
 .progress{height:8px;border-radius:999px;background:var(--sunken);overflow:hidden}
+@keyframes bootbar{from{margin-left:0;width:30%}to{margin-left:70%;width:30%}}
 .progress>i{display:block;height:100%;background:var(--primary);border-radius:999px}
 .big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .band{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:650;background:var(--primary-tint);color:var(--primary)}
@@ -2057,7 +2058,7 @@ function showLogin(){document.body.classList.add('out');const el=$('#login');el.
     <form id="lgForm" autocomplete="on">
       <label>${LMODE==='student'?'Roll number':LMODE==='parent'?'Mobile number':'Staff ID'}<input type="text" id="lgId" ${LMODE==='parent'?'inputmode="numeric" maxlength="10"':''} autocomplete="username" placeholder="${LMODE==='student'?'e.g. ALK26-0001':LMODE==='parent'?'10-digit mobile':'e.g. TCH001'}"></label>
       ${!LIVE&&LMODE==='parent'&&OTP?`<label>One-time code<input type="text" id="lgPw" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4 digits"></label><p class="note">Demo only, no SMS is sent: the code is <b>${OTP.code}</b>.</p>`:!LIVE&&LMODE==='parent'?'':`<label>Password<span class="pwRow"><input type="password" id="lgPw" autocomplete="current-password" ${LMODE==='student'?'inputmode="numeric"':''} placeholder="${LMODE==='student'?'DDMMYYYY, or your own password':'Password'}"><button type="button" id="lgShow">Show</button></span></label>`}
-      <label class="row" style="gap:6px;font-weight:400"><input type="checkbox" id="lgKeep"> Keep me signed in on this device</label>
+      <label class="row" style="gap:6px;font-weight:400"><input type="checkbox" id="lgKeep" ${LIVE&&(()=>{try{return localStorage.getItem('acKeep')!=='0';}catch(e){return true;}})()?'checked':''}> Keep me signed in on this device <span class="note">(untick on a shared computer)</span></label>
       <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:6px">${!LIVE&&LMODE==='parent'&&!OTP?'Send code':'Sign in'}</button>
       <p class="note" id="lgMsg" style="color:var(--bad);min-height:18px">${esc(LMSG)}</p></form>
     ${LIVE?'':`<details class="lgDemo"><summary>Demo logins</summary><table class="list">${LMODE==='student'?activeStudents().filter(s=>s.dob).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td><td>${s.pw?'own password':dobPw(s)}</td><td><button type="button" class="btn ghost" data-lf="${esc(s.roll)}|${s.pw?'':dobPw(s)}">Fill</button></td></tr>`).join('')
@@ -2278,7 +2279,8 @@ function liveBoot(){
     const st={getItem:k=>{try{return pick().getItem(k);}catch(e){return null;}},setItem:(k,v)=>{try{pick().setItem(k,v);}catch(e){}},removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch(e){}}};
     SB=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{storage:st,persistSession:true,autoRefreshToken:true}});
     const {data:{session}}=await SB.auth.getSession();
-    if(session){try{await afterSignIn();}catch(e){LMSG='Could not load the data: '+(e.message||e);showLogin();}}};
+    if(session){try{await afterSignIn();}catch(e){LMSG='Could not load the data: '+(e.message||e);showLogin();}}
+    else if(!$('#lgForm'))showLogin();};   /* the saved sign-in had expired: show the form instead of "Signing you in" */
   sc.onerror=()=>{LMSG='Could not reach the server. Check the internet connection, then open the app again.';showLogin();};
   document.head.appendChild(sc);
   $('#rfBtn').hidden=false;$('#rfBtn').onclick=async()=>{if(!ME)return;syncNote('Refreshing…');await flushNow();try{applyLoaded(await loadAll(),true);}catch(e){syncNote('Could not refresh: '+(e.message||e),true);}};}
@@ -3133,7 +3135,12 @@ document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showTab
 ['#gen','#another','#replay','#unlock','#fixClash'].forEach(x=>$(x).addEventListener('click',()=>showTab('tt')));
 ensureData();if(!LIVE)save();renderRoles();renderRules();renderData();renderSide();$('#outBtn').onclick=signOutNow;$('#pwBtn').onclick=pwDialog;$('#pwBar2').onclick=pwDialog;
 const okRole=r=>r==='sa'||r==='ca'||(r.startsWith('t:')&&DATA.teachers.some(t=>'t:'+t.id===r))||(r.startsWith('s:')&&activeStudents().some(s=>'s:'+s.id===r))||(r.startsWith('p:')&&DATA.parents.some(p=>'p:'+p.id===r));
-if(LIVE){ss.del('acSession');SESSION=null;showLogin();liveBoot();}
+/* live: a saved sign-in (Supabase keeps it in this browser) opens straight in, with a short "Signing you in" screen
+   instead of the sign-in form while the data loads; the form shows only when there is no saved sign-in */
+const savedSignIn=()=>{try{return[...Object.keys(localStorage),...Object.keys(sessionStorage)].some(k=>/^sb-.*-auth-token$/.test(k));}catch(e){return false;}};
+function showBooting(){document.body.classList.add('out');const el=$('#login');el.hidden=false;
+  el.innerHTML=`<div class="lgBox"><div class="lgHead"><b>Academics app</b><span>Signed-in data is kept on the institute's server</span></div><p style="margin:8px 0 4px"><b>Signing you in…</b></p><p class="muted">Loading your timetable and records.</p><div class="progress" style="margin-top:10px"><i style="width:60%;animation:bootbar 1.2s ease-in-out infinite alternate"></i></div></div>`;}
+if(LIVE){ss.del('acSession');SESSION=null;if(savedSignIn())showBooting();else showLogin();liveBoot();}
 else{
 if(SESSION&&!okRole(SESSION.role)){ss.del('acSession');SESSION=null;}
 if(SESSION){ROLE=SESSION.role;if(SESSION.role==='sa'&&okRole(store.get('acRole')||''))ROLE=store.get('acRole');}
