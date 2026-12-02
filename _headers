@@ -1,0 +1,12 @@
+# Academics platform: headers for Netlify / Cloudflare Pages (same rules as .htaccess)
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: no-cache
+/app/manifest.webmanifest
+  Content-Type: application/manifest+json
+/downloads/AcademicsApp.apk
+  Content-Type: application/vnd.android.package-archive
