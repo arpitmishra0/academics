@@ -2,7 +2,7 @@
 
 Run on the office PC only. It uses the Supabase *secret* key, which bypasses every security rule,
 so keep backend/admin/.env private and never put that key in the app or in a chat.
-Standard Python only (no pip install). Same .env as admin_tool.py.
+Standard Python only (no pip install). Settings in backend/admin/.env (copy .env.example).
 
 Usage (from this folder):
   python academics_admin.py check

@@ -12,8 +12,7 @@ Step 1 of the low-cost plan. Takes about 30 minutes. Everything here is free.
    Logins are only ever made by the office tool, never by people signing themselves up.
 3. **SQL Editor → New query**: paste all of `backend/supabase/academics_schema.sql`, click **Run**.
    It should end with "Success". It is safe to run again later (after an update).
-   Do not run the old `schema.sql` (student portal) in this project.
-
+   
 ## 2. Keys
 Supabase shows them under **Project Settings → API Keys** (and the URL under **Data API**).
 
