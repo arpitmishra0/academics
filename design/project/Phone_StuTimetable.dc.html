@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student · Timetable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.ph{width:390px;box-sizing:border-box;background:#F2F4F9;font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}.blue{background:#E8F0FA;color:#2A5A94}
+.card{background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:14px}
+.top{background:#0D2A62;border-bottom:3px solid #CB3438;color:#fff;padding:10px 8px;display:flex;align-items:center;gap:4px;min-height:64px;box-sizing:border-box}
+.top h1{margin:0;font-size:18px;font-weight:700;flex:1}
+.ib{color:#fff;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none}
+.body{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;background:#E9EBEF;border-radius:10px;padding:3px;gap:3px}
+.seg a{flex:1;text-align:center;padding:8px 4px;border-radius:8px;text-decoration:none;color:#3B4458;font-weight:600;font-size:13px;min-height:20px}
+.seg a.on{background:#fff;color:#1F232C;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:12px 14px;border:1px solid #0D2A62;background:#0D2A62;color:#fff;min-height:48px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box}
+.btn.am{background:#B26A00;border-color:#B26A00}
+.btn.o{background:#fff;color:#1F232C;border-color:#C8CFDC}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.li{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #EBEEF4;text-decoration:none;color:#1F232C}
+.li:last-child{border-bottom:0}
+.li i{align-self:stretch;border-radius:2px}
+.li small{display:block;font-size:12px;color:#5B6476}
+.track{position:relative;height:8px;background:#EBEEF4;border-radius:4px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#0D2A62;border-radius:4px}
+.avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:#8A4B00}
+.tabbar{display:flex;justify-content:space-around;border-top:1px solid #DDE2EC;background:#fff;padding:6px 0 10px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5B6476;text-decoration:none;min-width:56px;min-height:44px;justify-content:center;position:relative}
+.tb.on{color:#0D2A62;font-weight:700}
+.in{border:1px solid #C8CFDC;border-radius:10px;padding:10px 12px;min-height:48px;box-sizing:border-box;font-size:15px;background:#fff;display:flex;align-items:center}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:13px;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+.dev{width:390px;height:844px}
+.scr{width:390px;height:844px;border-radius:30px;overflow:hidden;position:relative;background:#F2F4F9;box-shadow:0 0 0 1px #DDE2EC,0 18px 40px rgba(13,42,98,.16)}
+.sbar{height:47px;background:#0D2A62;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 15px/1 Roboto,system-ui,sans-serif;position:relative}
+.isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1F232C;opacity:.85;pointer-events:none}
+.scroll{overflow-y:auto !important;min-height:0;scrollbar-width:none}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div class="dev"><div class="scr">
+<div class="sbar"><span>9:41</span><span class="isl"></span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 00-4.4 0zM3.4 6.4a6.6 6.6 0 019.2 0l-1.4 1.7a4.4 4.4 0 00-6.4 0zM.6 3.3a10.6 10.6 0 0114.8 0L14 5a8.4 8.4 0 00-12 0z" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+<div class="ph" style="height: 797px">
+
+<div class="top"><span style="width:12px"></span><h1>Timetable</h1><span class="pill" style="background:#3B4458;color:#fff;margin-right:8px">11 JEE-A</span></div>
+<div class="body scroll">
+  <div class="seg"><a class="on" href="#">Day</a><a href="#">Week</a></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px" role="tablist">
+    <a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;color:#5B6476">Mon<b style="font-size:16px">16</b></a><a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;background:#0D2A62;color:#E8EDF7">Tue<b style="font-size:16px">17</b></a><a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;color:#5B6476">Wed<b style="font-size:16px">18</b></a><a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;color:#5B6476">Thu<b style="font-size:16px">19</b></a><a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;color:#5B6476">Fri<b style="font-size:16px">20</b></a><a href="#" role="tab" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;text-decoration:none;font-size:12px;min-height:44px;justify-content:center;color:#5B6476;border:1px solid #E8A39C">Sat<b style="font-size:16px">21</b><span style="color:#C0392B;font-size:9px;font-weight:700">TEST</span></a>
+  </div>
+  <div class="card" style="border:2px solid #0D2A62;background:#E8EDF7">
+    <div class="row"><span class="lbl" style="color:#0D2A62">Now · 27 of 45 min</span><span class="pill info">Room 2</span></div>
+    <div style="font-size:20px;font-weight:700">Chemistry</div><div style="color:#3B4458">S. Iyer · Chemical bonding</div>
+    <div class="track" style="margin-top:8px;background:#C7D2EA"><div class="fill" style="width:60%"></div></div>
+  </div>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">
+    <div class="li" style="opacity:.55"><i style="background:#8A93A3"></i><div><div class="row"><b>Physics</b><span class="num" style="font-size:13px;color:#5B6476">08:00–08:45</span></div><small>R. Desai · R3 · done</small></div><span></span></div>
+    <div class="li" style="opacity:.55"><i style="background:#4C7FC0"></i><div><div class="row"><b>Maths practice</b><span class="num" style="font-size:13px;color:#5B6476">09:00–09:45</span></div><small>M. Shah · R3 · done</small></div><span></span></div>
+    <div style="text-align:center;font-size:12px;color:#5B6476;padding:4px 0">Break 09:45–10:30</div>
+    <div class="li"><i style="background:#0D2A62"></i><div><div class="row"><b>Chemistry</b><span class="num" style="font-size:13px;color:#5B6476">10:30–11:15</span></div><small>S. Iyer · R2</small></div><span><span class="pill info">Now</span></span></div>
+    <div class="li"><i style="background:#4C7FC0"></i><div><div class="row"><b>Maths</b><span class="num" style="font-size:13px;color:#5B6476">11:15–12:00</span></div><small>M. Shah · R3</small></div><span><span class="pill gray">Next</span></span></div>
+    <div class="li"><i style="background:#1E8A4C"></i><div><div class="row"><b>Doubt counter</b><span class="num" style="font-size:13px;color:#5B6476">14:00–15:30</span></div><small>Physics, Maths · R1 · book a slot</small></div><span><a href="#" style="font-weight:700;font-size:13px">Book</a></span></div>
+    <div class="li" style="background:#FFF8EC;margin:0 -14px;padding-left:14px;padding-right:14px"><i style="background:#B26A00"></i><div><div class="row"><b>Backup: Sequences</b><span class="num" style="font-size:13px;color:#5B6476">16:00–16:45</span></div><small>P. Rao · R2 · for the class missed Mon</small></div><span><span class="pill warn">Backup</span></span></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#5B6476"><span><span class="dot" style="background:#8A93A3"></span>Physics</span><span><span class="dot" style="background:#0D2A62"></span>Chemistry</span><span><span class="dot" style="background:#4C7FC0"></span>Maths</span><span><span class="dot" style="background:#1E8A4C"></span>Doubts</span><span><span class="dot" style="background:#B26A00"></span>Backup</span></div>
+  <div class="card" style="background:#FBE6E3;border-color:#E8A39C;color:#C0392B;font-size:13px"><b>Changed today:</b> Maths moved from R2 to R3. You get a notification for every change.</div>
+</div>
+<nav class="tabbar" aria-label="Student app"><a class="tb" href="Phone_LegoStudent.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a><a class="tb on" href="Phone_StuTimetable.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</a><a class="tb" href="Phone_StuHomework.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg>Homework<span style="position:absolute;top:2px;right:10px;min-width:16px;height:16px;border-radius:8px;background:#B26A00;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center">3</span></a><a class="tb" href="Phone_StuTests.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Tests</a><a class="tb" href="Phone_StuMe.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a></nav>
+</div>
+<div class="home"></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

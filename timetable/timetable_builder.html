@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timetable Builder</title>
+<style>
+:root{--navy:#0D2A62;--red:#CB3438;--bg:#F2F4F9;--surface:#fff;--ink:#1F232C;--muted:#5B6476;--line:#DDE2EC;--chip:#E8EDF7;--ok:#1E7B4A;--bad:#CB3438;--warn:#B26A00;--off:#F3D6D7;--na:#EEF0F4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--chip:#1C2742;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--off:#4A2528;--na:#0F1729}}
+:root[data-theme="dark"]{--bg:#0B1222;--surface:#131C31;--ink:#E6EAF3;--muted:#9AA4BA;--line:#26324D;--chip:#1C2742;--ok:#4CC38A;--bad:#F07075;--warn:#E8A317;--off:#4A2528;--na:#0F1729}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:12px 20px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+header b{font-size:17px}
+header .sub{color:#C8CFDC;font-size:13px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:#fff;color:#0D2A62;font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+section{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+h2,h3{margin:0 0 8px;font-size:17px}
+h3{font-size:15px}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;min-height:36px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+select,input[type=number]{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]{width:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.tw{overflow-x:auto}
+table{border-collapse:collapse}
+.list{width:100%;font-size:13px}
+.list th,.list td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.list th{color:var(--muted);font-weight:600}
+.rule{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}
+.rule .id{font:700 12px "JetBrains Mono",Consolas,monospace;color:var(--muted);padding-top:2px}
+.rule b{display:block}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.t-ok{background:rgba(30,123,74,.14);color:var(--ok)}
+.t-bad{background:rgba(203,52,56,.14);color:var(--bad)}
+.t-warn{background:rgba(178,106,0,.15);color:var(--warn)}
+/* sudoku grid */
+.grid{font-size:11px;user-select:none}
+.grid th,.grid td{border:1px solid var(--line);padding:0;text-align:center}
+.grid th{background:var(--chip);color:var(--muted);font-weight:600;padding:3px 2px}
+.grid th.name{text-align:left;padding:3px 8px;white-space:nowrap;background:var(--surface);color:var(--ink);position:sticky;left:0;z-index:1}
+.grid th.name small{display:block;color:var(--muted);font-weight:400}
+.grid td{width:34px;min-width:34px;height:34px;cursor:pointer;line-height:1.1;position:relative}
+.grid td.dstart{border-left:2px solid var(--muted)}
+.grid th.dstart{border-left:2px solid var(--muted)}
+.grid td.na{background:var(--na);cursor:default;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.12) 4px 6px)}
+.grid td.off{background:var(--off);background-image:repeating-linear-gradient(-45deg,transparent 0 4px,rgba(203,52,56,.25) 4px 6px)}
+.grid td.les{color:#fff;font-weight:700}
+.grid td.les small{display:block;font-weight:400;font-size:9px;opacity:.9}
+.grid td.lock{outline:3px solid #F29F05;outline-offset:-3px}
+.grid td.flash{animation:fl .5s}
+@keyframes fl{from{filter:brightness(1.8)}to{filter:none}}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.log{font:12px/1.6 "JetBrains Mono",Consolas,monospace;max-height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px 10px}
+.card-tt{width:100%;font-size:13px}
+.card-tt th,.card-tt td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
+.card-tt th{background:var(--chip);color:var(--muted)}
+.card-tt td.les{color:#fff}
+textarea{width:100%;min-height:380px;font:12px/1.5 "JetBrains Mono",Consolas,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sud{display:grid;grid-template-columns:repeat(6,40px);gap:2px;margin:6px 0 10px}
+.sud div{height:34px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff}
+.grid td.sel{outline:3px solid #2F6FE0;outline-offset:-3px}
+.grid td.clash{box-shadow:inset 0 0 0 3px #E23B3F}
+.grid td.warnc{box-shadow:inset 0 0 0 3px #F29F05}
+.grid td.clash::after,.grid td.warnc::after{content:'!';position:absolute;top:1px;right:1px;font-size:9px;font-weight:800;color:#fff;background:#E23B3F;border-radius:6px;padding:0 3px;line-height:11px}
+.grid td.warnc::after{background:#F29F05}
+.bar{border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px}
+.bar.ok{background:rgba(30,123,74,.12);color:var(--ok)}
+.bar.bad{background:rgba(203,52,56,.12);color:var(--bad)}
+.bar.warn{background:rgba(178,106,0,.14);color:var(--warn)}
+.bar ul{margin:4px 0 0;padding-left:18px;color:var(--ink)}
+header .who{display:flex;align-items:center;gap:6px;font-size:13px;color:#C8CFDC}
+header .who select{background:#fff;color:#0D2A62;border:0;font-weight:600}
+input[type=text],input[type=time],input[type=date]{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=text]{min-width:180px}
+.tt-topic{font-size:11px;opacity:.92;display:block;margin-top:3px;font-weight:400}
+.mx td,.mx th{text-align:center;vertical-align:middle}
+.mx td small{display:block;color:var(--muted);font-size:11px}
+.chip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.sw{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);padding:0;cursor:pointer;background:none}
+.sw:disabled{cursor:default}
+.days label{margin-right:10px}
+.note{font-size:12px;color:var(--muted)}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 12px}
+.kpi div b{display:block;font-size:22px;font-family:Poppins,Roboto,sans-serif}
+.kpi div span{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <b>Timetable builder</b><span class="sub">Prototype · sudoku-style solver · dummy data</span>
+  <nav><button data-t="home">Home</button><button data-t="rules" class="on">Rules</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button></nav>
+  <label class="who">Signed in as <select id="roleSel"></select></label>
+</header>
+<main>
+<!-- ======================= HOME (teacher, student, parent) ======================= -->
+<section id="tab-home" hidden><div id="homeView" style="display:flex;flex-direction:column;gap:16px"></div></section>
+
+<!-- ======================= EXAMS AND RESULTS ======================= -->
+<section id="tab-exams" hidden><div id="examsView" style="display:flex;flex-direction:column;gap:16px"></div></section>
+
+<!-- ======================= RULES ======================= -->
+<section id="tab-rules">
+  <div class="cols">
+    <div class="card">
+      <h2>The sudoku method</h2>
+      <p>The week is a sudoku board. <b>Rows</b> are batches, <b>columns</b> are time slots (6 days × 6 periods). Each cell holds one lecture or stays free.</p>
+      <ol style="margin:0 0 10px;padding-left:20px">
+        <li><b>Givens.</b> Lectures the coordinator locks in place are written in first, like the printed numbers of a sudoku.</li>
+        <li><b>Pencil marks.</b> For every empty cell, list what could still go there: each subject the batch still needs whose teacher is free, available and allowed by every rule.</li>
+        <li><b>Column rule.</b> Writing "Physics with Rao" in Monday P4 removes Rao from every other cell in that column, the same way a digit is crossed out of its column.</li>
+        <li><b>Row rule.</b> Each batch row must contain each subject exactly its weekly count, the way a sudoku row holds each digit once.</li>
+        <li><b>Naked single.</b> A cell with only one possible lecture is filled at once.</li>
+        <li><b>Hidden single.</b> If Physics fits in exactly as many cells of a row as Physics lectures are still needed, it must go in those cells.</li>
+        <li><b>Guess and backtrack.</b> When no cell is forced, take the cell with the fewest options, try one, and undo it if a later cell runs out of options.</li>
+        <li><b>Polish.</b> Once every hard rule holds, swap lectures inside a batch row to reduce teacher gaps and spread the load, and never break a hard rule while doing it.</li>
+      </ol>
+      <div class="muted">Example row (XI JEE A, Monday to Saturday, evening):</div>
+      <div class="sud" id="sudDemo"></div>
+      <p class="muted">Before solving, it checks that the puzzle can be solved at all: enough slots for each batch, enough free hours for each teacher, and enough rooms in each centre. A clear message names the problem instead of a silent failure.</p>
+    </div>
+    <div class="card">
+      <h2>Hard rules <span class="muted">(never broken)</span></h2>
+      <div id="hardRules"></div>
+      <h2 style="margin-top:16px">Comfort rules <span class="muted">(scored, the solver tries to reduce)</span></h2>
+      <div id="softRules"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section id="tab-data" hidden>
+  <div class="cols">
+    <div class="card">
+      <h2>Centres, teachers and batches</h2>
+      <div id="dataSummary"></div>
+    </div>
+    <div class="card">
+      <h2>Before solving: can it work?</h2>
+      <div id="prechecks"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Edit data (JSON)</h2><button class="btn" id="applyJson">Apply</button><button class="btn ghost" id="resetData">Reset to demo data</button><span id="jsonMsg" class="muted"></span></div>
+    <p class="muted">Each batch lists its weekly needs as [subject, lectures per week, teacher id]. Teacher "off" lists slots like "Wed-P5" when the teacher cannot teach. Batch "periods" is the batch's time window.</p>
+    <textarea id="json" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<!-- ======================= TIMETABLE ======================= -->
+<section id="tab-tt" hidden>
+  <div class="card row" id="ttTools">
+    <button class="btn" id="gen">Generate timetable</button>
+    <button class="btn ghost" id="another">Another version</button>
+    <button class="btn ghost" id="replay">Replay</button>
+    <button class="btn ghost" id="unlock">Clear locks</button>
+    <button class="btn ghost" id="csv">Export CSV</button>
+    <label class="row" style="gap:6px" id="modeWrap">Click a lecture to <select id="clickMode"><option value="lock">lock it</option><option value="move">move it by hand</option></select></label>
+    <button class="btn" id="fixClash" hidden>Fix clashes</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <div class="card" id="boardCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Board: batches × time slots</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="clashBar"></div>
+    <p class="muted">Lock: click a lecture to keep it in place (orange frame) when you generate again. Move by hand: click a lecture, then another slot in the same row; a lecture already there swaps. Any rule a move breaks is marked red at once (orange = travel is tight, set to warn only). Grey cells are outside the batch's time window.</p>
+    <div class="tw"><table class="grid" id="gridB"></table></div>
+  </div>
+  <div class="card" id="teacherCard">
+    <h2>Teachers × time slots</h2>
+    <p class="muted">Hatched red cells are approved leave or fixed unavailable times (hover for the reason). Admins can click a cell to mark the teacher unavailable on the spot; formal leave goes through the Leave tab. Only the affected part of the timetable is re-planned, and you are told what moved. "2!" means a teacher is booked twice.</p>
+    <div class="tw"><table class="grid" id="gridT"></table></div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Weekly card</h2><select id="cardSel"></select></div>
+      <div class="tw" id="cardView"></div>
+    </div>
+    <div class="card" id="checkCard">
+      <h2>Rule check</h2>
+      <div id="checks"></div>
+      <h2 style="margin-top:14px">How it was solved</h2>
+      <div id="stats"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BATCHES AND STUDENTS ======================= -->
+<section id="tab-people" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Batches</h2><button class="btn" id="bNew">+ New batch</button></div>
+    <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, generate the timetable again.</p>
+    <p class="note" id="peopleMsg"></p>
+    <div class="tw" id="batchList"></div>
+  </div>
+  <div class="card" id="batchForm" hidden></div>
+  <div class="card">
+    <h2>Teachers and their batches</h2>
+    <p class="muted">Each teacher teaches only the batches and subjects assigned to them in the batches' weekly plans (and combined classes). The timetable never gives a lecture to anyone else; to change a teacher, edit the batch.</p>
+    <div class="tw" id="teacherBatches"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Students</h2>
+      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button></div></div>
+    <div id="studentForm"></div>
+    <div class="tw" id="studentList"></div>
+  </div>
+</section>
+
+<!-- ======================= LEAVE ======================= -->
+<section id="tab-leave" hidden>
+  <div class="cols">
+    <div class="card"><h2>Request leave</h2><div id="leaveForm"></div></div>
+    <div class="card"><h2>Reasons, notice and who approves</h2><div id="leaveReasons"></div></div>
+  </div>
+  <div class="card"><h2 id="leaveListTitle">Leave requests</h2><div class="tw" id="leaveList"></div></div>
+</section>
+
+<!-- ======================= TOPICS ======================= -->
+<section id="tab-topics" hidden>
+  <div class="card">
+    <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="topicsTitle">Topics covered</h2>
+      <select id="topicFilter"></select>
+      <label class="row" style="gap:6px">Week as of <select id="asOf"><option value="now">now</option><option value="end">end of week (demo)</option></select></label></div>
+    <p class="muted" id="topicsHelp"></p>
+    <div class="kpi" id="topicsKpi"></div>
+    <div class="tw" id="topicsView"></div>
+  </div>
+</section>
+
+<!-- ======================= HOMEWORK TRACKER (the student's own) ======================= -->
+<section id="tab-hw" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="hwTitle">My homework tracker</h2><select id="hwWard"></select></div>
+    <p class="muted" id="hwHelp"></p>
+    <div class="kpi" id="hwKpi"></div>
+  </div>
+  <div class="cols">
+    <div class="card" id="hwListCard"></div>
+    <div class="card" id="hwPlanCard"></div>
+  </div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<section id="tab-settings" hidden>
+  <div class="card">
+    <h2>Travel time between centres</h2>
+    <p class="muted" id="setWho"></p>
+    <div class="row" style="margin-bottom:10px" id="travelMode"></div>
+    <div class="tw" id="travelMatrix"></div>
+    <div class="row" style="margin-top:12px" id="travelExtra"></div>
+  </div>
+  <p id="setMsg" class="note" style="margin:0"></p>
+  <div class="cols">
+    <div class="card" id="roomsCard"></div>
+    <div class="card" id="choicesCard"></div>
+  </div>
+  <div class="card" id="combosCard"></div>
+  <div class="cols">
+    <div class="card"><h2>How each teacher travels</h2><p class="muted">Public transport adds the extra minutes above to every trip between centres.</p><div id="transportList"></div></div>
+    <div class="card"><h2>Subject colours</h2><p class="muted">Used on every board, card and phone screen. Each subject needs its own colour, dark enough for white text.</p><div id="colourList"></div></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ======================= demo data (dummy names) ======================= */
+const DEMO={
+  days:['Mon','Tue','Wed','Thu','Fri','Sat'],
+  periods:[{n:'P1',s:'07:30',e:'09:00'},{n:'P2',s:'09:15',e:'10:45'},{n:'P3',s:'11:00',e:'12:30'},{n:'P4',s:'15:00',e:'16:30'},{n:'P5',s:'16:45',e:'18:15'},{n:'P6',s:'18:30',e:'20:00'}],
+  centres:[{id:'ALK',name:'Alkapuri',city:'Vadodara',rooms:4,roomList:[{name:'Room 1',cap:45},{name:'Room 2',cap:45},{name:'Room 3',cap:50},{name:'Hall',cap:90}]},{id:'VAS',name:'Vasna',city:'Vadodara',rooms:2,roomList:[{name:'Room A',cap:50},{name:'Room B',cap:40}]},{id:'MAN',name:'Manjalpur',city:'Vadodara',rooms:2,roomList:[{name:'Room 1',cap:35},{name:'Room 2',cap:30}]},{id:'AND',name:'Anand',city:'Anand',rooms:2,roomList:[{name:'Room 1',cap:40},{name:'Room 2',cap:36}]}],
+  teachers:[
+    {id:'T1',name:'R. Rao',subjects:['Physics'],centres:['ALK','VAS'],maxDay:3,off:[]},
+    {id:'T2',name:'K. Mehta',subjects:['Physics'],centres:['ALK','VAS'],maxDay:4,off:[]},
+    {id:'T3',name:'S. Shah',subjects:['Chemistry'],centres:['ALK','VAS'],maxDay:3,off:['Wed-P4','Wed-P5','Wed-P6']},
+    {id:'T4',name:'A. Iyer',subjects:['Chemistry'],centres:['ALK','VAS'],maxDay:4,off:[]},
+    {id:'T5',name:'N. Desai',subjects:['Maths'],centres:['ALK'],maxDay:3,off:[]},
+    {id:'T6',name:'M. Patel',subjects:['Maths'],centres:['ALK','MAN'],maxDay:4,off:[]},
+    {id:'T7',name:'P. Joshi',subjects:['Biology'],centres:['VAS'],maxDay:3,off:['Sat-P4','Sat-P5','Sat-P6']},
+    {id:'T8',name:'D. Trivedi',subjects:['Science'],centres:['MAN'],maxDay:3,off:[]},
+    {id:'T9',name:'H. Pandya',subjects:['Physics','Chemistry'],centres:['AND'],maxDay:3,off:[]},
+    {id:'T10',name:'V. Bhatt',subjects:['Maths'],centres:['AND','MAN'],maxDay:3,off:[]},
+    {id:'T11',name:'L. Vyas',subjects:['Chemistry'],centres:['VAS'],maxDay:3,off:[]}
+  ],
+  batches:[
+    {id:'XI-JA',strength:40,name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',4,'T5']]},
+    {id:'XI-JB',strength:38,name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T4'],['Maths',4,'T6']]},
+    {id:'XII-JA',strength:42,name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',5,'T5']]},
+    {id:'DROP',strength:55,name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',5,'T2'],['Chemistry',5,'T4'],['Maths',5,'T6']]},
+    {id:'XI-N',strength:45,name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
+    {id:'XII-N',strength:38,name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
+    {id:'F-IX',strength:28,name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
+    {id:'F-X',strength:32,name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',4,'T8']]},
+    {id:'XI-AN',strength:30,name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
+    {id:'XII-AN',strength:36,name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',4,'T10']]}
+  ],
+  combos:[{id:'C1',name:'XI JEE A + B · Physics',batches:['XI-JA','XI-JB'],sub:'Physics',n:1,t:'T2'}]
+};
+const SUBJ={Physics:'#3E6FB5',Chemistry:'#1E8F55',Maths:'#B26A00',Biology:'#8E44AD',Science:'#0F8B8D'};
+const subColor=s=>(typeof DATA!=='undefined'&&DATA.colors&&DATA.colors[s])||SUBJ[s]||'#5B6476';
+const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:1,travel:true,travelMode:'enforce',travelEdit:'sa',roomCap:true,longLeave:3,appr:{},peakOn:true,peakStart:'17:00',peakEnd:'20:00',publicExtra:15,wGap:3,wTwo:2,wBal:1,wSpread:1};
+/* demo students and parents (dummy names) */
+const DEMO_PEOPLE={
+  students:[{id:'S1',name:'Aarav M.',batch:'XI-JA'},{id:'S2',name:'Diya K.',batch:'XI-JA'},{id:'S3',name:'Kabir S.',batch:'XI-JA'},{id:'S4',name:'Riya M.',batch:'F-IX'},{id:'S5',name:'Ishaan P.',batch:'F-IX'},{id:'S6',name:'Meera T.',batch:'XII-N'},{id:'S7',name:'Arjun D.',batch:'XII-N'}],
+  parents:[{id:'G1',name:'Mrs. Mehta',rel:'Mother',mobile:'9824000101',wards:['S1','S4']},{id:'G2',name:'Mr. Trivedi',rel:'Father',mobile:'9824000102',wards:['S6']}]
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let DATA=store.get('ttData')||structuredClone(DEMO);
+let R={...DEF_R,...(store.get('ttRules')||{})};
+let LOCKS=new Set(store.get('ttLocks')||[]);   // "batchId|Mon-P4|Physics"
+let SOL=null;                                   // last solution
+let SEED=1;
+const save=()=>{store.set('ttData',DATA);store.set('ttRules',R);store.set('ttLocks',[...LOCKS]);};
+
+/* ======================= model ======================= */
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+function model(){
+  const D=DATA.days.length,P=DATA.periods.length,S=D*P;
+  const cIdx=Object.fromEntries(DATA.centres.map((c,i)=>[c.id,i])),tIdx=Object.fromEntries(DATA.teachers.map((t,i)=>[t.id,i]));
+  const pr=DATA.periods.map(p=>({...p,a:mins(p.s),b:mins(p.e)}));
+  const key=s=>DATA.days[Math.floor(s/P)]+'-'+DATA.periods[s%P].n;
+  const errs=[];
+  const T=DATA.teachers.map(t=>({...t,offS:new Set(t.off||[]),maxDay:t.maxDay||P}));
+  const B=DATA.batches.map(b=>{
+    if(cIdx[b.centre]==null)errs.push(`${b.name}: unknown centre ${b.centre}`);
+    const J=b.needs.map(([sub,n,t])=>{const ti=tIdx[t];
+      if(ti==null)errs.push(`${b.name} ${sub}: unknown teacher ${t}`);
+      else{const tt=DATA.teachers[ti];if(!tt.subjects.includes(sub))errs.push(`${b.name}: ${tt.name} does not teach ${sub}`);if(!tt.centres.includes(b.centre))errs.push(`${b.name}: ${tt.name} does not teach at ${b.centre}`);}
+      return{sub,n:+n,t:ti};});
+    const allowed=Array.from({length:S},(_,s)=>!R.window||b.periods.includes(DATA.periods[s%P].n));
+    return{...b,c:cIdx[b.centre],J,allowed,str:+b.strength||0};
+  });
+  /* combined classes: one lecture that sits in every member batch's row at the same time */
+  const CG={};
+  (DATA.combos||[]).forEach(cg=>{const members=cg.batches.map(id=>B.findIndex(b=>b.id===id)),ti=tIdx[cg.t];
+    if(members.some(i=>i<0)){errs.push(`${cg.name}: unknown batch`);return;}
+    if(ti==null){errs.push(`${cg.name}: unknown teacher ${cg.t}`);return;}
+    const c0=B[members[0]].c;if(members.some(i=>B[i].c!==c0)){errs.push(`${cg.name}: combined batches must be at the same centre`);return;}
+    const tt=DATA.teachers[ti];if(!tt.subjects.includes(cg.sub))errs.push(`${cg.name}: ${tt.name} does not teach ${cg.sub}`);
+    const mem=members.map((bi,k)=>{B[bi].J.push({sub:cg.sub,n:+cg.n,t:ti,cg:cg.id,lead:k===0});return[bi,B[bi].J.length-1];});
+    CG[cg.id]={...cg,members:mem,t:ti,c:c0,str:members.reduce((a,i)=>a+B[i].str,0)};});
+  B.forEach(b=>{const names=[...new Set(b.J.map(j=>j.sub))];b.J.forEach(j=>j.si=names.indexOf(j.sub));b.nS=names.length;});
+  const C=DATA.centres.map(c=>({...c,caps:(c.roomList||[]).map(r=>+r.cap).sort((a,b)=>b-a)}));
+  return{D,P,S,pr,B,T,C,CG,key,errs};
+}
+/* travel time: per pair of centres (normal / peak), set by the Super Admin; + extra for teachers on public transport */
+const jKey=J=>J.cg?J.sub+'+'+J.cg:J.sub;
+const pairKey=(a,b)=>[a,b].sort().join('|');
+const defTravel=(a,b)=>a.city===b.city?{n:30,p:45}:{n:75,p:100};
+const travelOf=(a,b)=>(DATA.travel||{})[pairKey(a.id,b.id)]||defTravel(a,b);
+function travelMin(M,c1,c2,ti,endA,startB){
+  if(c1===c2)return 0;const e=travelOf(M.C[c1],M.C[c2]);
+  const peak=R.peakOn&&endA<mins(R.peakEnd)&&startB>mins(R.peakStart);
+  let v=peak?e.p:e.n;if(ti!=null&&M.T[ti]&&M.T[ti].transport==='public')v+=+R.publicExtra||0;return v;
+}
+
+/* ======================= solver state ======================= */
+function newState(M){
+  const nb=M.B.length,nt=M.T.length;
+  const st={grid:new Int16Array(nb*M.S).fill(-2),rem:M.B.map(b=>b.J.map(j=>j.n)),tBusy:new Int16Array(nt*M.S).fill(-1),
+    tDay:new Int16Array(nt*M.D),rooms:new Int16Array(M.C.length*M.S),sub:M.B.map(b=>new Int16Array(b.nS*M.D)),unf:new Int16Array(nb),lock:new Uint8Array(nb*M.S)};
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){if(b.allowed[s])st.unf[bi]++;else st.grid[bi*M.S+s]=-1;}});
+  return st;
+}
+/* why a lecture cannot go here (null = it can). A combined class is checked for every member batch. */
+function blocker(M,st,b,s,j){
+  const bb=M.B[b],J=bb.J[j],t=J.t,d=Math.floor(s/M.P),T=M.T[t],cg=J.cg?M.CG[J.cg]:null,mem=cg?cg.members:[[b,j]];
+  for(const [mb,mj] of mem){if(mb!==b&&st.grid[mb*M.S+s]!==-2)return M.B[mb].allowed[s]?'H2':'H5';if(R.perDayOn&&st.sub[mb][M.B[mb].J[mj].si*M.D+d]>=R.perDay)return'H9';}
+  const o=st.tBusy[t*M.S+s];if(o>=0&&o!==b)return'H1';
+  if(R.off&&T.offS.has(M.key(s)))return'H4';
+  if(R.maxDay&&st.tDay[t*M.D+d]>=T.maxDay)return'H7';
+  if(R.rooms){const strs=groupsAt(M,st,bb.c,s).map(g=>g.str);strs.push(cg?cg.str:bb.str);if(!roomsFit(M,bb.c,strs))return'H6';}
+  if(R.travel&&R.travelMode!=='warn'){const p=s%M.P;
+    for(let q=0;q<M.P;q++){if(q===p)continue;const ob=st.tBusy[t*M.S+d*M.P+q];if(ob<0)continue;const c2=M.B[ob].c;if(c2===bb.c)continue;
+      const endA=q>p?M.pr[p].b:M.pr[q].b,startB=q>p?M.pr[q].a:M.pr[p].a;
+      if(startB-endA<travelMin(M,bb.c,c2,t,endA,startB))return'H8';}}
+  return null;
+}
+const can=(M,st,b,s,j)=>blocker(M,st,b,s,j)===null;
+function put(M,st,b,s,v){
+  if(v<0){st.grid[b*M.S+s]=v;st.unf[b]--;return;}
+  const J=M.B[b].J[v],d=Math.floor(s/M.P),mem=J.cg?M.CG[J.cg].members:[[b,v]];
+  for(const [mb,mj] of mem){st.grid[mb*M.S+s]=mj;st.unf[mb]--;st.rem[mb][mj]--;st.sub[mb][M.B[mb].J[mj].si*M.D+d]++;}
+  st.tBusy[J.t*M.S+s]=mem[0][0];st.tDay[J.t*M.D+d]++;st.rooms[M.B[b].c*M.S+s]++;
+}
+function take(M,st,b,s){
+  const v=st.grid[b*M.S+s];
+  if(v<0){st.grid[b*M.S+s]=-2;st.unf[b]++;return;}
+  const J=M.B[b].J[v],d=Math.floor(s/M.P),mem=J.cg?M.CG[J.cg].members:[[b,v]];
+  for(const [mb,mj] of mem){st.grid[mb*M.S+s]=-2;st.unf[mb]++;st.rem[mb][mj]++;st.sub[mb][M.B[mb].J[mj].si*M.D+d]--;}
+  st.tBusy[J.t*M.S+s]=-1;st.tDay[J.t*M.D+d]--;st.rooms[M.B[b].c*M.S+s]--;
+}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---- pre-checks: is the puzzle solvable at all? ---- */
+function prechecks(M){
+  const out=[...M.errs.map(e=>({bad:true,t:e}))];
+  M.B.forEach(b=>{const cells=b.allowed.filter(Boolean).length,need=b.J.reduce((a,j)=>a+j.n,0);
+    out.push({bad:need>cells,t:`${b.name}: needs ${need} lectures, window has ${cells} slots`});
+    if(R.perDayOn)b.J.forEach(j=>{if(j.n>M.D*R.perDay)out.push({bad:true,t:`${b.name} ${j.sub}: ${j.n} lectures but only ${R.perDay} a day × ${M.D} days allowed`});});});
+  M.T.forEach((t,ti)=>{
+    const mine=M.B.flatMap(b=>b.J.filter(j=>j.t===ti&&(!j.cg||j.lead)).map(j=>({b,j})));if(!mine.length)return;
+    const load=mine.reduce((a,x)=>a+x.j.n,0);
+    const avail=new Set();mine.forEach(({b})=>b.allowed.forEach((ok,s)=>{if(ok&&!(R.off&&t.offS.has(M.key(s))))avail.add(s);}));
+    const cap=Math.min(avail.size,R.maxDay?t.maxDay*M.D:1e9);
+    out.push({bad:load>cap,t:`${t.name}: ${load} lectures a week, room for ${cap}`});
+  });
+  M.C.forEach((c,ci)=>{const bs=M.B.filter(b=>b.c===ci);if(!bs.length)return;
+    for(let s=0;s<M.S;s++){const n=bs.filter(b=>b.allowed[s]).length;if(n>c.rooms&&R.rooms){const need=bs.reduce((a,b)=>a+b.J.reduce((x,j)=>x+j.n,0),0);const slots=new Set();bs.forEach(b=>b.allowed.forEach((ok,q)=>ok&&slots.add(q)));
+      out.push({bad:need>slots.size*c.rooms,t:`${c.name}: ${need} lectures for ${c.rooms} rooms × ${slots.size} slots`});break;}}});
+  if(R.rooms&&R.roomCap){M.B.forEach(b=>{const big=M.C[b.c].caps[0]||0;if(b.str>big)out.push({bad:true,t:`${b.name}: ${b.str} students, biggest room at ${M.C[b.c].name} has ${big} seats`});});
+    Object.values(M.CG).forEach(g=>{const big=M.C[g.c].caps[0]||0;out.push({bad:g.str>big,t:`${g.name}: ${g.str} students together, biggest room ${big} seats`});});}
+  return out;
+}
+
+/* ---- the sudoku search ---- */
+function solve(opts={}){
+  const M=model(),st=newState(M),seed=opts.seed||1,rnd=rng(seed),t0=performance.now();
+  const ctx={nodes:0,limit:opts.limit||60000,single:0,hidden:0,guess:0,back:0,path:[]};
+  const pc=prechecks(M).filter(x=>x.bad);
+  if(pc.length)return{ok:false,M,why:'Not solvable as entered:',list:pc.map(x=>x.t)};
+  /* givens: locked lectures and lectures to keep */
+  const giv=[...(opts.keep||[]),...[...LOCKS].map(k=>({k,lock:true}))];
+  const bIdx=Object.fromEntries(M.B.map((b,i)=>[b.id,i]));const sIdx={};for(let s=0;s<M.S;s++)sIdx[M.key(s)]=s;
+  const bad=[];
+  for(const g of giv){const [bid,sk,sub]=g.k.split('|'),b=bIdx[bid],s=sIdx[sk];if(b==null||s==null){continue;}
+    const j=M.B[b].J.findIndex(x=>jKey(x)===sub);
+    if(j>=0&&st.grid[b*M.S+s]===j){if(g.lock)st.lock[b*M.S+s]=1;continue;}
+    if(j<0||st.grid[b*M.S+s]!==-2||st.rem[b][j]<=0){if(g.lock)bad.push(g.k);continue;}
+    const why=blocker(M,st,b,s,j);if(why){if(g.lock)bad.push(`${M.B[b].name} ${sk} ${sub} (${why})`);continue;}
+    put(M,st,b,s,j);if(g.lock)st.lock[b*M.S+s]=1;ctx.path.push({b,s,v:j,why:'given'});}
+  if(bad.length)return{ok:false,M,why:'Locked lectures break a rule:',list:bad};
+  const nb=M.B.length,S=M.S,nt=M.T.length,avail=new Uint8Array(nt*S);
+  /* which (batch, subject) pairs each teacher still owes */
+  const owes=M.T.map((t,ti)=>M.B.flatMap((b,bi)=>b.J.map((j,ji)=>j.t===ti&&(!j.cg||j.lead)?[bi,ji]:null).filter(Boolean)));
+  const lastS=M.B.map(b=>new Int16Array(b.J.length).fill(-1));
+  const bDay=new Int16Array(nb*M.D);
+  for(let b=0;b<nb;b++)for(let s=0;s<S;s++)if(st.grid[b*S+s]>=0)bDay[b*M.D+Math.floor(s/M.P)]++;
+  /* Each step: for every lecture still to place, list the cells it could go in (its pencil marks).
+     Fewer cells than lectures left -> dead end. Exactly as many -> forced (hidden single).
+     Otherwise place the most constrained lecture first and try its cells in a sensible order. */
+  function search(){
+    if(++ctx.nodes>ctx.limit)throw'limit';
+    avail.fill(0);let best=null;
+    for(let b=0;b<nb;b++){
+      const bb=M.B[b],nJ=bb.J.length;let need=0;const union=new Set();
+      for(let j=0;j<nJ;j++){const r=st.rem[b][j];if(r<=0)continue;need+=r;
+        const c=[];for(let s=lastS[b][j]+1;s<S;s++)if(st.grid[b*S+s]===-2&&can(M,st,b,s,j)){c.push(s);union.add(s);avail[bb.J[j].t*S+s]=1;}
+        if(c.length<r)return false;
+        const slack=c.length-r;
+        if(bb.J[j].cg&&!bb.J[j].lead)continue; /* member rows of a combined class follow their lead */
+        if(!best||slack<best.slack||(slack===best.slack&&r>best.r))best={b,j,c,r,slack};
+      }
+      if(union.size<need)return false;
+    }
+    if(!best)return true;
+    for(let t=0;t<nt;t++){let need=0;for(const [b,j] of owes[t])need+=st.rem[b][j];if(!need)continue;
+      let room=0;for(let d=0;d<M.D;d++){let a=0;for(let p=0;p<M.P;p++)a+=avail[t*S+d*M.P+p];room+=R.maxDay?Math.min(a,M.T[t].maxDay-st.tDay[t*M.D+d]):a;}
+      if(room<need)return false;}
+    const {b,j,c,slack}=best,t=M.B[b].J[j].t;
+    const why=c.length===1?'single':slack===0?'hidden':'guess';
+    let order=c;
+    if(why==='guess'){ctx.guess++;
+      order=c.map(s=>{const d=Math.floor(s/M.P);return[s,bDay[b*M.D+d]*1.2+st.tDay[t*M.D+d]*0.8+(s-c[0])*0.02+rnd()*1.2];}).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);}
+    else{ctx[why]++;order=[c[0]];}
+    const prev=lastS[b][j];
+    for(const s of order){
+      put(M,st,b,s,j);lastS[b][j]=s;bDay[b*M.D+Math.floor(s/M.P)]++;ctx.path.push({b,s,v:j,why});
+      if(search())return true;
+      ctx.path.pop();take(M,st,b,s);lastS[b][j]=prev;bDay[b*M.D+Math.floor(s/M.P)]--;ctx.back++;
+    }
+    return false;
+  }
+  let ok=false;
+  try{ok=search();}catch(e){if(e!=='limit')throw e;return{ok:false,M,why:'Gave up after '+ctx.limit+' steps. Loosen a rule or add a slot, then try again.',list:[]};}
+  if(!ok)return{ok:false,M,why:'No timetable satisfies every hard rule. Loosen a rule, add a slot or a room, or free a teacher.',list:[]};
+  for(let b=0;b<nb;b++)for(let s=0;s<S;s++)if(st.grid[b*S+s]===-2)put(M,st,b,s,-1);
+  const pathLen=ctx.path.length,before=score(M,st);
+  const imp=improve(M,st,rnd,opts.iters??25000);
+  return{ok:true,M,st,ctx,before,after:score(M,st),swaps:imp,ms:performance.now()-t0,pathLen,seed};
+}
+
+/* ---- comfort score (lower is better) ---- */
+function score(M,st){
+  let gap=0,two=0,bal=0,spread=0;
+  M.T.forEach((t,ti)=>{for(let d=0;d<M.D;d++){const ps=[],cs=new Set();for(let p=0;p<M.P;p++){const b=st.tBusy[ti*M.S+d*M.P+p];if(b>=0){ps.push(p);cs.add(M.B[b].c);}}
+    if(ps.length>1){for(let k=1;k<ps.length;k++){const g=ps[k]-ps[k-1]-1;if(g>0&&!(ps[k-1]<3&&ps[k]>=3))gap+=g;}}if(cs.size>1)two++;}});
+  M.B.forEach((b,bi)=>{const loads=[];for(let d=0;d<M.D;d++){let n=0;for(let p=0;p<M.P;p++)if(st.grid[bi*M.S+d*M.P+p]>=0)n++;loads.push(n);}
+    const m=loads.reduce((a,x)=>a+x,0)/M.D;bal+=loads.reduce((a,x)=>a+(x-m)**2,0);
+    for(let si=0;si<b.nS;si++){const n=b.J.filter(j=>j.si===si).reduce((a,j)=>a+j.n,0);for(let d=1;d<M.D;d++)if(st.sub[bi][si*M.D+d]&&st.sub[bi][si*M.D+d-1]&&n<=M.D/2)spread++;}});
+  return{gap,two,bal:+bal.toFixed(1),spread,total:+(R.wGap*gap+R.wTwo*two+R.wBal*bal+R.wSpread*spread).toFixed(1)};
+}
+function improve(M,st,rnd,iters){
+  let cur=score(M,st).total,swaps=0;
+  const cells=M.B.map((b,bi)=>[...Array(M.S).keys()].filter(s=>b.allowed[s]&&!st.lock[bi*M.S+s]));
+  for(let it=0;it<iters;it++){
+    const b=Math.floor(rnd()*M.B.length),cs=cells[b];if(cs.length<2)continue;
+    const s1=cs[Math.floor(rnd()*cs.length)],s2=cs[Math.floor(rnd()*cs.length)];
+    const v1=st.grid[b*M.S+s1],v2=st.grid[b*M.S+s2];if(s1===s2||v1===v2)continue;
+    if((v1>=0&&M.B[b].J[v1].cg)||(v2>=0&&M.B[b].J[v2].cg))continue;
+    take(M,st,b,s1);take(M,st,b,s2);
+    let ok=true;
+    if(v2>=0&&!can(M,st,b,s1,v2))ok=false;
+    if(ok){put(M,st,b,s1,v2);if(v1>=0&&!can(M,st,b,s2,v1)){take(M,st,b,s1);ok=false;}else put(M,st,b,s2,v1);}
+    if(ok){const sc=score(M,st).total;if(sc<=cur){if(sc<cur)swaps++;cur=sc;continue;}take(M,st,b,s1);take(M,st,b,s2);}
+    put(M,st,b,s1,v1);put(M,st,b,s2,v2);
+  }
+  return swaps;
+}
+
+/* ---- independent rule check on the finished board ---- */
+function check(M,st){
+  const v={H1:0,H2:0,H3:0,H4:0,H5:0,H6:0,H7:0,H8:0,H9:0};
+  const tAt=new Map(),tDay=new Map(),subDay=new Map(),cs=new Set();
+  M.B.forEach((b,bi)=>{const cnt=b.J.map(()=>0);
+    for(let s=0;s<M.S;s++){const x=st.grid[bi*M.S+s];if(x<0)continue;cnt[x]++;const J=b.J[x],T=M.T[J.t],d=Math.floor(s/M.P),g=J.cg||('b'+bi);
+      if(!b.periods.includes(DATA.periods[s%M.P].n))v.H5++;
+      if(T.offS.has(M.key(s)))v.H4++;
+      const k=J.t+'|'+s;if(tAt.has(k)&&tAt.get(k).g!==g)v.H1++;if(!tAt.has(k))tAt.set(k,{g,bi});
+      const dk=J.t+'|'+d;if(!tDay.has(dk))tDay.set(dk,new Set());tDay.get(dk).add(s);
+      const sk=bi+'|'+J.sub+'|'+d;subDay.set(sk,(subDay.get(sk)||0)+1);cs.add(b.c+'|'+s);}
+    b.J.forEach((j,ji)=>{if(cnt[ji]!==j.n)v.H3++;});});
+  if(R.rooms)cs.forEach(k=>{const [c,s]=k.split('|').map(Number);if(!roomsFit(M,c,groupsAt(M,st,c,s).map(g=>g.str)))v.H6++;});
+  tDay.forEach((ss,k)=>{if(ss.size>M.T[+k.split('|')[0]].maxDay)v.H7++;});
+  subDay.forEach(n=>{if(n>R.perDay)v.H9++;});
+  M.T.forEach((t,ti)=>{for(let d=0;d<M.D;d++){const L=[];for(let p=0;p<M.P;p++){const e=tAt.get(ti+'|'+(d*M.P+p));if(e)L.push([p,M.B[e.bi].c]);}
+    if(R.travel&&R.travelMode!=='warn')for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++){const ea=M.pr[L[a][0]].b,sc=M.pr[L[c][0]].a;
+      if(L[a][1]!==L[c][1]&&sc-ea<travelMin(M,L[a][1],L[c][1],ti,ea,sc))v.H8++;}}});
+  return v;
+}
+
+/* ======================= rules UI ======================= */
+const HARD=[
+  ['H1','One teacher, one class at a time','A teacher appears at most once in each time slot (the sudoku column rule).',null],
+  ['H2','One class per batch per slot','A batch has at most one lecture in a slot.',null],
+  ['H3','Exact weekly lectures','Each batch gets exactly its weekly count for every subject (the sudoku row rule).',null],
+  ['H4','Teacher availability','No lecture in a slot the teacher marked unavailable (leave, school duty, other job).','off'],
+  ['H5','Batch time window','Lectures only inside the batch window, e.g. school students only after 15:00.','window'],
+  ['H6','Rooms by class strength','Classes running at once in a centre each get their own room with enough seats (a combined class needs one room for all its batches).','rooms'],
+  ['H7','Teacher daily limit','A teacher takes at most their daily maximum (set per teacher).','maxDay'],
+  ['H8','Travel time between centres','Lectures at two centres on the same day need a break ≥ the travel time. The Super Admin sets the minutes for each pair of centres (normal and peak hours) and the extra for public transport in Settings.','travel'],
+  ['H9','Subject per day','A batch has at most <input type="number" data-r="perDay" min="1" max="3"> lecture(s) of the same subject a day.','perDayOn']
+];
+const SOFT=[
+  ['S1','Few idle gaps for teachers','Empty periods between a teacher\'s lectures on the same half-day.','wGap'],
+  ['S2','One centre a day per teacher','Penalty when a teacher has to visit two centres in a day.','wTwo'],
+  ['S3','Even daily load for batches','Batches should not have 3 lectures one day and none the next.','wBal'],
+  ['S4','Spread each subject','Light subjects (3 a week or fewer) should not fall on consecutive days.','wSpread']
+];
+function renderRules(){
+  $('#hardRules').innerHTML=HARD.map(([id,t,d,k])=>`<div class="rule"><span class="id">${id}</span><div><b>${t}</b><span class="muted">${d}</span></div>
+    ${k?`<label class="row" style="gap:6px"><input type="checkbox" data-rk="${k}" ${R[k]?'checked':''}>on</label>`:'<span class="tag t-ok">always</span>'}</div>`).join('');
+  $('#softRules').innerHTML=SOFT.map(([id,t,d,k])=>`<div class="rule"><span class="id">${id}</span><div><b>${t}</b><span class="muted">${d}</span></div>
+    <label class="row" style="gap:6px">weight <input type="number" min="0" max="10" data-r="${k}"></label></div>`).join('');
+  document.querySelectorAll('[data-r]').forEach(i=>{i.value=R[i.dataset.r];i.oninput=()=>{R[i.dataset.r]=+i.value||0;save();renderData();};});
+  document.querySelectorAll('[data-rk]').forEach(i=>i.onchange=()=>{R[i.dataset.rk]=i.checked;save();renderData();});
+  const demo=['Physics','Chemistry','Maths','Physics','Chemistry','Maths'];
+  $('#sudDemo').innerHTML=demo.map((s,i)=>`<div style="background:${subColor(s)}">${s[0]}<small style="font-weight:400;margin-left:2px">${['Mon','Tue','Wed','Thu','Fri','Sat'][i].slice(0,2)}</small></div>`).join('');
+}
+
+/* ======================= data UI ======================= */
+function renderData(){
+  const M=model();
+  const tLoad=M.T.map((t,ti)=>M.B.reduce((a,b)=>a+b.J.filter(j=>j.t===ti&&(!j.cg||j.lead)).reduce((x,j)=>x+j.n,0),0));
+  $('#dataSummary').innerHTML=`<h3>Centres</h3><table class="list"><tr><th>Centre</th><th>City</th><th>Rooms (seats)</th><th>Batches (students)</th></tr>${M.C.map((c,ci)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.city)}</td><td>${(c.roomList||[]).map(r=>esc(r.name)+' '+r.cap).join(', ')}</td><td>${M.B.filter(b=>b.c===ci).map(b=>esc(b.name)+' ('+b.str+')').join(', ')}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Teachers</h3><table class="list"><tr><th>Teacher</th><th>Subjects</th><th>Centres</th><th>Max/day</th><th>Lectures/week</th><th>Unavailable</th></tr>${M.T.map((t,ti)=>`<tr><td>${esc(t.name)}</td><td>${t.subjects.join(', ')}</td><td>${t.centres.join(', ')}</td><td>${t.maxDay}</td><td>${tLoad[ti]}</td><td>${(t.off||[]).join(', ')||'–'}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Batches</h3><table class="list"><tr><th>Batch</th><th>Centre</th><th>Window</th><th>Weekly lectures</th></tr>${M.B.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.centre)}</td><td>${b.periods.join(' ')}</td><td>${b.J.map(j=>`${j.sub} ${j.n} (${esc(M.T[j.t]?.name||'?')})${j.cg?' combined':''}`).join(', ')}</td></tr>`).join('')}</table>`;
+  const pc=prechecks(M);
+  $('#prechecks').innerHTML=(pc.some(x=>x.bad)?'<p><span class="tag t-bad">Cannot be solved as entered</span></p>':'<p><span class="tag t-ok">All capacity checks pass</span></p>')+
+    pc.map(x=>`<div class="stat"><span>${esc(x.t)}</span><span class="tag ${x.bad?'t-bad':'t-ok'}">${x.bad?'too tight':'ok'}</span></div>`).join('');
+  if(document.activeElement!==$('#json'))$('#json').value=JSON.stringify(DATA,null,1);
+}
+$('#applyJson').onclick=()=>{try{const d=JSON.parse($('#json').value);if(!d.days||!d.periods||!d.batches||!d.teachers||!d.centres)throw new Error('needs days, periods, centres, teachers, batches');DATA=d;ensureData();save();renderRoles();renderData();renderSettings();$('#jsonMsg').textContent='Applied. Generate again on the Timetable tab.';}catch(e){$('#jsonMsg').textContent='Not applied: '+e.message;}};
+$('#resetData').onclick=()=>{DATA=structuredClone(DEMO);R={...DEF_R};LOCKS.clear();ensureData();save();SOL=null;renderRoles();renderRules();renderData();renderSettings();renderAll();$('#jsonMsg').textContent='Demo data restored.';};
+
+/* ======================= timetable UI ======================= */
+function lessonAt(M,st,b,s){const v=st.grid[b*M.S+s];return v>=0?M.B[b].J[v]:null;}
+function headRows(M){
+  return `<tr><th class="name" rowspan="2"></th>${DATA.days.map(d=>`<th class="dstart" colspan="${M.P}">${d}</th>`).join('')}</tr>
+    <tr>${DATA.days.map(()=>DATA.periods.map((p,i)=>`<th class="${i?'':'dstart'}" title="${p.s}–${p.e}">${p.n.slice(1)}</th>`).join('')).join('')}</tr>`;
+}
+const initials=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
+function teacherAt(M,st){const at=new Map();M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const x=st.grid[bi*M.S+s];if(x<0)continue;const k=b.J[x].t*M.S+s;if(!at.has(k))at.set(k,[]);at.get(k).push(bi);}});return at;}
+let SELCELL=null;
+function renderGrid(hide){
+  if(!SOL||!SOL.ok){$('#gridB').innerHTML='';$('#gridT').innerHTML='';$('#clashBar').innerHTML='';return;}
+  const {M,st}=SOL,CL=hide?new Map():clashCells(M,st),at=teacherAt(M,st);
+  if(!hide)renderClashBar(M,CL);
+  $('#legend').innerHTML=[...new Set(M.B.flatMap(b=>b.J.map(j=>j.sub)))].map(s=>`<span><i style="background:${subColor(s)}"></i>${s}</span>`).join('')+'<span><i style="outline:3px solid #F29F05;outline-offset:-3px"></i>locked</span><span><i style="box-shadow:inset 0 0 0 3px #E23B3F"></i>clash</span>';
+  const cls=k=>{const c=CL.get(k);return c?(c.some(x=>x.sev==='bad')?' clash':' warnc'):'';};
+  const tip=k=>{const c=CL.get(k);return c?'&#10;⚠ '+c.map(x=>esc(x.m)).join('&#10;⚠ '):'';};
+  let h=headRows(M);
+  M.B.forEach((b,bi)=>{h+=`<tr><th class="name">${esc(b.name)}<small>${esc(M.C[b.c].name)}</small></th>`;
+    for(let s=0;s<M.S;s++){const ds=s%M.P===0?' dstart':'',k=bi*M.S+s;
+      if(!b.allowed[s]){h+=`<td class="na${ds}"></td>`;continue;}
+      const J=lessonAt(M,st,bi,s);const lk=J&&LOCKS.has(`${b.id}|${M.key(s)}|${jKey(J)}`);
+      const shown=J&&(!hide||hide.has(k)),sel=SELCELL&&SELCELL.b===bi&&SELCELL.s===s?' sel':'';
+      const tp=J&&DATA.topics[`${b.id}|${M.key(s)}|${jKey(J)}`];
+      const rm=roomOf(M,st,bi,s),cgN=J&&J.cg?M.CG[J.cg].name:'';
+      h+=shown?`<td class="les${ds}${lk?' lock':''}${sel}${cls(k)}" data-b="${bi}" data-s="${s}" style="background:${subColor(J.sub)}" title="${esc(b.name)} · ${M.key(s)} · ${J.sub} · ${esc(M.T[J.t].name)}${rm?' · '+esc(rm.name)+' ('+rm.str+'/'+rm.cap+')':''}${cgN?'&#10;Combined class: '+esc(cgN):''}${tp?'&#10;Topic: '+esc(tp.ch+' – '+tp.topic):''}${tip(k)}">${J.sub[0]}${J.cg?'<sup>+</sup>':''}<small>${initials(M.T[J.t].name)}</small></td>`
+        :`<td class="${ds.trim()}" data-b="${bi}" data-s="${s}"></td>`;}
+    h+='</tr>';});
+  $('#gridB').innerHTML=h;
+  let t=headRows(M);
+  M.T.forEach((T,ti)=>{t+=`<tr><th class="name">${esc(T.name)}<small>${T.subjects.join(', ')}${T.transport==='public'&&T.centres.length>1?' · public transport':''}</small></th>`;
+    for(let s=0;s<M.S;s++){const ds=s%M.P===0?' dstart':'',bs=at.get(ti*M.S+s)||[],key=M.key(s),off=T.offS.has(key),why=off?((T.offWhy||{})[key]||'unavailable'):'';
+      if(bs.length){const b=bs[0],J=M.B[b].J[st.grid[b*M.S+s]],dbl=new Set(bs.map(x=>M.B[x].J[st.grid[x*M.S+s]].cg||('b'+x))).size>1;
+        t+=`<td class="les${ds}${off||dbl?' clash':''}" data-t="${ti}" data-s="${s}" style="background:${subColor(J.sub)}" title="${esc(T.name)} · ${key} · ${bs.map(x=>esc(M.B[x].name)+' ('+esc(M.C[M.B[x].c].name)+')').join(' + ')}${off?'&#10;⚠ '+esc(why):''}">${dbl?bs.length+'!':J.cg?bs.map(x=>esc(M.B[x].id.slice(-1))).join('+'):esc(M.B[b].id.split('-').pop())}<small>${esc(M.C[M.B[b].c].id)}</small></td>`;}
+      else t+=`<td class="${off?'off':''}${ds}" data-t="${ti}" data-s="${s}" title="${esc(T.name)} · ${key}${off?' · '+esc(why):''}"></td>`;}
+    t+='</tr>';});
+  $('#gridT').innerHTML=t;
+  if(hide)return;
+  document.querySelectorAll('#gridB td[data-b]').forEach(td=>td.onclick=()=>cellClick(+td.dataset.b,+td.dataset.s));
+  document.querySelectorAll('#gridT td[data-t]').forEach(td=>td.onclick=()=>{if(canEdit())toggleOff(+td.dataset.t,+td.dataset.s);});
+}
+function renderCard(){
+  if(!SOL||!SOL.ok){$('#cardView').innerHTML='';return;}
+  const {M,st}=SOL,sel=$('#cardSel').value||'b0',[kind,ix]=[sel[0],+sel.slice(1)];
+  const topic=(b,s,J)=>{const tp=DATA.topics[`${M.B[b].id}|${M.key(s)}|${jKey(J)}`];return tp?`<span class="tt-topic">Topic: ${esc(tp.ch)} – ${esc(tp.topic)}</span>`:'';};
+  let h=`<table class="card-tt"><tr><th></th>${DATA.periods.map(p=>`<th>${p.n}<br><span style="font-weight:400">${p.s}–${p.e}</span></th>`).join('')}</tr>`;
+  for(let d=0;d<M.D;d++){h+=`<tr><th>${DATA.days[d]}</th>`;
+    for(let p=0;p<M.P;p++){const s=d*M.P+p;
+      const room=(b)=>{const r=roomOf(M,st,b,s);return r?` · ${esc(r.name)}`:'';},comb=J=>J.cg?`<br><span class="tt-topic">Combined: ${esc(M.CG[J.cg].name)}</span>`:'';
+      if(kind==='b'){const J=lessonAt(M,st,ix,s);h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b>${J.sub}</b><br>${esc(M.T[J.t].name)}${room(ix)}${comb(J)}${topic(ix,s,J)}</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
+      else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
+        else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
+    h+='</tr>';}
+  $('#cardView').innerHTML=h+'</table>';
+}
+function renderSide(note){
+  if(!SOL){$('#checks').innerHTML='<p class="muted">Not generated yet.</p>';$('#stats').innerHTML='';$('#log').innerHTML='';return;}
+  if(!SOL.ok){$('#checks').innerHTML=`<p><span class="tag t-bad">No timetable</span></p><p>${esc(SOL.why)}</p>${SOL.list.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join('')}`;$('#stats').innerHTML='';$('#log').innerHTML='';return;}
+  const {M,st,ctx}=SOL,v=check(M,st),total=Object.values(v).reduce((a,x)=>a+x,0);
+  $('#checks').innerHTML=`<p><span class="tag ${total?'t-bad':'t-ok'}">${total?total+' rule breaks':'All hard rules hold'}</span></p>`+
+    HARD.map(([id,t,,k])=>`<div class="stat"><span>${id} · ${t}${k&&!R[k]?' <span class="muted">(off)</span>':''}${id==='H8'&&R.travel&&R.travelMode==='warn'?' <span class="muted">(warn only)</span>':''}</span><span class="tag ${v[id]?'t-bad':'t-ok'}">${v[id]?v[id]+' broken':'ok'}</span></div>`).join('');
+  const sc=SOL.after;
+  $('#stats').innerHTML=(note?`<p><span class="tag t-warn">${esc(note)}</span></p>`:'')+[
+    ['Board',`${M.B.length} batches × ${M.S} slots, ${M.B.reduce((a,b)=>a+b.J.reduce((x,j)=>x+j.n,0),0)} lectures`],
+    ['Givens (locked / kept)',ctx.path.filter(x=>x.why==='given').length],['Naked singles',ctx.single],['Hidden singles',ctx.hidden],['Guesses',ctx.guess],['Backtracks',ctx.back],['Restarts',SOL.restarts||0],
+    ['Polish swaps',`${SOL.swaps} (comfort ${SOL.before.total} → ${sc.total})`],
+    ['Teacher idle gaps',sc.gap],['Teacher days at two centres',sc.two],['Time',`${Math.round(SOL.ms)} ms`]
+  ].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+  const nm={given:'given',single:'only option',hidden:'hidden single',guess:'guess',free:'free'};
+  $('#log').innerHTML=ctx.path.filter(x=>x.v>=0).slice(0,160).map((x,i)=>{const b=M.B[x.b],J=b.J[x.v];return`${String(i+1).padStart(3)}. ${b.name} · ${M.key(x.s)} → ${J.sub} (${M.T[J.t].name}) <span style="color:var(--muted)">${nm[x.why]}</span>`;}).join('<br>');
+}
+function renderAll(note){
+  const bs=myStudentBatches();
+  if(SOL&&SOL.ok){const M=SOL.M,cur=$('#cardSel').value;
+    $('#cardSel').innerHTML=bs?bs.map(id=>{const i=M.B.findIndex(b=>b.id===id);return`<option value="b${i}">${esc(M.B[i].name)}</option>`;}).join('')
+      :myT()?M.T.map((t,i)=>t.id===myT()?`<option value="t${i}">${esc(t.name)}</option>`:'').join('')
+      :`<optgroup label="Batches">${M.B.map((b,i)=>`<option value="b${i}">${esc(b.name)}</option>`).join('')}</optgroup><optgroup label="Teachers">${M.T.map((t,i)=>`<option value="t${i}">${esc(t.name)}</option>`).join('')}</optgroup>`;
+    if(cur&&[...$('#cardSel').options].some(o=>o.value===cur))$('#cardSel').value=cur;}
+  ['#boardCard','#teacherCard','#checkCard','#ttTools'].forEach(x=>$(x).hidden=!!bs||!!myT());
+  renderGrid();renderCard();renderSide(note);
+  if(CURTAB==='leave')renderLeave();if(CURTAB==='topics')renderTopics();if(CURTAB==='hw')renderHW();if(CURTAB==='home')renderHome();if(CURTAB==='exams')renderExams();
+}
+$('#cardSel').onchange=renderCard;
+
+/* restarts: a stuck search is abandoned quickly and tried again in a different order */
+function solveR(opts,budgetMs=5000){
+  const t0=performance.now();let res;
+  for(let k=0;;k++){res=solve({...opts,seed:opts.seed+k*7919,limit:2500+k*300});
+    if(res.ok||res.why.indexOf('Gave up')<0){res.restarts=k;break;}
+    if(performance.now()-t0>budgetMs){res.why=`No timetable found in ${Math.round(budgetMs/1000)} s (${k+1} attempts). It is probably impossible with these rules.`;break;}}
+  return res;
+}
+function generate(seed,keep,note){
+  $('#msg').textContent='Solving…';
+  setTimeout(()=>{
+    const res=solveR({seed,keep});
+    if(!res.ok&&!res.list.length&&!keep){ /* which rule blocks it? retry with each switchable rule off */
+      const names={travel:'H8 travel time',perDayOn:'H9 subject per day',maxDay:'H7 teacher daily limit',rooms:'H6 rooms',off:'H4 teacher availability',window:'H5 batch time window'},hits=[];
+      for(const k of Object.keys(names)){if(!R[k])continue;R[k]=false;const r=solveR({seed,keep,iters:0},1500);R[k]=true;if(r.ok)hits.push(names[k]);}
+      res.list=hits.length?hits.map(h=>`Possible if "${h}" is relaxed: look at the teachers or batches it affects.`):['Not fixed by relaxing any single rule: check teacher loads and batch needs.'];
+    }
+    SOL=res;$('#msg').textContent=res.ok?`Solved in ${Math.round(res.ms)} ms`:'No timetable';renderAll(note);roleCard();
+  },20);
+}
+$('#gen').onclick=()=>generate(SEED);
+$('#another').onclick=()=>{SEED++;generate(SEED);};
+$('#unlock').onclick=()=>{LOCKS.clear();save();renderGrid();};
+
+/* teacher leave: re-plan only what is needed */
+function lessonsOf(M,st,filter){const out=[];M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const v=st.grid[bi*M.S+s];if(v>=0&&filter(bi,s,v))out.push({k:`${b.id}|${M.key(s)}|${jKey(b.J[v])}`});}});return out;}
+function flashChanged(before){if(!SOL.ok)return;const {M,st}=SOL;
+  document.querySelectorAll('#gridB td.les').forEach(td=>{const b=+td.dataset.b,s=+td.dataset.s,J=lessonAt(M,st,b,s);if(!before.has(`${M.B[b].id}|${M.key(s)}|${jKey(J)}`)){td.style.outline='3px dashed #CB3438';td.style.outlineOffset='-3px';}});}
+
+/* replay the order in which the solver filled the board */
+let replayTimer=null;
+$('#replay').onclick=()=>{
+  if(!SOL||!SOL.ok)return;clearInterval(replayTimer);
+  const {M}=SOL,steps=SOL.ctx.path.filter(x=>x.v>=0),shown=new Set();
+  renderGrid(shown);let i=0;
+  const col={given:'#0D2A62',single:'#1E9E5A',hidden:'#2F6FE0',guess:'#F29F05'};
+  $('#msg').innerHTML='Replaying: <span style="color:#1E9E5A">■ only option</span> <span style="color:#2F6FE0">■ hidden single</span> <span style="color:#F29F05">■ guess</span> <span style="color:#0D2A62">■ given</span>';
+  replayTimer=setInterval(()=>{
+    for(let n=0;n<3&&i<steps.length;n++,i++){const x=steps[i];
+      const td=document.querySelector(`#gridB td[data-b="${x.b}"][data-s="${x.s}"]`);if(!td)continue;
+      const J=M.B[x.b].J[x.v];td.className='les flash'+(x.s%M.P===0?' dstart':'');td.style.background=col[x.why]||'#555';td.innerHTML=`${J.sub[0]}<small>${initials(M.T[J.t].name)}</small>`;}
+    if(i>=steps.length){clearInterval(replayTimer);setTimeout(()=>{renderGrid();$('#msg').textContent=`Replay done: ${steps.length} lectures placed in this order, then ${SOL.swaps} polish swaps gave the final board.`;},900);}
+  },30);
+};
+$('#csv').onclick=()=>{
+  if(!SOL||!SOL.ok)return;const {M,st}=SOL,rows=[['batch','centre','day','period','start','end','subject','teacher']];
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const J=lessonAt(M,st,bi,s);if(!J)continue;const p=DATA.periods[s%M.P];rows.push([b.name,M.C[b.c].name,DATA.days[Math.floor(s/M.P)],p.n,p.s,p.e,J.sub,M.T[J.t].name]);}});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='timetable.csv';a.click();
+};
+
+/* ======================= rooms by class strength ======================= */
+function groupsAt(M,st,c,s){const g=new Map();M.B.forEach((b,bi)=>{if(b.c!==c)return;const v=st.grid[bi*M.S+s];if(v<0)return;const J=b.J[v],k=J.cg||('b'+bi);
+  if(!g.has(k))g.set(k,{k,str:J.cg?M.CG[J.cg].str:b.str,bs:[]});g.get(k).bs.push(bi);});return[...g.values()];}
+function roomsFit(M,c,strs){const caps=M.C[c].caps;if(strs.length>caps.length)return false;if(!R.roomCap)return true;const s=[...strs].sort((a,b)=>b-a);return s.every((x,i)=>x<=caps[i]);}
+/* biggest class first, each into the smallest free room that holds it */
+function assignRooms(M,st,c,s){const gs=groupsAt(M,st,c,s).sort((a,b)=>b.str-a.str),free=[...(M.C[c].roomList||[])].sort((a,b)=>a.cap-b.cap),out={};
+  gs.forEach(g=>{let i=R.roomCap?free.findIndex(r=>r.cap>=g.str):0;if(i<0)i=free.length-1;const r=i>=0?free.splice(i,1)[0]:null;g.bs.forEach(bi=>out[bi]=r?{name:r.name,cap:r.cap,str:g.str}:null);});return out;}
+function roomOf(M,st,b,s){if(st.grid[b*M.S+s]<0)return null;return assignRooms(M,st,M.B[b].c,s)[b]||null;}
+
+/* ======================= clashes ======================= */
+function clashCells(M,st){
+  const out=new Map(),add=(b,s,m,sev='bad')=>{const k=b*M.S+s;if(!out.has(k))out.set(k,[]);if(!out.get(k).some(x=>x.m===m))out.get(k).push({m,sev});};
+  const at=teacherAt(M,st),tDay=new Map(),subDay=new Map(),cs=new Set();
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const x=st.grid[bi*M.S+s];if(x<0)continue;const J=b.J[x],T=M.T[J.t],d=Math.floor(s/M.P),k=M.key(s);
+    if(R.off&&T.offS.has(k))add(bi,s,`${T.name} is unavailable: ${(T.offWhy||{})[k]||'marked off'} (H4)`);
+    if(R.window&&!b.periods.includes(DATA.periods[s%M.P].n))add(bi,s,`Outside ${b.name}'s time window (H5)`);
+    cs.add(b.c+'|'+s);
+    const dk=J.t+'|'+d;if(!tDay.has(dk))tDay.set(dk,new Map());tDay.get(dk).set(s,(tDay.get(dk).get(s)||[]).concat([bi]));
+    const sk=bi+'|'+J.sub+'|'+d;subDay.set(sk,(subDay.get(sk)||[]).concat([s]));}});
+  at.forEach((bs,k)=>{const t=Math.floor(k/M.S),s=k%M.S,grp=new Map();bs.forEach(bi=>{const J=M.B[bi].J[st.grid[bi*M.S+s]],g=J.cg||('b'+bi);if(!grp.has(g))grp.set(g,[]);grp.get(g).push(bi);});
+    if(grp.size>1)bs.forEach(bi=>add(bi,s,`${M.T[t].name} is booked in two places: ${[...grp.values()].map(l=>l.map(x=>M.B[x].name).join('+')).join(' and ')} (H1)`));});
+  if(R.rooms)cs.forEach(k=>{const [c,s]=k.split('|').map(Number),gs=groupsAt(M,st,c,s);if(!roomsFit(M,c,gs.map(g=>g.str))){
+    const m=gs.length>M.C[c].caps.length?`${gs.length} classes at ${M.C[c].name}, only ${M.C[c].caps.length} rooms (H6)`:`No room at ${M.C[c].name} big enough: classes of ${gs.map(g=>g.str).sort((a,b)=>b-a).join(', ')} for rooms of ${M.C[c].caps.join(', ')} (H6)`;
+    gs.forEach(g=>g.bs.forEach(bi=>add(bi,s,m)));}});
+  if(R.maxDay)tDay.forEach((L,k)=>{const t=+k.split('|')[0];if(L.size>M.T[t].maxDay)L.forEach((bs,s)=>bs.forEach(bi=>add(bi,s,`${M.T[t].name} has ${L.size} lectures this day, limit ${M.T[t].maxDay} (H7)`)));});
+  if(R.perDayOn)subDay.forEach((L,k)=>{const [bi,sub]=k.split('|');if(L.length>R.perDay)L.forEach(s=>add(+bi,s,`${sub} ${L.length} times this day (H9)`));});
+  if(R.travel){const sev=R.travelMode==='enforce'?'bad':'warn';
+    M.T.forEach((T,ti)=>{for(let d=0;d<M.D;d++){const L=[];for(let p=0;p<M.P;p++){const bs=at.get(ti*M.S+d*M.P+p);if(bs)bs.forEach(bi=>L.push([p,bi]));}
+      for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++){const [pa,ba]=L[a],[pc,bc]=L[c],ca=M.B[ba].c,cc=M.B[bc].c;if(ca===cc||pa===pc)continue;
+        const endA=M.pr[pa].b,startB=M.pr[pc].a,gap=startB-endA,need=travelMin(M,ca,cc,ti,endA,startB);
+        if(gap<need){const m=`${T.name}: ${gap} min to get from ${M.C[ca].name} to ${M.C[cc].name}, needs ${need} (H8)`;add(ba,d*M.P+pa,m,sev);add(bc,d*M.P+pc,m,sev);}}}});}
+  return out;
+}
+function renderClashBar(M,CL){
+  const all=[...CL],bad=all.filter(([,l])=>l.some(x=>x.sev==='bad')),warn=all.filter(([,l])=>l.every(x=>x.sev==='warn'));
+  const fmt=([k,l])=>{const b=Math.floor(k/M.S),s=k%M.S;return`<li><b>${esc(M.B[b].name)} · ${M.key(s)}</b>: ${l.map(x=>esc(x.m)).join('; ')}</li>`;};
+  let h='';
+  if(!bad.length&&!warn.length)h='<div class="bar ok">✓ No clashes: every hard rule holds for every lecture.</div>';
+  else{if(bad.length)h+=`<div class="bar bad"><b>⚠ ${bad.length} lecture(s) clash.</b> They are marked red on the board.<ul>${bad.slice(0,8).map(fmt).join('')}${bad.length>8?'<li>…</li>':''}</ul></div>`;
+    if(warn.length)h+=`<div class="bar warn"><b>${warn.length} lecture(s) with tight travel</b> (the travel rule is set to warn only).<ul>${warn.slice(0,6).map(fmt).join('')}</ul></div>`;}
+  $('#clashBar').innerHTML=h;$('#fixClash').hidden=!bad.length||!canEdit();
+}
+function cellClick(b,s){
+  if(!SOL||!SOL.ok||!canEdit())return;const {M,st}=SOL,J=lessonAt(M,st,b,s);
+  if($('#clickMode').value==='lock'){if(!J)return;const k=`${M.B[b].id}|${M.key(s)}|${jKey(J)}`;LOCKS.has(k)?LOCKS.delete(k):LOCKS.add(k);save();renderGrid();return;}
+  if(!SELCELL){if(!J)return;SELCELL={b,s};renderGrid();$('#msg').textContent=`Selected ${M.B[b].name} ${J.sub} on ${M.key(s)}. Click the new slot in the same row.`;return;}
+  if(SELCELL.b!==b){SELCELL=J?{b,s}:null;renderGrid();return;}
+  if(SELCELL.s===s){SELCELL=null;renderGrid();$('#msg').textContent='';return;}
+  const s1=SELCELL.s;SELCELL=null;manualMove(b,s1,s);
+}
+function rebuild(M,st){
+  st.rem=M.B.map(b=>b.J.map(j=>j.n));st.tBusy.fill(-1);st.tDay.fill(0);st.rooms.fill(0);st.sub.forEach(a=>a.fill(0));const seen=new Set();
+  M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const v=st.grid[bi*M.S+s];if(v<0)continue;const J=b.J[v],d=Math.floor(s/M.P);st.rem[bi][v]--;st.sub[bi][J.si*M.D+d]++;
+    const g=(J.cg||('b'+bi))+'|'+s;if(seen.has(g))continue;seen.add(g);st.tBusy[J.t*M.S+s]=bi;st.tDay[J.t*M.D+d]++;st.rooms[b.c*M.S+s]++;}});
+}
+function manualMove(b,s1,s2){
+  const {M,st}=SOL,v1=st.grid[b*M.S+s1],J1=M.B[b].J[v1];
+  /* a combined lecture moves in every batch of the group */
+  const rows=J1.cg?M.CG[J1.cg].members.map(x=>x[0]):[b];
+  const bad=rows.find(r=>!M.B[r].allowed[s2]);if(bad!=null){$('#msg').textContent=`${M.B[bad].name} has no lectures at ${M.key(s2)} (time window).`;renderGrid();return;}
+  rows.forEach(r=>{const a=st.grid[r*M.S+s1],c=st.grid[r*M.S+s2];
+    const ka=a>=0?`${M.B[r].id}|${M.key(s1)}|${jKey(M.B[r].J[a])}`:null,kc=c>=0?`${M.B[r].id}|${M.key(s2)}|${jKey(M.B[r].J[c])}`:null;
+    const la=ka&&LOCKS.delete(ka),lc=kc&&LOCKS.delete(kc);
+    st.grid[r*M.S+s1]=c;st.grid[r*M.S+s2]=a;
+    if(la)LOCKS.add(`${M.B[r].id}|${M.key(s2)}|${jKey(M.B[r].J[a])}`);if(lc)LOCKS.add(`${M.B[r].id}|${M.key(s1)}|${jKey(M.B[r].J[c])}`);});
+  rebuild(M,st);save();
+  const n=[...clashCells(M,st).values()].filter(l=>l.some(x=>x.sev==='bad')).length;
+  renderAll(`Moved ${rows.map(r=>M.B[r].name).join(' + ')} ${J1.sub} from ${M.key(s1)} to ${M.key(s2)}. ${n?n+' lecture(s) now clash: see the red marks, or press Fix clashes.':'No clash.'}`);
+}
+$('#fixClash').onclick=()=>{
+  const {M,st}=SOL,CL=clashCells(M,st),badK=new Set([...CL].filter(([,l])=>l.some(x=>x.sev==='bad')).map(([k])=>k));
+  const before=new Set(lessonsOf(M,st,()=>true).map(x=>x.k));
+  badK.forEach(k=>{const b=Math.floor(k/M.S),s=k%M.S,J=lessonAt(M,st,b,s);if(J)LOCKS.delete(`${M.B[b].id}|${M.key(s)}|${jKey(J)}`);});
+  const keep=lessonsOf(M,st,(bi,s)=>!badK.has(bi*M.S+s));
+  let res=solveR({seed:SEED,keep,iters:0},1500),scope='only the clashing lectures';
+  if(!res.ok){res=solveR({seed:SEED});scope='the full timetable';}
+  if(res.ok){SOL=res;const moved=lessonsOf(res.M,res.st,()=>true).map(x=>x.k).filter(x=>!before.has(x)).length;renderAll(`Clashes fixed by re-planning ${scope}: ${moved} lecture(s) moved.`);flashChanged(before);}
+  else renderAll('Could not fix the clashes: '+res.why);
+};
+
+/* ======================= re-plan after a teacher becomes unavailable ======================= */
+function replan(ti,slots){
+  const {M,st}=SOL;const hit=slots.filter(s=>st.tBusy[ti*M.S+s]>=0);
+  if(!hit.length){SOL.M=model();return{msg:'no lecture was in those slots, nothing moved.'};}
+  const days=new Set(hit.map(s=>Math.floor(s/M.P))),affB=new Set();
+  hit.forEach(s=>M.B.forEach((b,bi)=>{const v=st.grid[bi*M.S+s];if(v>=0&&b.J[v].t===ti)affB.add(bi);}));
+  const dayB=new Set();days.forEach(d=>{for(let p=0;p<M.P;p++)M.B.forEach((b,bi)=>{const v=st.grid[bi*M.S+d*M.P+p];if(v>=0&&b.J[v].t===ti)dayB.add(bi);});});
+  hit.forEach(s=>affB.forEach(b=>{for(const k2 of [...LOCKS])if(k2.startsWith(M.B[b].id+'|'+M.key(s)+'|'))LOCKS.delete(k2);}));
+  const before=new Set(lessonsOf(M,st,()=>true).map(x=>x.k)),dd=ss=>days.has(Math.floor(ss/M.P));
+  const levels=[['the same day for the affected batch',lessonsOf(M,st,(bi,ss)=>!(affB.has(bi)&&dd(ss)))],
+    ["the same day for the teacher's batches",lessonsOf(M,st,(bi,ss)=>!(dayB.has(bi)&&dd(ss)))],
+    ['the whole week of the affected batch',lessonsOf(M,st,bi=>!affB.has(bi))],
+    ["the whole week of the teacher's batches",lessonsOf(M,st,bi=>!M.B[bi].J.some(j=>j.t===ti))],
+    ['the full timetable',[]]];
+  for(const [scope,keep] of levels){const full=scope==='the full timetable';
+    const res=solveR({seed:SEED,keep,iters:full?25000:0},full?5000:800);
+    if(res.ok){const moved=lessonsOf(res.M,res.st,()=>true).map(x=>x.k).filter(x=>!before.has(x)).length;SOL=res;return{ok:true,msg:`re-planned ${scope}, ${moved} lecture(s) moved.`,before};}}
+  SOL.M=model();return{ok:false,msg:'no timetable fits, so the affected lectures show as clashes on the board.'};
+}
+function toggleOff(ti,s){
+  if(!SOL||!SOL.ok)return;
+  const {M}=SOL,T=DATA.teachers[ti],k=M.key(s),off=new Set(T.off||[]);T.offWhy=T.offWhy||{};
+  if(off.has(k)){off.delete(k);delete T.offWhy[k];T.off=[...off];save();renderData();SOL.M=model();renderAll(`${T.name} available again on ${k}. Generate to use the freed slot.`);return;}
+  off.add(k);T.off=[...off];T.offWhy[k]='Marked unavailable by '+roleName();save();renderData();
+  const r=replan(ti,[s]);renderAll(`${T.name} unavailable on ${k}: ${r.msg}`);if(r.before)flashChanged(r.before);
+}
+
+/* ======================= roles ======================= */
+let ROLE=store.get('ttRole')||'sa',CURTAB='tt';
+const myT=()=>ROLE.startsWith('t:')?ROLE.slice(2):null,myStudent=()=>ROLE.startsWith('s:')?ROLE.slice(2):null,myParent=()=>ROLE.startsWith('p:')?ROLE.slice(2):null;
+const canEdit=()=>ROLE==='sa'||ROLE==='ca';
+const canEditTravel=()=>ROLE==='sa'||(ROLE==='ca'&&R.travelEdit==='both');
+function roleName(){if(ROLE==='sa')return'Super Admin';if(ROLE==='ca')return'Centre Admin';const t=myT(),s=myStudent(),p=myParent();
+  if(t)return(DATA.teachers.find(x=>x.id===t)||{}).name||t;if(s)return(DATA.students.find(x=>x.id===s)||{}).name||s;if(p)return(DATA.parents.find(x=>x.id===p)||{}).name||p;return ROLE;}
+function myStudentBatches(){const s=myStudent(),p=myParent();if(s)return[DATA.students.find(x=>x.id===s).batch];if(p)return[...new Set(DATA.parents.find(x=>x.id===p).wards.map(w=>DATA.students.find(x=>x.id===w).batch))];return null;}
+function renderRoles(){
+  $('#roleSel').innerHTML=`<option value="sa">Super Admin</option><option value="ca">Centre Admin</option><optgroup label="Teacher">${DATA.teachers.map(t=>`<option value="t:${t.id}">${esc(t.name)}</option>`).join('')}</optgroup><optgroup label="Student">${activeStudents().map(s=>`<option value="s:${s.id}">${esc(s.name)} · ${esc((DATA.batches.find(b=>b.id===s.batch)||{}).name||'')}</option>`).join('')}</optgroup><optgroup label="Parent">${DATA.parents.map(p=>`<option value="p:${p.id}">${esc(p.name)} · ${p.wards.map(w=>esc(((DATA.students.find(x=>x.id===w)||{}).name||'').split(' ')[0])).join(', ')}</option>`).join('')}</optgroup>`;
+  if(![...$('#roleSel').options].some(o=>o.value===ROLE))ROLE='sa';$('#roleSel').value=ROLE;
+}
+$('#roleSel').onchange=()=>{ROLE=$('#roleSel').value;store.set('ttRole',ROLE);EFORM=null;EMSG='';applyRole(true);};
+function roleCard(){if(!SOL||!SOL.ok)return;const t=myT(),bs=myStudentBatches();
+  if(t)$('#cardSel').value='t'+SOL.M.T.findIndex(x=>x.id===t);else if(bs)$('#cardSel').value='b'+SOL.M.B.findIndex(b=>b.id===bs[0]);renderCard();}
+function applyRole(goHome){
+  const ed=canEdit(),k=roleKind(),tabs=allowedTabs(),nav=$('nav');SELCELL=null;
+  ['#gen','#another','#unlock','#modeWrap','#replay'].forEach(x=>$(x).hidden=!ed);
+  document.querySelectorAll('nav button').forEach(b=>{b.hidden=!tabs.includes(b.dataset.t);b.textContent=(TAB_LABEL[k]||{})[b.dataset.t]||b.dataset.label;});
+  tabs.forEach(t=>nav.appendChild(nav.querySelector(`[data-t="${t}"]`)));
+  if(goHome||!tabs.includes(CURTAB))showTab(k==='admin'?'tt':tabs[0]);
+  renderAll();roleCard();renderSettings();
+}
+
+/* ======================= leave ======================= */
+const REASONS=[
+  {id:'planned',name:'Planned leave',notice:'3 days before',appr:'ca'},
+  {id:'sick',name:'Sick leave',notice:'same day, before 07:00 / 12:00',appr:'auto'},
+  {id:'emergency',name:'Emergency',notice:'any time',appr:'auto'},
+  {id:'half',name:'Half day / early leave',notice:'2 hours before',appr:'ca'},
+  {id:'school',name:'School or college duty',notice:'1 week',appr:'ca'},
+  {id:'exam',name:'Exam or invigilation duty',notice:'2 weeks',appr:'sa'},
+  {id:'training',name:'Training or workshop',notice:'2 weeks',appr:'sa'},
+  {id:'paper',name:'Paper setting or checking',notice:'1 week',appr:'ca'},
+  {id:'other',name:'Other (note required)',notice:'3 days before',appr:'ca'}];
+const reasonOf=id=>REASONS.find(r=>r.id===id)||REASONS[0];
+const apprOf=id=>(R.appr&&R.appr[id])||reasonOf(id).appr;
+const needsSA=lv=>apprOf(lv.reason)==='sa'||lv.days.length>(+R.longLeave||3);
+const canApprove=lv=>ROLE==='sa'||(ROLE==='ca'&&!needsSA(lv));
+const apprLabel=a=>a==='auto'?'Applies at once, Centre Admin reviews':a==='sa'?'Super Admin':'Centre Admin';
+const nowStr=()=>new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+function slotsOfLeave(lv,M){const a=DATA.periods.findIndex(p=>p.n===lv.from),b=DATA.periods.findIndex(p=>p.n===lv.to),out=[];
+  lv.days.forEach(d=>{const di=DATA.days.indexOf(d);if(di<0)return;for(let p=Math.min(a,b);p<=Math.max(a,b);p++)out.push(di*M.P+p);});return out;}
+function affectedOf(lv){if(!SOL||!SOL.ok)return null;const {M,st}=SOL,ti=DATA.teachers.findIndex(t=>t.id===lv.t);
+  return slotsOfLeave(lv,M).filter(s=>st.tBusy[ti*M.S+s]>=0).map(s=>{const b=st.tBusy[ti*M.S+s],J=M.B[b].J[st.grid[b*M.S+s]];return`${M.key(s)} ${J.cg?M.CG[J.cg].name:M.B[b].name}`;});}
+let LFORM={t:'T1',reason:'planned',days:['Wed'],from:'P4',to:'P6',note:''};
+function renderLeave(){
+  const me=myT();if(me)LFORM.t=me;
+  const per=DATA.periods.map(p=>`<option value="${p.n}">${p.n} ${p.s}</option>`).join(''),aff=affectedOf(LFORM),ap=apprOf(LFORM.reason);
+  $('#leaveForm').innerHTML=(canEdit()?`<p class="note">As an admin you can record leave for any teacher; teachers use the same form from their own login.</p>`:'')+`
+    <div class="row" style="margin-bottom:8px">${me?`<b>${esc(roleName())}</b>`:`<label>Teacher <select id="lfT">${DATA.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>`}
+      <label>Reason <select id="lfR">${REASONS.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></label></div>
+    <div class="days row" style="margin-bottom:8px">Days: ${DATA.days.map(d=>`<label><input type="checkbox" data-ld="${d}" ${LFORM.days.includes(d)?'checked':''}> ${d}</label>`).join('')}</div>
+    <div class="row" style="margin-bottom:8px"><label>From <select id="lfF">${per}</select></label><label>to <select id="lfTo">${per}</select></label><button class="btn ghost" id="lfAll" type="button">Whole day</button></div>
+    <div class="row" style="margin-bottom:8px"><input type="text" id="lfN" placeholder="Note (required for Other)" style="flex:1"></div>
+    <p class="note">${aff==null?'Generate a timetable to see which lectures this affects.':aff.length?`<b>${aff.length} lecture(s) affected:</b> ${aff.map(esc).join(', ')}`:'No lectures in these slots.'}</p>
+    <p class="note">${ap==='auto'?'This reason applies at once; the Centre Admin reviews it afterwards.':needsSA(LFORM)?'Needs Super Admin approval.':'Goes to the Centre Admin for approval.'} The timetable changes only when the leave is approved.</p>
+    <button class="btn" id="lfSend">Send request</button> <span class="note" id="lfMsg"></span>`;
+  if(!me)$('#lfT').value=LFORM.t;$('#lfR').value=LFORM.reason;$('#lfF').value=LFORM.from;$('#lfTo').value=LFORM.to;$('#lfN').value=LFORM.note;
+  const upd=()=>{if(!me)LFORM.t=$('#lfT').value;LFORM.reason=$('#lfR').value;LFORM.from=$('#lfF').value;LFORM.to=$('#lfTo').value;LFORM.note=$('#lfN').value;LFORM.days=[...document.querySelectorAll('[data-ld]')].filter(i=>i.checked).map(i=>i.dataset.ld);};
+  ['#lfR','#lfF','#lfTo'].concat(me?[]:['#lfT']).forEach(s=>$(s).onchange=()=>{upd();renderLeave();});
+  document.querySelectorAll('[data-ld]').forEach(i=>i.onchange=()=>{upd();renderLeave();});
+  $('#lfN').oninput=()=>{LFORM.note=$('#lfN').value;};
+  $('#lfAll').onclick=()=>{LFORM.from=DATA.periods[0].n;LFORM.to=DATA.periods.at(-1).n;renderLeave();};
+  $('#lfSend').onclick=()=>{upd();if(!LFORM.days.length){$('#lfMsg').textContent='Pick at least one day.';return;}
+    if(LFORM.reason==='other'&&LFORM.note.trim().length<3){$('#lfMsg').textContent='Write a note for "Other".';return;}
+    const lv={...LFORM,days:[...LFORM.days],id:'L'+(DATA.leaves.length+1),status:'pending',created:nowStr(),from0:roleName()};DATA.leaves.unshift(lv);LFORM.note='';
+    if(apprOf(lv.reason)==='auto')approveLeave(lv.id,true);else{save();renderLeave();$('#msg').textContent=`Leave ${lv.id} sent for approval.`;}};
+  $('#leaveReasons').innerHTML=`<table class="list"><tr><th>Reason</th><th>Notice</th><th>Approved by</th></tr>${REASONS.map(r=>`<tr><td>${r.name}</td><td>${r.notice}</td><td>${apprLabel(apprOf(r.id))}</td></tr>`).join('')}<tr><td colspan="3" class="note">Leave longer than ${+R.longLeave||3} days needs the Super Admin. The Super Admin can change who approves each reason in Settings → Choices. Students and parents see only the changed lectures, never the reason.</td></tr></table>`;
+  const list=DATA.leaves.filter(lv=>!me||lv.t===me),tag={pending:'t-warn',approved:'t-ok',rejected:'t-bad'};
+  $('#leaveListTitle').textContent=me?'My leave requests':`Leave requests (${list.filter(l=>l.status==='pending').length} waiting)`;
+  $('#leaveList').innerHTML=list.length?`<table class="list"><tr><th>#</th><th>Teacher</th><th>Reason</th><th>When</th><th>Lectures affected</th><th>Status</th><th>Action</th></tr>${list.map(lv=>{
+    const T=DATA.teachers.find(t=>t.id===lv.t),af=lv.status==='pending'?affectedOf(lv):null;let act='';
+    if(lv.status==='pending'){if(canApprove(lv))act=`<button class="btn" data-ap="${lv.id}">Approve</button> <input type="text" data-rw="${lv.id}" placeholder="Reason to reject" style="min-width:140px"> <button class="btn ghost" data-rj="${lv.id}">Reject</button>`;
+      else if(canEdit())act='<span class="note">Needs Super Admin</span>';
+      if(me===lv.t)act+=` <button class="btn ghost" data-cn="${lv.id}">Cancel</button>`;}
+    else if(lv.status==='approved'&&canApprove(lv))act=`<button class="btn ghost" data-rv="${lv.id}">Revoke</button>`;
+    return`<tr><td>${lv.id}</td><td>${esc(T?T.name:lv.t)}</td><td>${esc(reasonOf(lv.reason).name)}${lv.note?`<br><span class="note">${esc(lv.note)}</span>`:''}</td><td>${lv.days.join(', ')}<br><span class="note">${lv.from}–${lv.to} · sent ${esc(lv.created)}</span></td>
+      <td>${af?(af.length?af.length+': '+af.map(esc).join(', '):'none'):`<span class="note">${esc(lv.result||'')}</span>`}</td>
+      <td><span class="tag ${tag[lv.status]||''}">${lv.status}${lv.auto?' (auto)':''}</span>${lv.decided?`<br><span class="note">${esc(lv.decided)}</span>`:''}${lv.rejectWhy?`<br><span class="note">Why: ${esc(lv.rejectWhy)}</span>`:''}</td><td>${act}</td></tr>`;}).join('')}</table>`:'<p class="muted">No leave requests yet.</p>';
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>approveLeave(b.dataset.ap));
+  document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{const inp=document.querySelector(`[data-rw="${b.dataset.rj}"]`),w=inp.value.trim();if(w.length<3){inp.placeholder='Write why first';inp.focus();return;}rejectLeave(b.dataset.rj,w);});
+  document.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{const lv=DATA.leaves.find(x=>x.id===b.dataset.cn);lv.status='cancelled';lv.decided='Cancelled by the teacher · '+nowStr();save();renderLeave();});
+  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>revokeLeave(b.dataset.rv));
+}
+function approveLeave(id,auto){
+  const lv=DATA.leaves.find(x=>x.id===id);if(!lv||(!auto&&!canApprove(lv)))return;
+  const ti=DATA.teachers.findIndex(t=>t.id===lv.t),T=DATA.teachers[ti],M=model(),slots=slotsOfLeave(lv,M),rn=reasonOf(lv.reason).name;
+  T.offWhy=T.offWhy||{};const off=new Set(T.off||[]);slots.forEach(s=>{const k=M.key(s);if(!off.has(k)){off.add(k);T.offWhy[k]=`${rn} · leave ${lv.id}`;}});T.off=[...off];
+  lv.status='approved';lv.auto=!!auto;lv.decided=(auto?'Applied at once, for review':'Approved by '+roleName())+' · '+nowStr();
+  let r={msg:'no timetable yet; the slots are blocked for the next one.'};
+  if(SOL&&SOL.ok)r=replan(ti,slots);
+  lv.result='Timetable: '+r.msg;save();renderData();renderAll(`Leave ${lv.id} (${T.name}, ${rn}) approved: ${r.msg}`);if(r.before)flashChanged(r.before);
+}
+function rejectLeave(id,why){const lv=DATA.leaves.find(x=>x.id===id);if(!lv||!canApprove(lv))return;lv.status='rejected';lv.rejectWhy=why;lv.decided='Rejected by '+roleName()+' · '+nowStr();lv.result='Timetable unchanged.';save();renderLeave();$('#msg').textContent=`Leave ${id} rejected; the timetable does not change.`;}
+function revokeLeave(id){const lv=DATA.leaves.find(x=>x.id===id);if(!lv)return;const T=DATA.teachers.find(t=>t.id===lv.t);
+  const keys=Object.keys(T.offWhy||{}).filter(k=>T.offWhy[k].endsWith('leave '+lv.id));T.off=(T.off||[]).filter(k=>!keys.includes(k));keys.forEach(k=>delete T.offWhy[k]);
+  lv.status='revoked';lv.decided='Revoked by '+roleName()+' · '+nowStr();lv.result='Slots free again; generate to use them.';save();renderData();if(SOL&&SOL.ok)SOL.M=model();renderAll(`Leave ${id} revoked: ${T.name} is available again in those slots.`);}
+
+/* ======================= topics covered ======================= */
+const SYL={Physics:['Units and measurement','Kinematics','Laws of motion','Work, energy and power','Rotational motion','Gravitation','Thermodynamics','Oscillations and waves','Electrostatics','Current electricity','Magnetism','Optics','Modern physics'],
+  Chemistry:['Mole concept','Atomic structure','Chemical bonding','Thermodynamics','Equilibrium','Redox reactions','Periodic table','s- and p-block','General organic chemistry','Hydrocarbons','Solutions','Electrochemistry','Coordination compounds'],
+  Maths:['Sets and relations','Quadratic equations','Sequences and series','Trigonometry','Straight lines','Circles','Conic sections','Limits and continuity','Differentiation','Integration','Vectors and 3D','Probability','Matrices and determinants'],
+  Biology:['Cell structure','Biomolecules','Cell division','Plant physiology','Human physiology','Genetics','Evolution','Ecology','Reproduction','Biotechnology'],
+  Science:['Matter','Atoms and molecules','Motion','Force and laws of motion','Gravitation','Sound','Life processes','Light','Electricity','Chemical reactions']};
+function nowSlot(M){if($('#asOf').value==='end')return M.S;const n=new Date(),d=(n.getDay()+6)%7;if(d>=M.D)return M.S;const m=n.getHours()*60+n.getMinutes();let p=0;while(p<M.P&&M.pr[p].b<=m)p++;return d*M.P+p;}
+function lectures(M,st){const out=[];M.B.forEach((b,bi)=>{for(let s=0;s<M.S;s++){const J=lessonAt(M,st,bi,s);if(J)out.push({bi,s,J,k:`${b.id}|${M.key(s)}|${jKey(J)}`});}});return out.sort((a,b)=>a.s-b.s||a.bi-b.bi);}
+function slotLabel(M,s){const p=DATA.periods[s%M.P];return`${DATA.days[Math.floor(s/M.P)]} ${p.n} <span class="note">${p.s}</span>`;}
+function renderTopics(){
+  const me=myT(),lb=myStudentBatches();
+  if(!SOL||!SOL.ok){$('#topicsView').innerHTML='<p class="muted">Generate a timetable first (Timetable tab).</p>';$('#topicsKpi').innerHTML='';return;}
+  const {M,st}=SOL,ns=nowSlot(M),fsel=$('#topicFilter'),cur=fsel.value;
+  if(me)fsel.hidden=true;else{fsel.hidden=false;const ids=lb||M.B.map(b=>b.id);fsel.innerHTML=(lb?'':'<option value="all">All batches</option>')+ids.map(id=>`<option value="${id}">${esc(M.B.find(b=>b.id===id).name)}</option>`).join('');if([...fsel.options].some(o=>o.value===cur))fsel.value=cur;}
+  let rows=lectures(M,st);
+  if(me)rows=rows.filter(r=>M.T[r.J.t].id===me);else if(fsel.value!=='all')rows=rows.filter(r=>M.B[r.bi].id===fsel.value);
+  const past=rows.filter(r=>r.s<ns),done=past.filter(r=>DATA.topics[r.k]),due=past.filter(r=>!DATA.topics[r.k]);
+  $('#topicsTitle').textContent=me?'My lectures: topics covered':'Topics covered';
+  $('#topicsHelp').textContent=me?'After each lecture, pick the chapter and write the topic you covered, the same day. A substitute fills it for lectures they took. Students and parents see it on the weekly card.':lb?'What was taught in each lecture, written by the teacher after class.':'Every lecture taken needs its topic by the end of the day. Missing ones show as "topic due" here and to the teacher.';
+  $('#topicsKpi').innerHTML=`<div><b>${done.length}</b><span>topic(s) filled</span></div><div><b style="color:var(--bad)">${due.length}</b><span>topic(s) due</span></div><div><b>${rows.length-past.length}</b><span>lecture(s) to come</span></div>`;
+  $('#topicsView').innerHTML=rows.length?`<table class="list"><tr><th>When</th><th>Batch</th><th>Subject</th><th>Teacher</th><th>Chapter and topic covered</th><th>Status</th></tr>${rows.map(r=>{const b=M.B[r.bi],tp=DATA.topics[r.k],isPast=r.s<ns,mine=me&&M.T[r.J.t].id===me;
+    const cell=mine&&isPast?`<div class="row" style="gap:6px"><select data-tc="${r.k}">${(SYL[r.J.sub]||['General']).map(c=>`<option ${tp&&tp.ch===c?'selected':''}>${c}</option>`).join('')}</select><input type="text" data-tt="${r.k}" value="${tp?esc(tp.topic):''}" placeholder="e.g. Projectile motion: range and height"><button class="btn ghost" data-ts="${r.k}">Save</button></div>`
+      :tp?`<b>${esc(tp.ch)}</b> – ${esc(tp.topic)}<br><span class="note">by ${esc(tp.by)}, ${esc(tp.at)}</span>`:isPast?'<span class="note">not filled yet</span>':'<span class="note">after the lecture</span>';
+    const stt=tp?'<span class="tag t-ok">filled</span>':isPast?'<span class="tag t-bad">topic due</span>':'<span class="tag">upcoming</span>';
+    return`<tr><td>${slotLabel(M,r.s)}</td><td>${esc(r.J.cg?M.CG[r.J.cg].name:b.name)}<br><span class="note">${esc(M.C[b.c].name)}</span></td><td><span class="chip" style="background:${subColor(r.J.sub)}"></span>${r.J.sub}</td><td>${esc(M.T[r.J.t].name)}</td><td>${cell}</td><td>${stt}</td></tr>`;}).join('')}</table>`:'<p class="muted">No lectures to show.</p>';
+  document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts,inp=document.querySelector(`[data-tt="${CSS.escape(k)}"]`),t=inp.value.trim(),ch=document.querySelector(`[data-tc="${CSS.escape(k)}"]`).value;
+    if(t.length<3){inp.placeholder='Write the topic first';inp.focus();return;}
+    /* a combined lecture: one entry fills every batch of the group */
+    const [bid,sk,jk]=k.split('|'),cg=jk.includes('+')?jk.split('+')[1]:null,keys=cg?SOL.M.CG[cg].members.map(([mb])=>`${SOL.M.B[mb].id}|${sk}|${jk}`):[k];
+    keys.forEach(x=>DATA.topics[x]={ch,topic:t,by:roleName(),at:nowStr()});save();renderTopics();renderCard();});
+}
+$('#topicFilter').onchange=renderTopics;$('#asOf').onchange=()=>{renderTopics();renderHW();};
+
+/* ======================= homework tracker: the student's own list and day plan ======================= */
+const EST=[15,30,45,60,90,120,180];
+const todayIdx=()=>(new Date().getDay()+6)%7; /* Mon=0 … Sat=5, Sun=6 */
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+const estL=e=>e<60?e+' min':(e/60)+' h';
+function planOf(sid){DATA.plan=DATA.plan||{};if(!DATA.plan[sid])DATA.plan[sid]={items:[],prefs:{school:true,schoolFrom:'07:30',schoolTo:'13:30',dayStart:'06:00',dayEnd:'22:00',travel:20,brk:10},plans:{}};return DATA.plan[sid];}
+function batchLectures(bid,d){if(!SOL||!SOL.ok)return[];const M=SOL.M,st=SOL.st,bi=M.B.findIndex(b=>b.id===bid);if(bi<0||d>=M.D)return[];const out=[];
+  for(let p=0;p<M.P;p++){const J=lessonAt(M,st,bi,d*M.P+p);if(J)out.push({sub:J.sub,a:M.pr[p].a,b:M.pr[p].b});}return out;}
+function nextLectureDay(bid,sub,from){const D=DATA.days.length;for(let k=1;k<=D;k++){const d=(from+k)%D;if(batchLectures(bid,d).some(l=>l.sub===sub))return d;}return Math.min(from+1,D-1)%D;}
+function dueBy(it,bid){const l=batchLectures(bid,it.due).find(x=>x.sub===it.sub);return l?l.a:null;}
+function busyOf(sid,d){const P=planOf(sid).prefs,S=DATA.students.find(x=>x.id===sid),busy=[];
+  if(P.school&&d<6)busy.push([mins(P.schoolFrom),mins(P.schoolTo),'School']);
+  batchLectures(S.batch,d).forEach(l=>busy.push([l.a-(+P.travel||0),l.b+(+P.travel||0),`${l.sub} ${hm(l.a)}–${hm(l.b)}`,true]));
+  busy.sort((x,y)=>x[0]-y[0]);const out=[];
+  for(const b of busy){const last=out.at(-1);if(last&&b[0]<last[1]){last[1]=Math.max(last[1],b[1]);last[2]+=' · '+b[2];last[3]=last[3]||b[3];}else out.push([...b]);}
+  return out.map(([a,b,l,cls])=>[a,b,cls?`Classes: ${l} (incl. travel)`:l]);}
+function freeBlocks(sid,d,fromMin){const P=planOf(sid).prefs,end=mins(P.dayEnd),free=[];let cur=Math.max(mins(P.dayStart),fromMin||0);
+  for(const [a,b] of busyOf(sid,d)){if(a>cur)free.push([cur,Math.min(a,end)]);cur=Math.max(cur,b);if(cur>=end)break;}
+  if(cur<end)free.push([cur,end]);return free.filter(([a,b])=>b-a>=20);}
+/* most urgent first: overdue, then by due day, important first; split across free blocks; stop before the class it is due for */
+function autoPlan(sid,d){
+  const PL=planOf(sid),S=DATA.students.find(x=>x.id===sid),P=PL.prefs,today=todayIdx(),n=new Date();
+  const blocks=freeBlocks(sid,d,d===today?n.getHours()*60+n.getMinutes()+5:0).map(x=>[...x]),plan=[],left=[];
+  const todo=PL.items.filter(it=>it.status!=='done'&&(it.due>=d||(d===today&&it.due<today))).sort((a,b)=>a.due-b.due||(b.prio==='high')-(a.prio==='high'));
+  for(const it of todo){let need=+it.est||30;const limit=it.due===d?(dueBy(it,S.batch)??mins(P.dayEnd)):Infinity;
+    for(const bl of blocks){if(need<=0)break;const a=bl[0],b=Math.min(bl[1],limit-(it.due===d?(+P.travel||0):0));if(b-a<15)continue;const take=Math.min(need,b-a);plan.push({id:it.id,a,b:a+take});bl[0]=a+take+(+P.brk||0);need-=take;}
+    if(need>0)left.push(`${it.sub} · ${it.title} (${estL(need)} short)`);}
+  PL.plans[d]=plan.sort((x,y)=>x.a-y.a);PL.lastLeft={d,list:left};save();return{plan,left};
+}
+let HWDAY=null,HWFORM=null,HWPREF=false;
+function renderHW(){
+  const sid=myStudent(),par=myParent(),wsel=$('#hwWard');let learner=sid;
+  if(par){const wards=DATA.parents.find(p=>p.id===par).wards.filter(w=>(DATA.students.find(x=>x.id===w)||{}).status!=='left'),cur=wsel.value;
+    wsel.hidden=false;wsel.innerHTML=wards.map(w=>`<option value="${w}">${esc(DATA.students.find(x=>x.id===w).name)}</option>`).join('');if(wards.includes(cur))wsel.value=cur;learner=wsel.value;}
+  else wsel.hidden=true;
+  if(!learner){$('#hwTitle').textContent='Homework tracker';$('#hwHelp').textContent='The homework tracker is each student\'s own planner; sign in as a student to use it.';$('#hwKpi').innerHTML='';$('#hwListCard').innerHTML='';$('#hwPlanCard').innerHTML='';return;}
+  const S=DATA.students.find(x=>x.id===learner),PL=planOf(learner),ro=!sid,today=todayIdx(),first=S.name.split(' ')[0];
+  const bsubs=[...new Set(((DATA.batches.find(b=>b.id===S.batch)||{}).needs||[]).map(n=>n[0]))].concat(['School','Other']);
+  if(HWDAY==null)HWDAY=today>5?0:today;
+  $('#hwTitle').textContent=sid?'My homework tracker':`${S.name}'s homework tracker`;
+  $('#hwHelp').textContent=sid?'Your own list: write down each homework, how long it will take and when it is due. "Plan my day" fits it into your free time around school and classes. Only you can change it.':`You can see ${first}'s own list and day plan. Only ${first} can change it.`;
+  const stt=it=>it.status==='done'?['done','t-ok']:today<6&&it.due<today?['overdue','t-bad']:it.due===today?['due today','t-warn']:['to do',''];
+  const open=PL.items.filter(i=>i.status!=='done');
+  $('#hwKpi').innerHTML=`<div><b>${open.length}</b><span>to do</span></div><div><b style="color:var(--warn)">${open.filter(i=>i.due===today).length}</b><span>due today</span></div><div><b style="color:var(--bad)">${today<6?open.filter(i=>i.due<today).length:0}</b><span>overdue</span></div><div><b>${PL.items.filter(i=>i.status==='done').length}</b><span>done this week</span></div><div><b>${hm(open.reduce((a,i)=>a+(+i.est||0),0))}</b><span>work left (h:min)</span></div>`;
+  /* list and add form */
+  const f=HWFORM;let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Homework</h2>${ro?'':'<button class="btn" id="hwAddBtn">+ Add homework</button>'}</div>`;
+  if(f&&!ro){const nd=nextLectureDay(S.batch,f.sub,today),hasClass=batchLectures(S.batch,nd).some(l=>l.sub===f.sub);
+    h+=`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0">
+      <div class="row" style="margin-bottom:6px"><label>Subject <select id="hfS">${bsubs.map(s=>`<option ${s===f.sub?'selected':''}>${s}</option>`).join('')}</select></label>
+        <label>Due <select id="hfD">${DATA.days.map((x,i)=>`<option value="${i}" ${i===f.due?'selected':''}>${x}${i===today?' (today)':''}</option>`).join('')}</select></label>
+        <label>Time needed <select id="hfE">${EST.map(e=>`<option value="${e}" ${e===f.est?'selected':''}>${estL(e)}</option>`).join('')}</select></label>
+        <label><input type="checkbox" id="hfP" ${f.prio==='high'?'checked':''}> Important</label></div>
+      <div class="row" style="margin-bottom:6px"><input type="text" id="hfT" value="${esc(f.title)}" placeholder="What to do, e.g. DPP 4 questions 1–15" style="flex:1"></div>
+      <div class="note">${hasClass?`Next ${esc(f.sub)} class: ${DATA.days[nd]}. Due is set to that day; change it if needed.`:'Pick the day it is due.'}</div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="hfSave">${f.id?'Save':'Add'}</button><button class="btn ghost" id="hfCancel">Cancel</button><span class="note" id="hfMsg"></span></div></div>`;}
+  const items=[...PL.items].sort((a,b)=>(a.status==='done')-(b.status==='done')||a.due-b.due||(b.prio==='high')-(a.prio==='high'));
+  h+=items.length?`<table class="list" style="margin-top:8px"><tr><th></th><th>Homework</th><th>Due</th><th>Time</th><th>Status</th>${ro?'':'<th></th>'}</tr>${items.map(it=>{const [s,c]=stt(it),db=dueBy(it,S.batch);
+    return`<tr style="${it.status==='done'?'opacity:.6':''}"><td>${ro?(it.status==='done'?'✓':''):`<input type="checkbox" data-hd="${it.id}" ${it.status==='done'?'checked':''} title="Mark done">`}</td>
+      <td><span class="chip" style="background:${subColor(it.sub)}"></span><b>${esc(it.sub)}</b> · ${esc(it.title)}${it.prio==='high'?' <span class="tag t-warn">important</span>':''}</td>
+      <td>${DATA.days[it.due]}${db!=null?`<br><span class="note">before the ${hm(db)} class</span>`:''}</td><td>${estL(+it.est)}</td><td><span class="tag ${c}">${s}</span></td>
+      ${ro?'':`<td style="white-space:nowrap"><button class="btn ghost" data-he="${it.id}">Edit</button> <button class="btn ghost" data-hx="${it.id}" title="Delete">×</button></td>`}</tr>`;}).join('')}</table>`:'<p class="muted" style="margin-top:8px">No homework written down yet.</p>';
+  $('#hwListCard').innerHTML=h;
+  /* day plan */
+  const d=HWDAY,plan=PL.plans[d]||[],byId=Object.fromEntries(PL.items.map(i=>[i.id,i]));
+  const rows=[...busyOf(learner,d).map(([a,b,l])=>({a,b,l,busy:true})),...plan.filter(p=>byId[p.id]).map(p=>({a:p.a,b:p.b,it:byId[p.id]}))].sort((x,y)=>x.a-y.a);
+  const P=PL.prefs,studyMin=plan.reduce((a,p)=>a+p.b-p.a,0);
+  $('#hwPlanCard').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Plan my day</h2><select id="hpD">${DATA.days.map((x,i)=>`<option value="${i}" ${i===d?'selected':''}>${x}${i===today?' (today)':''}</option>`).join('')}</select></div>
+    <p class="note">Classes come from the timetable, with ${P.travel} min to reach the centre${P.school?`; school ${P.schoolFrom}–${P.schoolTo}`:''}; the day runs ${P.dayStart}–${P.dayEnd}. Study blocks fill the free time, most urgent first, with ${P.brk}-min breaks, and finish before the class a homework is due for.</p>
+    ${ro?'':`<div class="row" style="margin-bottom:8px"><button class="btn" id="hpGo">Plan my day</button><button class="btn ghost" id="hpPrefs">My routine</button>${plan.length?'<button class="btn ghost" id="hpClear">Clear plan</button>':''}</div>`}
+    ${HWPREF&&!ro?`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px"><div class="row" style="margin-bottom:6px"><label><input type="checkbox" id="prS" ${P.school?'checked':''}> School</label><input type="time" id="prSF" value="${P.schoolFrom}"> to <input type="time" id="prST" value="${P.schoolTo}"></div>
+      <div class="row" style="margin-bottom:6px">Day from <input type="time" id="prDS" value="${P.dayStart}"> to <input type="time" id="prDE" value="${P.dayEnd}"></div>
+      <div class="row" style="margin-bottom:6px"><label>Travel to the centre <select id="prTr">${[0,10,15,20,30,45,60].map(o=>`<option ${o==P.travel?'selected':''}>${o}</option>`).join('')}</select> min</label><label>Break <select id="prBr">${[0,5,10,15].map(o=>`<option ${o==P.brk?'selected':''}>${o}</option>`).join('')}</select> min</label></div>
+      <button class="btn" id="prSave">Save routine</button></div>`:''}
+    ${rows.length?`<table class="list">${rows.map(r=>`<tr><td style="white-space:nowrap" class="note">${hm(r.a)}–${hm(r.b)}</td><td>${r.busy?`<span class="note">${esc(r.l)}</span>`:`<span class="chip" style="background:${subColor(r.it.sub)}"></span><b>${esc(r.it.sub)}</b> · ${esc(r.it.title)}${r.it.status==='done'?' <span class="tag t-ok">done</span>':''}`}</td></tr>`).join('')}</table>`:'<p class="muted">Nothing planned for this day yet.</p>'}
+    ${plan.length?`<p class="note">${hm(studyMin)} of study planned.</p>`:''}
+    ${PL.lastLeft&&PL.lastLeft.d===d&&PL.lastLeft.list.length?`<p class="note" style="color:var(--bad)">Did not fit: ${PL.lastLeft.list.map(esc).join('; ')}. Start earlier in My routine, or plan it on another day.</p>`:''}`;
+  $('#hpD').onchange=()=>{HWDAY=+$('#hpD').value;renderHW();};
+  if(ro)return;
+  $('#hwAddBtn').onclick=()=>{const sub=bsubs[0];HWFORM={id:'',sub,due:nextLectureDay(S.batch,sub,today),est:30,prio:'normal',title:''};renderHW();};
+  if(f){const keep=()=>{f.title=$('#hfT').value;f.due=+$('#hfD').value;f.est=+$('#hfE').value;f.prio=$('#hfP').checked?'high':'normal';};
+    $('#hfS').onchange=()=>{keep();f.sub=$('#hfS').value;f.due=nextLectureDay(S.batch,f.sub,today);renderHW();};
+    $('#hfCancel').onclick=()=>{HWFORM=null;renderHW();};
+    $('#hfSave').onclick=()=>{keep();if(f.title.trim().length<2){$('#hfMsg').textContent='Write what to do.';return;}
+      if(f.id)Object.assign(PL.items.find(i=>i.id===f.id),{sub:f.sub,due:f.due,est:f.est,prio:f.prio,title:f.title.trim()});
+      else PL.items.push({id:'I'+(Math.max(0,...PL.items.map(i=>+i.id.slice(1)||0))+1),sub:f.sub,due:f.due,est:f.est,prio:f.prio,title:f.title.trim(),status:'todo',created:nowStr()});
+      HWFORM=null;save();renderHW();};}
+  document.querySelectorAll('[data-hd]').forEach(c=>c.onchange=()=>{const it=PL.items.find(i=>i.id===c.dataset.hd);it.status=c.checked?'done':'todo';it.doneAt=c.checked?nowStr():null;save();renderHW();});
+  document.querySelectorAll('[data-he]').forEach(b=>b.onclick=()=>{HWFORM={...PL.items.find(i=>i.id===b.dataset.he)};renderHW();});
+  document.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{PL.items=PL.items.filter(i=>i.id!==b.dataset.hx);Object.keys(PL.plans).forEach(k=>PL.plans[k]=PL.plans[k].filter(p=>p.id!==b.dataset.hx));save();renderHW();});
+  $('#hpGo').onclick=()=>{autoPlan(learner,HWDAY);renderHW();};
+  $('#hpPrefs').onclick=()=>{HWPREF=!HWPREF;renderHW();};
+  if($('#hpClear'))$('#hpClear').onclick=()=>{PL.plans[HWDAY]=[];PL.lastLeft=null;save();renderHW();};
+  if(HWPREF)$('#prSave').onclick=()=>{Object.assign(P,{school:$('#prS').checked,schoolFrom:$('#prSF').value,schoolTo:$('#prST').value,dayStart:$('#prDS').value,dayEnd:$('#prDE').value,travel:+$('#prTr').value,brk:+$('#prBr').value});HWPREF=false;save();renderHW();};
+}
+$('#hwWard').onchange=renderHW;
+
+/* ======================= settings and choices ======================= */
+const MIN_OPTS=[0,10,15,20,30,40,45,60,75,90,100,120,150];
+function renderSettings(){
+  const sa=ROLE==='sa',ca=ROLE==='ca',tdis=canEditTravel()?'':'disabled',adis=sa?'':'disabled',C=DATA.centres;
+  $('#setWho').innerHTML=(canEditTravel()?`<b>You can change these.</b> `:'')+(R.travelEdit==='both'?'Travel times are set by the Super Admin and Centre Admins (chosen in Choices below).':'Travel times link centres, so the Super Admin sets them once for the whole institute (this can be changed in Choices below).')+' A change applies at once, and any lecture that no longer fits is marked as a clash on the board.';
+  $('#travelMode').innerHTML=`<b>Travel rule:</b> ${[['enforce','Enforce: never plan without enough travel time'],['warn','Warn only: plan it, mark it orange'],['off','Off']].map(([v,l])=>`<label><input type="radio" name="tm" value="${v}" ${(!R.travel&&v==='off')||(R.travel&&R.travelMode===v)?'checked':''} ${tdis}> ${l}</label>`).join(' ')}`;
+  const sel=(k,f,v)=>`<select data-tv="${k}|${f}" ${tdis}>${[...new Set([...MIN_OPTS,v])].sort((a,b)=>a-b).map(o=>`<option value="${o}" ${o===v?'selected':''}>${o} min</option>`).join('')}</select>`;
+  $('#travelMatrix').innerHTML=`<table class="list mx"><tr><th></th>${C.map(c=>`<th>${esc(c.name)}<br><span class="note">${esc(c.city)}</span></th>`).join('')}</tr>${C.map((a,i)=>`<tr><th>${esc(a.name)}</th>${C.map((b,j)=>{if(i===j)return'<td class="note">–</td>';const e=travelOf(a,b),k=pairKey(a.id,b.id);
+    return j>i?`<td><div class="row" style="gap:4px;justify-content:center">normal ${sel(k,'n',e.n)}</div><div class="row" style="gap:4px;justify-content:center;margin-top:4px">peak ${sel(k,'p',e.p)}</div></td>`:`<td>${e.n} min<small>peak ${e.p} min</small></td>`;}).join('')}</tr>`).join('')}</table>`;
+  $('#travelExtra').innerHTML=`<label class="row" style="gap:6px"><input type="checkbox" id="pkOn" ${R.peakOn?'checked':''} ${tdis}> Peak hours from <input type="time" id="pkS" value="${R.peakStart}" ${tdis}> to <input type="time" id="pkE" value="${R.peakEnd}" ${tdis}></label>
+    <label class="row" style="gap:6px">Extra for public transport <select id="pubX" ${tdis}>${[0,10,15,20,30,45].map(o=>`<option value="${o}" ${o==R.publicExtra?'selected':''}>${o} min</option>`).join('')}</select></label>`;
+  const ted=sa||ca?'':'disabled';
+  $('#transportList').innerHTML=`<table class="list"><tr><th>Teacher</th><th>Centres</th><th>Travels by</th></tr>${DATA.teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.centres.join(', ')}</td><td>${t.centres.length<2?'<span class="note">one centre only</span>':`<select data-tr="${t.id}" ${ted}><option value="own" ${t.transport!=='public'?'selected':''}>Own vehicle</option><option value="public" ${t.transport==='public'?'selected':''}>Public transport (+${R.publicExtra} min)</option></select>`}</td></tr>`).join('')}</table>`;
+  const subs=[...new Set(DATA.batches.flatMap(b=>b.needs.map(n=>n[0])))];
+  const lum=h=>{const n=parseInt(h.slice(1),16);return(0.2126*(n>>16)+0.7152*(n>>8&255)+0.0722*(n&255))/255;};
+  const dup=c=>subs.filter(s=>subColor(s).toLowerCase()===c.toLowerCase()).length>1;
+  $('#colourList').innerHTML=`<table class="list"><tr><th>Subject</th><th>Colour</th><th>Looks like</th><th></th></tr>${subs.map(s=>{const c=subColor(s);return`<tr><td>${s}</td><td><input type="color" class="sw" data-col="${s}" value="${c}" ${adis}></td><td><span style="display:inline-block;background:${c};color:#fff;border-radius:6px;padding:4px 10px;font-weight:700">${s[0]} · ${s}</span></td><td>${dup(c)?'<span class="tag t-bad">same as another subject</span>':lum(c)>0.6?'<span class="tag t-warn">too light for white text</span>':''}</td></tr>`;}).join('')}</table>`;
+  renderRoomsCard();renderCombosCard();renderChoices();
+  document.querySelectorAll('input[name=tm]').forEach(i=>i.onchange=()=>{if(i.value==='off')R.travel=false;else{R.travel=true;R.travelMode=i.value;}settingsChanged('Travel rule set to '+i.value);});
+  document.querySelectorAll('[data-tv]').forEach(s=>s.onchange=()=>{const [a,b,f]=s.dataset.tv.split('|'),k=a+'|'+b;DATA.travel[k]={...travelOf(DATA.centres.find(c=>c.id===a),DATA.centres.find(c=>c.id===b)),[f]:+s.value};settingsChanged('Travel time changed');});
+  $('#pkOn').onchange=()=>{R.peakOn=$('#pkOn').checked;settingsChanged('Peak hours '+(R.peakOn?'on':'off'));};
+  $('#pkS').onchange=()=>{R.peakStart=$('#pkS').value;settingsChanged('Peak hours changed');};$('#pkE').onchange=()=>{R.peakEnd=$('#pkE').value;settingsChanged('Peak hours changed');};
+  $('#pubX').onchange=()=>{R.publicExtra=+$('#pubX').value;settingsChanged('Public transport extra changed');};
+  document.querySelectorAll('[data-tr]').forEach(s=>s.onchange=()=>{const t=DATA.teachers.find(x=>x.id===s.dataset.tr);t.transport=s.value;settingsChanged(`${t.name} now travels by ${s.value==='public'?'public transport':'own vehicle'}`);});
+  document.querySelectorAll('[data-col]').forEach(i=>i.onchange=()=>{DATA.colors[i.dataset.col]=i.value;save();renderSettings();renderRules();if(SOL&&SOL.ok)renderAll();});
+}
+function settingsChanged(what){save();renderSettings();renderRules();renderData();
+  if(SOL&&SOL.ok){SOL.M=model();renderAll();const n=[...clashCells(SOL.M,SOL.st).values()].filter(l=>l.some(x=>x.sev==='bad')).length;
+    $('#setMsg').innerHTML=`${esc(what)}. ${n?`<b style="color:var(--bad)">${n} lecture(s) now clash.</b> Open the Timetable tab and press Fix clashes.`:'The current timetable still fits every rule.'}`;$('#msg').textContent=$('#setMsg').textContent;}
+  else $('#setMsg').textContent=what+'.';}
+function renderRoomsCard(){
+  const ed=ROLE==='sa'||ROLE==='ca'?'':'disabled';
+  $('#roomsCard').innerHTML=`<h2>Classrooms and class strength</h2><p class="muted">Each class goes to a room big enough for it: the biggest class first, into the smallest free room that holds it. A combined class needs one room for all its batches together.</p>
+    ${DATA.centres.map((c,ci)=>`<div style="margin-bottom:12px"><b>${esc(c.name)}</b>
+      <div class="row" style="margin:6px 0">${c.roomList.map((r,ri)=>`<span class="pill" style="border:1px solid var(--line);border-radius:8px;padding:4px 6px"><input type="text" data-rn="${ci}|${ri}" value="${esc(r.name)}" style="min-width:70px;width:84px" ${ed}><input type="number" data-rc="${ci}|${ri}" value="${r.cap}" min="1" ${ed}> seats${ed?'':` <button class="btn ghost" data-rx="${ci}|${ri}" style="min-height:26px;padding:0 8px">×</button>`}</span>`).join('')}${ed?'':`<button class="btn ghost" data-ra="${ci}">+ room</button>`}</div>
+      <div class="row">${DATA.batches.filter(b=>b.centre===c.id).map(b=>`<label class="pill">${esc(b.name)} <input type="number" data-bs="${b.id}" value="${b.strength}" min="1" ${ed}> students</label>`).join('')}</div></div>`).join('')}`;
+  document.querySelectorAll('[data-rn]').forEach(i=>i.onchange=()=>{const [c,r]=i.dataset.rn.split('|').map(Number);DATA.centres[c].roomList[r].name=i.value.trim()||'Room';settingsChanged('Room renamed');});
+  document.querySelectorAll('[data-rc]').forEach(i=>i.onchange=()=>{const [c,r]=i.dataset.rc.split('|').map(Number);DATA.centres[c].roomList[r].cap=Math.max(1,+i.value||1);settingsChanged(`${DATA.centres[c].roomList[r].name} at ${DATA.centres[c].name} now has ${DATA.centres[c].roomList[r].cap} seats`);});
+  document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{const [c,r]=b.dataset.rx.split('|').map(Number);const L=DATA.centres[c].roomList;if(L.length<2)return;L.splice(r,1);DATA.centres[c].rooms=L.length;settingsChanged('Room removed');});
+  document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const c=DATA.centres[+b.dataset.ra];c.roomList.push({name:'Room '+(c.roomList.length+1),cap:40});c.rooms=c.roomList.length;settingsChanged('Room added at '+c.name);});
+  document.querySelectorAll('[data-bs]').forEach(i=>i.onchange=()=>{const b=DATA.batches.find(x=>x.id===i.dataset.bs);b.strength=Math.max(1,+i.value||1);settingsChanged(`${b.name} now has ${b.strength} students`);});
+}
+let CGFORM={batches:[],sub:'',t:'',n:1};
+function renderCombosCard(){
+  const ed=ROLE==='sa'||ROLE==='ca',M=model();
+  const list=(DATA.combos||[]).map(cg=>{const m=M.CG[cg.id],str=m?m.str:0,c=m?M.C[m.c]:null,fits=c&&c.caps[0]>=str;
+    return`<tr><td><b>${esc(cg.name)}</b></td><td>${cg.batches.map(id=>esc((DATA.batches.find(b=>b.id===id)||{}).name||id)).join(' + ')}</td><td><span class="chip" style="background:${subColor(cg.sub)}"></span>${cg.sub}</td><td>${esc((DATA.teachers.find(t=>t.id===cg.t)||{}).name||cg.t)}</td><td>${cg.n} a week</td><td>${str} students ${fits?'':`<span class="tag t-bad">no room that big</span>`}</td><td>${ed?`<button class="btn ghost" data-cx="${cg.id}">Remove</button>`:''}</td></tr>`;}).join('');
+  const centreOf=id=>(DATA.batches.find(b=>b.id===id)||{}).centre,cen=CGFORM.batches.length?centreOf(CGFORM.batches[0]):null;
+  const subs=CGFORM.batches.length?[...new Set(DATA.batches.find(b=>b.id===CGFORM.batches[0]).needs.map(n=>n[0]))]:[];
+  if(!subs.includes(CGFORM.sub))CGFORM.sub=subs[0]||'';
+  const tch=DATA.teachers.filter(t=>t.subjects.includes(CGFORM.sub)&&(!cen||t.centres.includes(cen)));if(!tch.some(t=>t.id===CGFORM.t))CGFORM.t=(tch[0]||{}).id||'';
+  $('#combosCard').innerHTML=`<h2>Combined classes</h2><p class="muted">Two or more batches of the same centre taught together: one teacher, one room big enough for all, at the same time in every batch's timetable. These lectures come on top of each batch's own weekly lectures.</p>
+    ${list?`<div class="tw"><table class="list"><tr><th>Name</th><th>Batches</th><th>Subject</th><th>Teacher</th><th>Lectures</th><th>Size</th><th></th></tr>${list}</table></div>`:'<p class="note">No combined classes yet.</p>'}
+    ${ed?`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:8px"><b>Add a combined class</b>
+      <div class="row" style="margin:6px 0">${DATA.batches.map(b=>`<label class="pill"><input type="checkbox" data-cb="${b.id}" ${CGFORM.batches.includes(b.id)?'checked':''} ${cen&&b.centre!==cen?'disabled':''}> ${esc(b.name)}</label>`).join('')}</div>
+      <div class="row"><label>Subject <select id="cgS">${subs.map(s=>`<option ${s===CGFORM.sub?'selected':''}>${s}</option>`).join('')}</select></label>
+      <label>Teacher <select id="cgT">${tch.map(t=>`<option value="${t.id}" ${t.id===CGFORM.t?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <label>Lectures a week <input type="number" id="cgN" value="${CGFORM.n}" min="1" max="6"></label>
+      <button class="btn" id="cgAdd">Add combined class</button><span class="note" id="cgMsg"></span></div></div>`:''}`;
+  document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{DATA.combos=DATA.combos.filter(c=>c.id!==b.dataset.cx);[...LOCKS].forEach(k=>{if(k.endsWith('+'+b.dataset.cx))LOCKS.delete(k);});SOL=null;save();renderAll();renderSettings();$('#setMsg').textContent='Combined class removed. Generate the timetable again.';});
+  if(!ed)return;
+  document.querySelectorAll('[data-cb]').forEach(i=>i.onchange=()=>{CGFORM.batches=[...document.querySelectorAll('[data-cb]')].filter(x=>x.checked).map(x=>x.dataset.cb);renderCombosCard();});
+  $('#cgS').onchange=()=>{CGFORM.sub=$('#cgS').value;renderCombosCard();};$('#cgT').onchange=()=>{CGFORM.t=$('#cgT').value;};$('#cgN').onchange=()=>{CGFORM.n=+$('#cgN').value||1;};
+  $('#cgAdd').onclick=()=>{CGFORM.t=$('#cgT').value;CGFORM.n=+$('#cgN').value||1;
+    if(CGFORM.batches.length<2){$('#cgMsg').textContent='Pick at least two batches.';return;}
+    if(!CGFORM.batches.every(id=>DATA.batches.find(b=>b.id===id).needs.some(n=>n[0]===CGFORM.sub))){$('#cgMsg').textContent='Every batch must study this subject.';return;}
+    const id='C'+(Math.max(0,...(DATA.combos||[]).map(c=>+c.id.slice(1)))+1),names=CGFORM.batches.map(x=>DATA.batches.find(b=>b.id===x).name);
+    DATA.combos=(DATA.combos||[]).concat([{id,name:names.join(' + ')+' · '+CGFORM.sub,batches:[...CGFORM.batches],sub:CGFORM.sub,t:CGFORM.t,n:CGFORM.n}]);
+    CGFORM={batches:[],sub:'',t:'',n:1};SOL=null;save();renderAll();renderData();renderSettings();$('#setMsg').textContent='Combined class added. Generate the timetable again to place it.';};
+}
+function renderChoices(){
+  const sa=ROLE==='sa',dis=sa?'':'disabled';
+  $('#choicesCard').innerHTML=`<h2>Choices</h2><p class="muted">${sa?'Every option the institute may want differently is a choice here; pick what suits you.':'Only the Super Admin changes these.'}</p>
+    <div class="stat"><span>Who sets travel times between centres</span><select id="chTE" ${dis}><option value="sa">Super Admin only</option><option value="both">Super Admin and Centre Admins</option></select></div>
+    <div class="stat"><span>Match classrooms to class strength</span><select id="chRC" ${dis}><option value="1">Yes: a class needs a room with enough seats</option><option value="0">No: only count rooms</option></select></div>
+    <div class="stat"><span>Parents can see their ward's homework tracker</span><select id="chPH" ${dis}><option value="1">Yes, read only</option><option value="0">No, only the student</option></select></div>
+    <div class="stat"><span>Leave longer than this needs the Super Admin</span><select id="chLL" ${dis}>${[1,2,3,5,7].map(n=>`<option value="${n}">${n} day${n>1?'s':''}</option>`).join('')}</select></div>
+    <h3 style="margin-top:12px">Who approves each kind of leave</h3>
+    ${REASONS.map(r=>`<div class="stat"><span>${r.name}</span><select data-ap2="${r.id}" ${dis}><option value="auto">Applies at once, reviewed later</option><option value="ca">Centre Admin</option><option value="sa">Super Admin</option></select></div>`).join('')}`;
+  $('#chTE').value=R.travelEdit||'sa';$('#chPH').value=R.parentHw===false?'0':'1';$('#chPH').onchange=()=>{R.parentHw=$('#chPH').value==='1';save();$('#setMsg').textContent=R.parentHw?'Parents can now see their ward\'s homework tracker (read only).':'The homework tracker is now visible only to the student.';};$('#chRC').value=R.roomCap?'1':'0';$('#chLL').value=String(R.longLeave||3);
+  document.querySelectorAll('[data-ap2]').forEach(s=>{s.value=apprOf(s.dataset.ap2);s.onchange=()=>{R.appr={...(R.appr||{}),[s.dataset.ap2]:s.value};save();renderLeave();$('#setMsg').textContent=`${reasonOf(s.dataset.ap2).name} is now approved by: ${apprLabel(s.value)}.`;};});
+  $('#chTE').onchange=()=>{R.travelEdit=$('#chTE').value;save();renderSettings();$('#setMsg').textContent=R.travelEdit==='both'?'Centre Admins can now set travel times too.':'Only the Super Admin sets travel times now.';};
+  $('#chRC').onchange=()=>{R.roomCap=$('#chRC').value==='1';settingsChanged(R.roomCap?'Rooms are matched to class strength':'Rooms are only counted');};
+  $('#chLL').onchange=()=>{R.longLeave=+$('#chLL').value;save();renderLeave();$('#setMsg').textContent=`Leave longer than ${R.longLeave} day(s) now needs the Super Admin.`;};
+}
+
+/* ======================= data migration for older saved data ======================= */
+function ensureData(){
+  DATA.centres.forEach(c=>{if(!Array.isArray(c.roomList))c.roomList=Array.from({length:+c.rooms||1},(_,i)=>({name:'Room '+(i+1),cap:50}));c.rooms=c.roomList.length;});
+  DATA.batches.forEach(b=>{if(!b.strength)b.strength=35;
+    if(!b.cls){const n=b.name;b.cls=/^XII/.test(n)?'12':/^XI/.test(n)?'11':/Dropper/.test(n)?'Dropper':/ IX/.test(n)?'9':/ X\b/.test(n)?'10':'11';}
+    if(!b.course)b.course=/NEET/.test(b.name)?'NEET':/Foundation/.test(b.name)?'Foundation':'JEE';});
+  DATA.travel=DATA.travel||{};DATA.centres.forEach((a,i)=>DATA.centres.forEach((b,j)=>{if(j<=i)return;const k=pairKey(a.id,b.id);if(!DATA.travel[k])DATA.travel[k]=defTravel(a,b);}));
+  DATA.colors={...SUBJ,...(DATA.colors||{})};
+  if(!DATA.plan){DATA.plan={};const t=todayIdx()>5?0:todayIdx(),dd=k=>Math.min(5,t+k);
+    DATA.plan.S1={items:[{id:'I1',sub:'Physics',title:'DPP 4: projectile motion, Q1–15',due:dd(1),est:60,prio:'high',status:'todo'},{id:'I2',sub:'Maths',title:'Exercise 3.2, odd questions',due:dd(1),est:45,prio:'normal',status:'todo'},{id:'I3',sub:'Chemistry',title:'Revise mole concept notes',due:dd(2),est:30,prio:'normal',status:'todo'},{id:'I4',sub:'School',title:'English essay',due:dd(0),est:45,prio:'normal',status:'todo'}],prefs:{school:true,schoolFrom:'07:30',schoolTo:'13:30',dayStart:'06:00',dayEnd:'22:00',travel:20,brk:10},plans:{}};}
+  if(!DATA.exams)demoExams();DATA.marks=DATA.marks||{};
+  DATA.leaves=DATA.leaves||[];DATA.topics=DATA.topics||{};DATA.hw=DATA.hw||[];DATA.subs=DATA.subs||{};DATA.combos=DATA.combos||[];
+  DATA.students=DATA.students||structuredClone(DEMO_PEOPLE.students);DATA.parents=DATA.parents||structuredClone(DEMO_PEOPLE.parents);
+  DATA.students.forEach(st=>{if(!st.status)st.status='active';if(!st.roll){const b=DATA.batches.find(x=>x.id===st.batch);st.roll=(b?b.centre:'ST')+'26-'+String(+st.id.slice(1)).padStart(4,'0');}});
+  DATA.parents.forEach((pp,i)=>{pp.name=String(pp.name).replace(/\s*\(.*\)\s*$/,'');if(!pp.mobile)pp.mobile='98240001'+String(i+1).padStart(2,'0');});
+  DATA.teachers.forEach(t=>{if(!t.transport)t.transport=t.id==='T10'?'public':'own';t.offWhy=t.offWhy||{};(t.off||[]).forEach(k=>{if(!t.offWhy[k])t.offWhy[k]='Fixed unavailable time';});});
+}
+
+/* ======================= batches and students ======================= */
+const CLASSES=['6','7','8','9','10','11','12','Dropper'],COURSES=['JEE','NEET','Foundation','Board','Olympiad'],RELS=['Mother','Father','Guardian'];
+const cName=id=>(DATA.centres.find(c=>c.id===id)||{}).name||id,tName=id=>(DATA.teachers.find(t=>t.id===id)||{}).name||'–',bName=id=>(DATA.batches.find(b=>b.id===id)||{}).name||id;
+const activeStudents=()=>DATA.students.filter(s=>s.status!=='left');
+const enrolled=bid=>activeStudents().filter(s=>s.batch===bid).length;
+const allSubjects=()=>[...new Set([...Object.keys(DATA.colors||{}),...DATA.teachers.flatMap(t=>t.subjects)])];
+const okMobile=m=>/^[6-9]\d{9}$/.test(m);
+let BFORM=null,SFORM=null,BDEL=null;
+function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderData();renderPeople();renderAll();$('#peopleMsg').textContent=msg;$('#msg').textContent=msg;}
+
+function renderPeople(){
+  const ed=canEdit();
+  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
+  $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
+    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
+      <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
+      <td>${b.needs.map(x=>`<span class="chip" style="background:${subColor(x[0])}"></span>${esc(x[0])} ${x[1]} · ${esc(tName(x[2]))}`).join('<br>')}<br><span class="note">${tot} a week</span></td>
+      <td>${ed?`<button class="btn ghost" data-be="${b.id}">Edit</button> <button class="btn ghost" data-bd="${b.id}">${BDEL===b.id?'Click again to delete':'Delete'}</button>`:''}</td></tr>`;}).join('')}</table>`;
+  document.querySelectorAll('[data-be]').forEach(x=>x.onclick=()=>openBatch(x.dataset.be));
+  document.querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>deleteBatch(x.dataset.bd));
+  $('#teacherBatches').innerHTML=`<table class="list"><tr><th>Teacher</th><th>Subjects · centres</th><th>Assigned batches</th><th>Lectures a week</th></tr>${DATA.teachers.map(t=>{
+    const own=DATA.batches.flatMap(b=>b.needs.filter(x=>x[2]===t.id).map(x=>({b:b.name,sub:x[0],n:+x[1],c:b.centre}))),cmb=(DATA.combos||[]).filter(c=>c.t===t.id).map(c=>({b:c.name,sub:c.sub,n:+c.n,c:(DATA.batches.find(b=>b.id===c.batches[0])||{}).centre,comb:true}));
+    const all=own.concat(cmb),tot=all.reduce((a,x)=>a+x.n,0);
+    return`<tr><td><b>${esc(t.name)}</b></td><td>${t.subjects.join(', ')}<br><span class="note">${t.centres.map(cName).join(', ')}</span></td><td>${all.length?all.map(x=>`<span class="chip" style="background:${subColor(x.sub)}"></span>${esc(x.b)}${x.comb?'':' · '+esc(x.sub)} <span class="note">${x.n} a week · ${esc(cName(x.c))}${x.comb?' · combined':''}</span>`).join('<br>'):'<span class="note">no batch assigned</span>'}</td><td>${tot}${tot>t.maxDay*DATA.days.length?' <span class="tag t-bad">over the weekly limit</span>':''}</td></tr>`;}).join('')}</table>`;
+  renderBatchForm();renderStudents();
+}
+function openBatch(id){const b=id?DATA.batches.find(x=>x.id===id):null;
+  BFORM=b?{...structuredClone(b),_edit:true}:{id:'',name:'',cls:'11',course:'JEE',centre:DATA.centres[0].id,periods:['P4','P5','P6'],strength:40,needs:[['Physics',4,'']],_edit:false};
+  renderBatchForm();$('#batchForm').scrollIntoView({behavior:'smooth',block:'start'});}
+function renderBatchForm(){
+  const f=BFORM,box=$('#batchForm');if(!f||!canEdit()){box.hidden=true;return;}box.hidden=false;
+  const tOpts=sub=>DATA.teachers.filter(t=>t.subjects.includes(sub)&&t.centres.includes(f.centre));
+  f.needs.forEach(x=>{const ts=tOpts(x[0]);if(!ts.some(t=>t.id===x[2]))x[2]=(ts[0]||{}).id||'';});
+  const slots=f.periods.length*DATA.days.length,tot=f.needs.reduce((a,x)=>a+(+x[1]||0),0);
+  box.innerHTML=`<h2>${f._edit?'Edit batch: '+esc(f.name):'New batch'}</h2>
+    <div class="row" style="margin-bottom:8px"><label>Name <input type="text" id="bfN" value="${esc(f.name)}" placeholder="e.g. XI JEE C"></label>
+      <label>Class <select id="bfC">${CLASSES.map(c=>`<option ${c===f.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Course <select id="bfCo">${COURSES.map(c=>`<option ${c===f.course?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Centre <select id="bfCe">${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Room for <input type="number" id="bfS" value="${f.strength}" min="1"> students</label></div>
+    <div class="row" style="margin-bottom:8px">Time window: ${DATA.periods.map(p=>`<label class="pill"><input type="checkbox" data-bp="${p.n}" ${f.periods.includes(p.n)?'checked':''}> ${p.n} ${p.s}</label>`).join('')}</div>
+    <table class="list"><tr><th>Subject</th><th>Lectures a week</th><th>Teacher (teaches it at this centre)</th><th></th></tr>${f.needs.map((x,i)=>{const ts=tOpts(x[0]);
+      return`<tr><td><span class="chip" style="background:${subColor(x[0])}"></span><select data-ns="${i}">${allSubjects().map(s=>`<option ${s===x[0]?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="number" data-nn="${i}" value="${x[1]}" min="1" max="12"></td>
+        <td><select data-nt="${i}">${ts.length?ts.map(t=>`<option value="${t.id}" ${t.id===x[2]?'selected':''}>${esc(t.name)}</option>`).join(''):'<option value="">No teacher teaches this here</option>'}</select></td><td><button class="btn ghost" data-nx="${i}">Remove</button></td></tr>`;}).join('')}</table>
+    <div class="row" style="margin:8px 0"><button class="btn ghost" id="bfAdd">+ Subject</button><span class="note">${tot} lectures a week in ${slots} slots of the window${tot>slots?' – <b style="color:var(--bad)">too many for this window</b>':''}</span></div>
+    <div class="row"><button class="btn" id="bfSave">${f._edit?'Save batch':'Create batch'}</button><button class="btn ghost" id="bfCancel">Cancel</button><span class="note" id="bfMsg"></span></div>`;
+  const sync=()=>{f.name=$('#bfN').value;f.cls=$('#bfC').value;f.course=$('#bfCo').value;f.centre=$('#bfCe').value;f.strength=Math.max(1,+$('#bfS').value||1);
+    f.periods=[...document.querySelectorAll('[data-bp]')].filter(i=>i.checked).map(i=>i.dataset.bp);
+    document.querySelectorAll('[data-ns]').forEach(s=>f.needs[+s.dataset.ns][0]=s.value);document.querySelectorAll('[data-nn]').forEach(s=>f.needs[+s.dataset.nn][1]=Math.max(1,+s.value||1));document.querySelectorAll('[data-nt]').forEach(s=>f.needs[+s.dataset.nt][2]=s.value);};
+  ['#bfCe','#bfC','#bfCo'].forEach(s=>$(s).onchange=()=>{sync();renderBatchForm();});
+  ['#bfN','#bfS'].forEach(s=>$(s).onchange=sync);
+  document.querySelectorAll('[data-bp],[data-ns],[data-nn],[data-nt]').forEach(i=>i.onchange=()=>{sync();renderBatchForm();});
+  document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>{sync();f.needs.splice(+b.dataset.nx,1);renderBatchForm();});
+  $('#bfAdd').onclick=()=>{sync();const used=f.needs.map(x=>x[0]);f.needs.push([allSubjects().find(s=>!used.includes(s))||'Physics',3,'']);renderBatchForm();};
+  $('#bfCancel').onclick=()=>{BFORM=null;renderBatchForm();};
+  $('#bfSave').onclick=()=>{sync();const err=m=>{$('#bfMsg').innerHTML=`<b style="color:var(--bad)">${esc(m)}</b>`;};
+    const name=f.name.trim();if(name.length<2)return err('Give the batch a name.');
+    if(DATA.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.id!==f.id))return err('Another batch already has this name.');
+    if(!f.periods.length)return err('Pick at least one period for the time window.');
+    if(!f.needs.length)return err('Add at least one subject.');
+    if(new Set(f.needs.map(x=>x[0])).size<f.needs.length)return err('Each subject only once; set its lectures a week instead.');
+    const noT=f.needs.find(x=>!x[2]);if(noT)return err(`No teacher teaches ${noT[0]} at ${cName(f.centre)}. Add one to a teacher first (Data tab).`);
+    const tot=f.needs.reduce((a,x)=>a+x[1],0);if(tot>f.periods.length*DATA.days.length)return err(`${tot} lectures do not fit in ${f.periods.length*DATA.days.length} slots; widen the window or reduce lectures.`);
+    const rec={name,cls:f.cls,course:f.course,centre:f.centre,periods:DATA.periods.map(p=>p.n).filter(n=>f.periods.includes(n)),strength:f.strength,needs:f.needs.map(x=>[x[0],+x[1],x[2]])};
+    if(f._edit){const b=DATA.batches.find(x=>x.id===f.id),moved=b.centre!==rec.centre;Object.assign(b,rec);
+      const dropped=(DATA.combos||[]).filter(c=>c.batches.includes(b.id)&&(moved||!rec.needs.some(n=>n[0]===c.sub)));DATA.combos=(DATA.combos||[]).filter(c=>!dropped.includes(c));
+      BFORM=null;peopleChanged(`Batch ${name} saved.${dropped.length?' Removed combined class: '+dropped.map(c=>c.name).join(', ')+'.':''} Generate the timetable again.`);}
+    else{let id=name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,12)||'B';let k=id,i=2;while(DATA.batches.some(b=>b.id===k))k=id+'-'+i++;
+      DATA.batches.push({id:k,...rec});BFORM=null;peopleChanged(`Batch ${name} created with ${tot} lectures a week. Add its students below, then generate the timetable again.`);}
+  };
+}
+function deleteBatch(id){
+  const b=DATA.batches.find(x=>x.id===id),n=enrolled(id);
+  if(n){BDEL=null;$('#peopleMsg').textContent=`${b.name} still has ${n} student(s). Move them to another batch or mark them as left first.`;renderPeople();return;}
+  if(BDEL!==id){BDEL=id;renderPeople();return;}
+  BDEL=null;DATA.batches=DATA.batches.filter(x=>x.id!==id);DATA.combos=(DATA.combos||[]).filter(c=>!c.batches.includes(id));
+  peopleChanged(`Batch ${b.name} deleted.`);
+}
+
+/* ---- students ---- */
+function nextRoll(bid){const b=DATA.batches.find(x=>x.id===bid),pre=(b?b.centre:'ST')+'26-';let n=1;DATA.students.forEach(s=>{if((s.roll||'').startsWith(pre))n=Math.max(n,+(s.roll.slice(pre.length))+1);});return pre+String(n).padStart(4,'0');}
+function linkParent(sid,name,mobile,rel){if(!mobile)return;let p=DATA.parents.find(x=>x.mobile===mobile);
+  if(!p){p={id:'G'+(Math.max(0,...DATA.parents.map(x=>+x.id.slice(1)||0))+1),name:name||'Parent',mobile,rel,wards:[]};DATA.parents.push(p);}
+  else if(name&&(!p.name||p.name==='Parent'))p.name=name;
+  if(!p.wards.includes(sid))p.wards.push(sid);}
+function unlinkParents(sid){DATA.parents.forEach(p=>p.wards=p.wards.filter(w=>w!==sid));DATA.parents=DATA.parents.filter(p=>p.wards.length);}
+function renderStudents(){
+  const ed=canEdit(),cur=$('#stBatch').value||'all',q=($('#stSearch').value||'').trim().toLowerCase();
+  $('#stBatch').innerHTML=`<option value="all">All batches (${activeStudents().length})</option>`+DATA.batches.map(b=>`<option value="${b.id}">${esc(b.name)} (${enrolled(b.id)})</option>`).join('')+`<option value="left">Left the institute</option>`;
+  $('#stBatch').value=[...$('#stBatch').options].some(o=>o.value===cur)?cur:'all';const fb=$('#stBatch').value;
+  let L=DATA.students.filter(s=>fb==='left'?s.status==='left':s.status!=='left'&&(fb==='all'||s.batch===fb));
+  if(q)L=L.filter(s=>[s.name,s.roll,s.phone,...DATA.parents.filter(p=>p.wards.includes(s.id)).map(p=>p.mobile+' '+p.name)].join(' ').toLowerCase().includes(q));
+  const par=s=>DATA.parents.filter(p=>p.wards.includes(s.id));
+  $('#studentList').innerHTML=L.length?`<table class="list"><tr><th>Roll</th><th>Student</th><th>Batch</th><th>Born · school</th><th>Parents (login by mobile)</th><th>${ed?'Actions':''}</th></tr>${L.map(s=>`<tr>
+    <td class="note" style="white-space:nowrap">${esc(s.roll||'')}</td><td><b>${esc(s.name)}</b>${s.phone?`<br><span class="note">${esc(s.phone)}</span>`:''}${s.status==='left'?'<br><span class="tag t-bad">left</span>':''}</td>
+    <td>${esc(bName(s.batch))}${(s.history||[]).length?`<br><span class="note">moved from ${s.history.map(h=>esc(bName(h.from))).join(', ')}</span>`:''}</td>
+    <td>${esc(s.dob||'–')}<br><span class="note">${esc(s.school||'')}</span></td>
+    <td>${par(s).map(p=>`${esc(p.name)} <span class="note">${esc(p.rel||'')} · ${esc(p.mobile||'')}${p.wards.length>1?' · '+p.wards.length+' wards':''}</span>`).join('<br>')||'<span class="note">none linked</span>'}</td>
+    <td>${ed?(s.status==='left'?`<button class="btn ghost" data-sr="${s.id}">Re-admit</button>`:`<button class="btn ghost" data-se="${s.id}">Edit</button> <select data-sm="${s.id}"><option value="">Move to…</option>${DATA.batches.filter(b=>b.id!==s.batch).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select> <button class="btn ghost" data-sl="${s.id}">Mark left</button>`):''}</td></tr>`).join('')}</table>`:'<p class="muted">No students here yet.</p>';
+  document.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>openStudent(b.dataset.se));
+  document.querySelectorAll('[data-sm]').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const s=DATA.students.find(x=>x.id===sel.dataset.sm),from=s.batch;
+    (s.history=s.history||[]).push({from,to:sel.value,on:nowStr()});s.batch=sel.value;save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} moved from ${bName(from)} to ${bName(sel.value)}. Old homework stays in the record; new homework comes from the new batch.`;});
+  document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const s=DATA.students.find(x=>x.id===b.dataset.sl);s.status='left';s.leftOn=nowStr();save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} marked as left; kept in the record, hidden from batch lists.`;});
+  document.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{const s=DATA.students.find(x=>x.id===b.dataset.sr);s.status='active';save();renderPeople();renderRoles();$('#peopleMsg').textContent=`${s.name} re-admitted to ${bName(s.batch)}.`;});
+  renderStudentForm();
+}
+function openStudent(id){const s=id?DATA.students.find(x=>x.id===id):null,ps=s?DATA.parents.filter(p=>p.wards.includes(s.id)):[];
+  const fb=$('#stBatch').value;const bid=s?s.batch:(DATA.batches.some(b=>b.id===fb)?fb:DATA.batches[0].id);
+  SFORM={_mode:'one',id:s?s.id:'',name:s?s.name:'',roll:s?s.roll:nextRoll(bid),batch:bid,dob:s?s.dob||'':'',gender:s?s.gender||'':'',school:s?s.school||'':'',phone:s?s.phone||'':'',
+    p1:{name:(ps[0]||{}).name||'',mobile:(ps[0]||{}).mobile||'',rel:(ps[0]||{}).rel||'Mother'},p2:{name:(ps[1]||{}).name||'',mobile:(ps[1]||{}).mobile||'',rel:(ps[1]||{}).rel||'Father'}};
+  renderStudentForm();}
+function renderStudentForm(){
+  const f=SFORM,box=$('#studentForm');if(!f||!canEdit()){box.innerHTML='';return;}
+  if(f._mode==='bulk'){box.innerHTML=`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px"><h3>Paste a list of students</h3>
+      <div class="row" style="margin-bottom:8px"><label>Into batch <select id="sbB">${DATA.batches.map(b=>`<option value="${b.id}" ${b.id===f.batch?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+      <p class="note">One student per line: <b>Student name, Parent name, Parent mobile</b>, then optionally date of birth (YYYY-MM-DD) and school. Copy the columns straight from Excel; tabs work too.</p>
+      <textarea id="sbT" style="min-height:120px" placeholder="Aditi Rao, Sunita Rao, 9812345601, 2010-05-14, Navrachana School">${esc(f.text||'')}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="sbAdd">Add students</button><button class="btn ghost" id="sbCancel">Close</button></div><div class="note" id="sbMsg" style="margin-top:6px">${f.msg||''}</div></div>`;
+    $('#sbCancel').onclick=()=>{SFORM=null;renderStudentForm();};
+    $('#sbAdd').onclick=()=>{f.batch=$('#sbB').value;f.text=$('#sbT').value;const lines=f.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),bad=[];let added=0;
+      lines.forEach((l,i)=>{const c=l.split(/\t|,/).map(x=>x.trim());const [name,pn,pm,dob,school]=c;const mob=(pm||'').replace(/\D/g,'').slice(-10);
+        if(!name||name.length<2){bad.push(`line ${i+1}: no student name`);return;}
+        if(!okMobile(mob)){bad.push(`line ${i+1} (${name}): parent mobile "${pm||''}" is not a 10-digit Indian number`);return;}
+        if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob)){bad.push(`line ${i+1} (${name}): date of birth must be YYYY-MM-DD`);return;}
+        const id='S'+(Math.max(0,...DATA.students.map(x=>+x.id.slice(1)||0))+1);
+        DATA.students.push({id,name,roll:nextRoll(f.batch),batch:f.batch,dob:dob||'',school:school||'',status:'active',joined:nowStr()});linkParent(id,pn,mob,'Parent');added++;});
+      f.text=bad.length?lines.filter((l,i)=>bad.some(b=>b.startsWith(`line ${i+1}`))).join('\n'):'';
+      f.msg=`<b>${added} student(s) added to ${esc(bName(f.batch))}.</b>${bad.length?`<br><span style="color:var(--bad)">${bad.length} line(s) not added (left in the box to fix):</span><br>${bad.map(esc).join('<br>')}`:''}`;
+      save();renderRoles();renderPeople();};
+    return;}
+  box.innerHTML=`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px"><h3>${f.id?'Edit student':'Add a student'}</h3>
+    <div class="row" style="margin-bottom:8px"><label>Name <input type="text" id="sfN" value="${esc(f.name)}"></label><label>Roll no. <input type="text" id="sfR" value="${esc(f.roll)}" style="min-width:120px;width:130px"></label>
+      <label>Batch <select id="sfB">${DATA.batches.map(b=>`<option value="${b.id}" ${b.id===f.batch?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+    <div class="row" style="margin-bottom:8px"><label>Date of birth <input type="date" id="sfD" value="${esc(f.dob)}"></label><label>Gender <select id="sfG">${['','Female','Male','Other'].map(g=>`<option ${g===f.gender?'selected':''}>${g}</option>`).join('')}</select></label>
+      <label>School <input type="text" id="sfS" value="${esc(f.school)}"></label><label>Student mobile <input type="text" id="sfP" value="${esc(f.phone)}" placeholder="optional"></label></div>
+    ${['p1','p2'].map((k,i)=>`<div class="row" style="margin-bottom:8px"><b style="min-width:80px">${i?'Parent 2':'Parent 1'}</b><label>Name <input type="text" data-pn="${k}" value="${esc(f[k].name)}" placeholder="${i?'optional':''}"></label>
+      <label>Relation <select data-pr="${k}">${RELS.map(r=>`<option ${r===f[k].rel?'selected':''}>${r}</option>`).join('')}</select></label><label>Mobile <input type="text" data-pm="${k}" value="${esc(f[k].mobile)}" placeholder="10 digits${i?', optional':''}"></label></div>`).join('')}
+    <p class="note">Each parent signs in with this mobile number. A parent with two or more children at the institute uses the same number and sees every ward.</p>
+    <div class="row"><button class="btn" id="sfSave">${f.id?'Save student':'Add student'}</button><button class="btn ghost" id="sfCancel">Cancel</button><span class="note" id="sfMsg"></span></div></div>`;
+  $('#sfB').onchange=()=>{if(!f.id){f.batch=$('#sfB').value;f.roll=nextRoll(f.batch);$('#sfR').value=f.roll;}};
+  $('#sfCancel').onclick=()=>{SFORM=null;renderStudentForm();};
+  $('#sfSave').onclick=()=>{const err=m=>{$('#sfMsg').innerHTML=`<b style="color:var(--bad)">${esc(m)}</b>`;};
+    f.name=$('#sfN').value.trim();f.roll=$('#sfR').value.trim();f.batch=$('#sfB').value;f.dob=$('#sfD').value;f.gender=$('#sfG').value;f.school=$('#sfS').value.trim();f.phone=$('#sfP').value.trim();
+    ['p1','p2'].forEach(k=>{f[k].name=document.querySelector(`[data-pn="${k}"]`).value.trim();f[k].rel=document.querySelector(`[data-pr="${k}"]`).value;f[k].mobile=document.querySelector(`[data-pm="${k}"]`).value.replace(/\D/g,'').slice(-10);});
+    if(f.name.length<2)return err('Write the student\'s name.');
+    if(!f.roll)return err('Give a roll number.');if(DATA.students.some(s=>s.roll===f.roll&&s.id!==f.id))return err('This roll number is already used.');
+    if(f.phone&&!okMobile(f.phone.replace(/\D/g,'').slice(-10)))return err('Student mobile must be a 10-digit Indian number.');
+    if(!f.p1.name||!okMobile(f.p1.mobile))return err('Parent 1 needs a name and a 10-digit mobile number.');
+    if((f.p2.name||f.p2.mobile)&&!okMobile(f.p2.mobile))return err('Parent 2 mobile must be a 10-digit number (or leave both fields empty).');
+    if(f.p2.mobile&&f.p2.mobile===f.p1.mobile)return err('The two parents need different mobile numbers.');
+    let s;const rec={name:f.name,roll:f.roll,dob:f.dob,gender:f.gender,school:f.school,phone:f.phone};
+    if(f.id){s=DATA.students.find(x=>x.id===f.id);if(s.batch!==f.batch)(s.history=s.history||[]).push({from:s.batch,to:f.batch,on:nowStr()});Object.assign(s,rec,{batch:f.batch});unlinkParents(s.id);}
+    else{s={id:'S'+(Math.max(0,...DATA.students.map(x=>+x.id.slice(1)||0))+1),...rec,batch:f.batch,status:'active',joined:nowStr()};DATA.students.push(s);}
+    linkParent(s.id,f.p1.name,f.p1.mobile,f.p1.rel);if(f.p2.mobile)linkParent(s.id,f.p2.name,f.p2.mobile,f.p2.rel);
+    const p1=DATA.parents.find(p=>p.mobile===f.p1.mobile),others=p1.wards.filter(w=>w!==s.id).length;
+    SFORM=null;save();renderRoles();renderPeople();$('#peopleMsg').textContent=`${s.name} ${f.id?'saved':'added to '+bName(s.batch)}.${others?` ${p1.name} now sees ${others+1} wards with one login.`:''}`;};
+}
+$('#bNew').onclick=()=>openBatch(null);
+$('#stNew').onclick=()=>openStudent(null);
+$('#stBulk').onclick=()=>{const fb=$('#stBatch').value;SFORM={_mode:'bulk',batch:DATA.batches.some(b=>b.id===fb)?fb:DATA.batches[0].id,text:'',msg:''};renderStudentForm();};
+$('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
+
+/* ======================= who sees what: tabs per role ======================= */
+const TABS_BY_ROLE={admin:['rules','data','people','tt','leave','topics','exams','settings'],teacher:['home','tt','leave','topics','exams'],student:['home','tt','exams','hw','topics'],parent:['home','tt','exams','hw','topics']};
+const TAB_LABEL={admin:{tt:'Timetable',exams:'Exams & results',topics:'Topics covered'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Exams & results',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Exams & results',hw:'Homework tracker',topics:'What was taught'}};
+const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
+function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>t!=='hw'||k==='student'||R.parentHw!==false);}
+let WARD=null;
+function myWards(){const s=myStudent(),p=myParent();if(s)return[s];if(p){const P=DATA.parents.find(x=>x.id===p);return P?P.wards.filter(w=>DATA.students.some(x=>x.id===w)):[];}return[];}
+function curWard(){const w=myWards();if(!w.includes(WARD))WARD=w[0]||null;return WARD;}
+function wardSelHtml(){const w=myWards();return w.length>1?`<label class="row" style="gap:6px"><span class="muted">Ward</span><select class="wardSel">${w.map(id=>`<option value="${id}" ${id===WARD?'selected':''}>${esc(DATA.students.find(x=>x.id===id).name)}</option>`).join('')}</select></label>`:'';}
+function bindWard(re){document.querySelectorAll('.wardSel').forEach(s=>s.onchange=()=>{WARD=s.value;re();});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.ex)EXSEL=b.dataset.ex;showTab(b.dataset.go);});}
+/* the batches and subjects a teacher is assigned to (weekly plans + combined classes) */
+function teacherSubs(tid){const out=[];DATA.batches.forEach(b=>b.needs.forEach(([sub,,t])=>{if(t===tid)out.push({b:b.id,sub});}));
+  (DATA.combos||[]).forEach(c=>{if(c.t===tid)c.batches.forEach(b=>{if(!out.some(x=>x.b===b&&x.sub===c.sub))out.push({b,sub:c.sub});});});return out;}
+const teacherOf=(bid,sub)=>{const b=DATA.batches.find(x=>x.id===bid),n=b&&b.needs.find(x=>x[0]===sub);return n?tName(n[2]):'–';};
+
+/* ======================= dates ======================= */
+const isoOf=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10);};
+const addDays=k=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+k);return isoOf(d);};
+const dayDiff=iso=>Math.round((new Date(iso+'T12:00')-new Date(addDays(0)+'T12:00'))/864e5);
+const fmtD=iso=>new Date(iso+'T12:00').toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'});
+const inDays=n=>n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n<0?`${-n} days ago`:`in ${n} days`;
+const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes();};
+
+/* ======================= exams and results ======================= */
+const MODES=['Written','OMR','Online'];
+function demoExams(){const w=todayIdx(),last=-(w+1),next=6-w||7;
+  DATA.exams=[
+    {id:'E1',name:'Unit test 2 (JEE)',mode:'Written',date:addDays(last-14),from:'10:00',to:'13:00',batches:['XI-JA','XI-JB'],subjects:[['Physics',40],['Chemistry',40],['Maths',40]],syl:'Units and measurement; Atomic structure; Sets and relations',published:true},
+    {id:'E2',name:'Unit test 3 (JEE)',mode:'Written',date:addDays(last-7),from:'10:00',to:'13:00',batches:['XI-JA','XI-JB'],subjects:[['Physics',40],['Chemistry',40],['Maths',40]],syl:'Kinematics; Mole concept; Quadratic equations',published:true},
+    {id:'E3',name:'Foundation weekly test 6',mode:'OMR',date:addDays(last),from:'10:00',to:'11:30',batches:['F-IX'],subjects:[['Maths',50],['Science',50]],syl:'Number systems; Matter; Atoms and molecules',published:false},
+    {id:'E4',name:'NEET minor test 2',mode:'Online',date:addDays(last),from:'09:00',to:'12:00',batches:['XII-N'],subjects:[['Physics',60],['Chemistry',60],['Biology',60]],syl:'Electrostatics; Solutions; Reproduction',published:true},
+    {id:'E5',name:'Unit test 4 (JEE)',mode:'Written',date:addDays(next),from:'10:00',to:'13:00',batches:['XI-JA','XI-JB'],subjects:[['Physics',40],['Chemistry',40],['Maths',40]],syl:'Laws of motion; Chemical bonding; Sequences and series',published:false},
+    {id:'E6',name:'NEET minor test 3',mode:'Online',date:addDays(next),from:'09:00',to:'12:00',batches:['XI-N','XII-N'],subjects:[['Physics',60],['Chemistry',60],['Biology',60]],syl:'Current electricity; Electrochemistry; Genetics',published:false},
+    {id:'E7',name:'Foundation weekly test 7',mode:'OMR',date:addDays(next+7),from:'10:00',to:'11:30',batches:['F-IX','F-X'],subjects:[['Maths',50],['Science',50]],syl:'Polynomials; Motion',published:false},
+    {id:'E8',name:'JEE Main mock 1',mode:'OMR',date:addDays(next+14),from:'09:00',to:'12:00',batches:['XII-JA','DROP','XII-AN'],subjects:[['Physics',100],['Chemistry',100],['Maths',100]],syl:'Full JEE Main syllabus',published:false}];
+  DATA.marks={E1:{S1:{Physics:28,Chemistry:25,Maths:30},S2:{Physics:22,Chemistry:31,Maths:27},S3:{Physics:33,Chemistry:26,Maths:20}},
+    E2:{S1:{Physics:31,Chemistry:27,Maths:35},S2:{Physics:24,Chemistry:33,Maths:29},S3:{Physics:36,Chemistry:30,Maths:22}},
+    E3:{S4:{Maths:41},S5:{Maths:37}},
+    E4:{S6:{Physics:44,Chemistry:51,Biology:55},S7:{Physics:38,Chemistry:40,Biology:'AB'}}};
+}
+const isAB=v=>v==='AB';
+const blank=v=>v==null||v==='';
+function examResults(e){const max=e.subjects.reduce((a,[,m])=>a+ +m,0),mk=(DATA.marks||{})[e.id]||{};
+  const rows=activeStudents().filter(s=>e.batches.includes(s.batch)).map(s=>{const m=mk[s.id]||{};
+    const missing=e.subjects.filter(([sub])=>blank(m[sub])).length,ab=!missing&&e.subjects.every(([sub])=>isAB(m[sub]));
+    const tot=e.subjects.reduce((a,[sub])=>a+(isAB(m[sub])||blank(m[sub])?0:+m[sub]),0);return{s,m,tot,ab,missing,pct:max?tot*100/max:0};});
+  const ranked=rows.filter(r=>!r.ab&&!r.missing).sort((a,b)=>b.tot-a.tot);
+  ranked.forEach((r,i)=>r.rank=i&&r.tot===ranked[i-1].tot?ranked[i-1].rank:i+1);
+  const sub={};e.subjects.forEach(([s])=>{const v=rows.map(r=>r.m[s]).filter(x=>!blank(x)&&!isAB(x)).map(Number);sub[s]={avg:v.length?v.reduce((a,x)=>a+x,0)/v.length:0,top:v.length?Math.max(...v):0};});
+  return{rows,max,ranked,sub,avg:ranked.length?ranked.reduce((a,r)=>a+r.tot,0)/ranked.length:0,missing:rows.reduce((a,r)=>a+r.missing,0)};}
+const canMark=(e,bid,sub)=>canEdit()||(!!myT()&&teacherSubs(myT()).some(x=>x.b===bid&&x.sub===sub));
+function examsForRole(){const k=roleKind(),me=myT();let list=(DATA.exams||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.from.localeCompare(b.from));
+  if(k==='teacher'){const ts=teacherSubs(me);list=list.filter(e=>ts.some(x=>e.batches.includes(x.b)&&e.subjects.some(([s])=>s===x.sub)));}
+  if(k==='student'||k==='parent'){const S=DATA.students.find(x=>x.id===curWard());list=S?list.filter(e=>e.batches.includes(S.batch)):[];}
+  return list;}
+function examOverlap(e){const d=(new Date(e.date+'T12:00').getDay()+6)%7;if(d>=DATA.days.length)return[];const a=mins(e.from),b=mins(e.to);
+  return e.batches.flatMap(bid=>batchLectures(bid,d).filter(l=>l.a<b&&a<l.b).map(l=>`${bName(bid)} ${l.sub} ${hm(l.a)}`));}
+function marksTodo(tid){const ts=teacherSubs(tid),out=[];
+  (DATA.exams||[]).filter(e=>!e.published&&dayDiff(e.date)<=0).forEach(e=>{const mk=(DATA.marks||{})[e.id]||{};
+    ts.filter(x=>e.batches.includes(x.b)&&e.subjects.some(([s])=>s===x.sub)).forEach(x=>{const n=activeStudents().filter(s=>s.batch===x.b&&blank((mk[s.id]||{})[x.sub])).length;if(n)out.push({e,b:x.b,sub:x.sub,n});});});return out;}
+function learnerResults(sid){const S=DATA.students.find(x=>x.id===sid);if(!S)return[];
+  return(DATA.exams||[]).filter(e=>e.published&&e.batches.includes(S.batch)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{const res=examResults(e);return{e,res,me:res.rows.find(r=>r.s.id===sid)};}).filter(x=>x.me);}
+const pctS=x=>x.toFixed(0)+'%';
+const subjList=e=>e.subjects.map(([s,m])=>`<span class="chip" style="background:${subColor(s)}"></span>${s} <span class="note">(${m})</span>`).join(' &nbsp;');
+const modeTag=m=>`<span class="tag ${m==='Online'?'t-ok':m==='OMR'?'t-warn':''}">${m}</span>`;
+function scheduleTable(list,admin){const up=list.filter(e=>dayDiff(e.date)>=0);
+  if(!up.length)return'<p class="muted">No exams planned.</p>';
+  return`<table class="list"><tr><th>When</th><th>Exam</th><th>Batches</th><th>Subjects (max marks)</th><th>Syllabus</th>${admin?'<th></th>':''}</tr>${up.map(e=>{const ov=admin?examOverlap(e):[],n=dayDiff(e.date);
+    return`<tr><td><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to} · ${inDays(n)}</span></td><td>${esc(e.name)}<br>${modeTag(e.mode)}</td><td>${e.batches.map(b=>esc(bName(b))).join(', ')}${ov.length?`<br><span class="tag t-warn">Overlaps class: ${ov.map(esc).join(', ')}</span>`:''}</td><td>${subjList(e)}</td><td>${esc(e.syl||'–')}</td>${admin?`<td><button class="btn ghost" data-ee="${e.id}">Edit</button> <button class="btn ghost" data-ed="${e.id}">Delete</button></td>`:''}</tr>`;}).join('')}</table>`;}
+
+let EFORM=null,EXSEL=null,EMSG='';
+function newExamForm(e){EFORM=e?{id:e.id,name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
+  :{id:null,name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+function examFormHtml(){const f=EFORM,subs=[...new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])))];
+  return`<div class="card"><h2>${f.id?'Edit exam':'Plan an exam'}</h2>
+  <div class="row" style="margin-bottom:8px"><input type="text" id="efName" placeholder="Exam name, e.g. Unit test 4" value="${esc(f.name)}"><label>Mode <select id="efMode">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label>
+    <label>Date <input type="date" id="efDate" value="${f.date}"></label><label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
+  <div class="note">Batches (one exam can cover several batches, also across centres)</div><div class="days" style="margin:4px 0 8px">${DATA.centres.map(c=>{const bs=DATA.batches.filter(b=>b.centre===c.id);return bs.length?`<div><b class="note">${esc(c.name)}:</b> ${bs.map(b=>`<label><input type="checkbox" data-eb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>`:'';}).join('')}</div>
+  <div class="note">Subjects and maximum marks</div><div class="row" style="margin:4px 0 8px">${subs.length?subs.map(s=>{const on=f.subs[s]!=null;return`<label class="row" style="gap:4px"><input type="checkbox" data-es="${s}" ${on?'checked':''}><span class="chip" style="background:${subColor(s)}"></span>${s} <input type="number" data-em="${s}" value="${on?f.subs[s]:40}" min="1" max="300" ${on?'':'disabled'}></label>`;}).join(''):'<span class="muted">Pick batches first.</span>'}</div>
+  <div class="row" style="margin-bottom:8px"><input type="text" id="efSyl" placeholder="Syllabus, e.g. Kinematics; Mole concept; Quadratic equations" value="${esc(f.syl)}" style="flex:1"></div>
+  <div class="row"><button class="btn" id="efSave">Save exam</button><button class="btn ghost" id="efCancel">Cancel</button><span class="note" id="efMsg" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
+function bindExamForm(){const f=EFORM;
+  $('#efName').oninput=()=>f.name=$('#efName').value;$('#efSyl').oninput=()=>f.syl=$('#efSyl').value;$('#efMode').onchange=()=>f.mode=$('#efMode').value;
+  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
+  document.querySelectorAll('[data-eb]').forEach(i=>i.onchange=()=>{const id=i.dataset.eb;f.batches=i.checked?[...f.batches,id]:f.batches.filter(x=>x!==id);
+    const subs=new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])));
+    Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});
+  document.querySelectorAll('[data-es]').forEach(i=>i.onchange=()=>{const s=i.dataset.es;if(i.checked)f.subs[s]=40;else delete f.subs[s];renderExams();});
+  document.querySelectorAll('[data-em]').forEach(i=>i.oninput=()=>{f.subs[i.dataset.em]=i.value;});
+  $('#efCancel').onclick=()=>{EFORM=null;renderExams();};
+  $('#efSave').onclick=()=>{const err=m=>{f.msg=m;renderExams();};
+    if(f.name.trim().length<3)return err('Give the exam a name.');
+    if(!f.date)return err('Pick a date.');if(dayDiff(f.date)<0)return err('The date is in the past.');
+    if(!f.from||!f.to||mins(f.to)<=mins(f.from))return err('The end time must be after the start time.');
+    if(!f.batches.length)return err('Pick at least one batch.');
+    const subj=Object.entries(f.subs);if(!subj.length)return err('Pick at least one subject.');
+    if(subj.some(([,m])=>!(+m>=1&&+m<=300)))return err('Maximum marks must be from 1 to 300.');
+    const cl=(DATA.exams||[]).find(e=>e.id!==f.id&&e.date===f.date&&e.batches.some(b=>f.batches.includes(b))&&mins(e.from)<mins(f.to)&&mins(f.from)<mins(e.to));
+    if(cl)return err(`${bName(cl.batches.find(b=>f.batches.includes(b)))} already has "${cl.name}" at that time.`);
+    const rec={name:f.name.trim(),mode:f.mode,date:f.date,from:f.from,to:f.to,batches:[...f.batches],subjects:subj.map(([s,m])=>[s,+m]),syl:f.syl.trim()};
+    let e;if(f.id){e=DATA.exams.find(x=>x.id===f.id);Object.assign(e,rec);}else{e={id:'E'+(Math.max(0,...DATA.exams.map(x=>+x.id.slice(1)||0))+1),...rec,published:false};DATA.exams.push(e);}
+    const ov=examOverlap(e);EFORM=null;save();EMSG=`"${e.name}" saved for ${fmtD(e.date)}. Students and parents of ${e.batches.length} batch(es) see it in their exam schedule.${ov.length?` Note: it overlaps class(es): ${ov.join(', ')}. Move the exam or those lectures.`:''}`;renderExams();};}
+
+function marksCard(list){const past=list.filter(e=>dayDiff(e.date)<=0).reverse(),me=myT(),admin=canEdit();
+  if(!past.length)return`<div class="card"><h2>${me?'Marks':'Marks and results'}</h2><p class="muted">No exams held yet.</p></div>`;
+  if(!past.some(e=>e.id===EXSEL))EXSEL=(past.find(e=>!e.published)||past[0]).id;
+  const e=DATA.exams.find(x=>x.id===EXSEL),res=examResults(e);let rows=res.rows;
+  if(me)rows=rows.filter(r=>e.subjects.some(([s])=>canMark(e,r.s.batch,s)));
+  const owe={};res.rows.forEach(r=>e.subjects.forEach(([s])=>{if(blank(r.m[s])){const k=r.s.batch+'|'+s;owe[k]=(owe[k]||0)+1;}}));
+  const oweL=Object.entries(owe).map(([k,n])=>{const [b,s]=k.split('|');return`${bName(b)} ${s} (${teacherOf(b,s)}): ${n}`;});
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${me?'Enter marks':'Marks and results'}</h2><select id="exSel">${past.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${x.published?' · published':''}</option>`).join('')}</select></div>
+    <p class="muted">${modeTag(e.mode)} ${e.mode==='OMR'?'Marks come from the OMR checker; correct them here if needed.':e.mode==='Online'?'Marks come from the online test.':'Teachers type the marks for the subjects they teach in their own batches.'} Type AB for absent. ${e.subjects.some(()=>true)?'Negative marks are allowed (negative marking).':''}</p>
+    <div class="kpi"><div><b>${res.rows.length}</b><span>students</span></div><div><b style="color:${res.missing?'var(--bad)':'var(--ok)'}">${res.missing}</b><span>marks missing</span></div><div><b>${res.ranked.length?pctS(res.avg*100/res.max):'–'}</b><span>average</span></div><div><b>${e.published?'Yes':'No'}</b><span>published</span></div></div>`;
+  const tbl=rows.length?`<table class="list"><tr><th>Student</th>${e.subjects.map(([s,m])=>`<th><span class="chip" style="background:${subColor(s)}"></span>${s} /${m}</th>`).join('')}<th>Total /${res.max}</th><th>%</th><th>Rank</th></tr>${rows.map(r=>`<tr><td>${esc(r.s.name)}<br><span class="note">${esc(r.s.roll)} · ${esc(bName(r.s.batch))}</span></td>${e.subjects.map(([s,m])=>{const v=r.m[s],ed=!e.published&&canMark(e,r.s.batch,s);
+      return`<td>${ed?`<input type="text" data-mk="${r.s.id}|${s}" value="${blank(v)?'':esc(v)}" style="min-width:0;width:64px" placeholder="/${m}">`:blank(v)?'<span class="note">–</span>':esc(v)}</td>`;}).join('')}<td>${r.missing?'<span class="note">…</span>':r.ab?'AB':r.tot}</td><td>${r.missing||r.ab?'':pctS(r.pct)}</td><td>${r.rank?r.rank+' / '+res.ranked.length:''}</td></tr>`).join('')}</table>`:'<p class="muted">No students in these batches.</p>';
+  const anyEd=rows.some(r=>e.subjects.some(([s])=>!e.published&&canMark(e,r.s.batch,s)));
+  const acts=`<div class="row" style="margin-top:10px">${anyEd?'<button class="btn" id="mkSave">Save marks</button>':''}
+    ${admin?(e.published?`<button class="btn ghost" id="mkUnpub">Take back to correct</button><span class="note">Published ${esc(e.pubAt||'')}; students and parents can see the result.</span>`:`<button class="btn" id="mkPub" ${res.missing?'disabled style="opacity:.5"':''}>Publish result</button><span class="note">${res.missing?`Waiting for: ${oweL.map(esc).join('; ')}`:'All marks in. Publishing shows the result to students and parents.'}</span>`):e.published?'<span class="note">Published; ask the Centre Admin to take it back to correct a mark.</span>':''}
+    <span class="note" id="mkMsg">${esc(EMSG)}</span></div>`;
+  return`<div class="card">${head}<div class="tw">${tbl}</div>${acts}</div>`;}
+function bindMarks(){if($('#exSel'))$('#exSel').onchange=()=>{EXSEL=$('#exSel').value;EMSG='';renderExams();};
+  const e=DATA.exams.find(x=>x.id===EXSEL);if(!e)return;
+  if($('#mkSave'))$('#mkSave').onclick=()=>{const mk=DATA.marks[e.id]=DATA.marks[e.id]||{},bad=[];let n=0;
+    document.querySelectorAll('[data-mk]').forEach(i=>{const [sid,s]=i.dataset.mk.split('|'),max=+e.subjects.find(x=>x[0]===s)[1];let v=i.value.trim().toUpperCase();
+      if(v===''){if(mk[sid])delete mk[sid][s];return;}
+      if(v!=='AB'){const x=+v;if(!isFinite(x)||x>max||x<-max){bad.push(`${DATA.students.find(z=>z.id===sid).name} ${s}: "${i.value}"`);return;}v=x;}
+      (mk[sid]=mk[sid]||{})[s]=v;n++;});
+    save();EMSG=bad.length?`Saved ${n}. Not saved (must be −max to max, or AB): ${bad.join(', ')}`:`Saved ${n} mark(s).`;renderExams();};
+  if($('#mkPub'))$('#mkPub').onclick=()=>{e.published=true;e.pubAt=nowStr()+' by '+roleName();save();EMSG=`"${e.name}" published.`;renderExams();};
+  if($('#mkUnpub'))$('#mkUnpub').onclick=()=>{e.published=false;save();EMSG='Taken back; students and parents no longer see it until it is published again.';renderExams();};}
+
+function resultDetail(x){const {e,res,me}=x;
+  return`<table class="list"><tr><th>Subject</th><th>Marks</th><th>Class average</th><th>Highest</th></tr>${e.subjects.map(([s,m])=>{const v=me.m[s],n=isAB(v)?null:+v;
+    return`<tr><td><span class="chip" style="background:${subColor(s)}"></span>${s}</td><td><b>${isAB(v)?'Absent':n}</b> / ${m} <div style="height:6px;background:var(--chip);border-radius:3px;margin-top:4px;max-width:160px"><div style="height:6px;border-radius:3px;background:${subColor(s)};width:${n==null?0:Math.max(0,n*100/m)}%"></div></div></td><td>${res.sub[s].avg.toFixed(1)}</td><td>${res.sub[s].top}</td></tr>`;}).join('')}
+    <tr><td><b>Total</b></td><td><b>${me.ab?'Absent':me.tot}</b> / ${res.max} ${me.ab?'':`· <b>${pctS(me.pct)}</b>`}</td><td>${res.avg.toFixed(1)}</td><td>${res.ranked[0]?res.ranked[0].tot:'–'}</td></tr></table>
+    <p class="note" style="margin-top:6px">${me.rank?`Rank <b>${me.rank}</b> of ${res.ranked.length} who took the exam.`:''}</p>`;}
+function resultsHistory(rs){if(!rs.length)return'<p class="muted">No results published yet.</p>';
+  return`<table class="list"><tr><th>Exam</th><th>Date</th><th>Total</th><th>%</th><th>Rank</th></tr>${rs.slice().reverse().map((x,i,a)=>{const prev=a[i+1],d=prev&&!x.me.ab&&!prev.me.ab?x.me.pct-prev.me.pct:null;
+    return`<tr><td>${esc(x.e.name)}</td><td>${fmtD(x.e.date)}</td><td>${x.me.ab?'Absent':x.me.tot+' / '+x.res.max}</td><td>${x.me.ab?'':pctS(x.me.pct)}${d!=null?` <span class="note" style="color:${d>=0?'var(--ok)':'var(--bad)'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}</span>`:''}</td><td>${x.me.rank?x.me.rank+' / '+x.res.ranked.length:''}</td></tr>`;}).join('')}</table>`;}
+
+function renderExams(){const k=roleKind(),el=$('#examsView'),list=examsForRole();if(!DATA.exams)return;
+  if(k==='student'||k==='parent'){const sid=curWard(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No ward linked.</p></div>';return;}
+    const rs=learnerResults(sid),last=rs.at(-1);
+    el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${k==='student'?'My exams and results':esc(S.name)+': exams and results'}</h2>${wardSelHtml()}</div><p class="muted">${esc(bName(S.batch))} · results appear here once the institute publishes them.</p></div>
+      <div class="card"><h2>Exam schedule</h2>${scheduleTable(list,false)}</div>
+      <div class="cols"><div class="card"><h2>${last?'Latest result: '+esc(last.e.name):'Latest result'}</h2>${last?resultDetail(last):'<p class="muted">No results published yet.</p>'}</div>
+      <div class="card"><h2>All results</h2>${resultsHistory(rs)}</div></div>`;
+    bindWard(renderExams);return;}
+  const admin=k==='admin';
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${admin?'Exam schedule':'Exams of my batches'}</h2>${admin&&!EFORM?'<button class="btn" id="exNew">+ Plan an exam</button>':''}</div>
+    <p class="muted">${admin?'Online, OMR or written; for one batch, several batches of a class, or batches across centres. A warning shows if an exam overlaps a class.':'Upcoming exams of the batches you teach. After an exam, enter the marks for your subject below.'}</p>${scheduleTable(list,admin)}</div>
+    ${admin&&EFORM?examFormHtml():''}${marksCard(list)}`;
+  if($('#exNew'))$('#exNew').onclick=()=>newExamForm(null);
+  document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>newExamForm(DATA.exams.find(x=>x.id===b.dataset.ee)));
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=DATA.exams.find(x=>x.id===b.dataset.ed);
+    if(Object.keys((DATA.marks||{})[e.id]||{}).length){EMSG='This exam already has marks; it cannot be deleted.';renderExams();return;}
+    DATA.exams=DATA.exams.filter(x=>x!==e);save();EMSG=`"${e.name}" deleted.`;renderExams();});
+  if(admin&&EFORM)bindExamForm();bindMarks();}
+
+/* ======================= home: what each person needs today ======================= */
+function dayLessons(bid,d){if(!SOL||!SOL.ok)return[];const {M,st}=SOL,bi=M.B.findIndex(b=>b.id===bid);if(bi<0||d>=M.D)return[];const out=[];
+  for(let p=0;p<M.P;p++){const s=d*M.P+p,J=lessonAt(M,st,bi,s);if(!J)continue;const r=roomOf(M,st,bi,s);
+    out.push({s,J,sub:J.sub,who:M.T[J.t].name,room:r?r.name:'',cent:M.C[M.B[bi].c].name,with:J.cg?M.CG[J.cg].name:'',tp:DATA.topics[`${bid}|${M.key(s)}|${jKey(J)}`],a:M.pr[p].a,b:M.pr[p].b});}return out;}
+function teacherDay(tid,d){if(!SOL||!SOL.ok)return[];const {M,st}=SOL,ti=M.T.findIndex(t=>t.id===tid);if(ti<0||d>=M.D)return[];const out=[];
+  for(let p=0;p<M.P;p++){const s=d*M.P+p,b=st.tBusy[ti*M.S+s];if(b<0)continue;const J=M.B[b].J[st.grid[b*M.S+s]],r=roomOf(M,st,b,s);
+    out.push({s,J,sub:J.sub,batch:J.cg?M.CG[J.cg].name:M.B[b].name,bid:M.B[b].id,c:M.B[b].centre,cent:M.C[M.B[b].c].name,room:r?r.name:'',tp:DATA.topics[`${M.B[b].id}|${M.key(s)}|${jKey(J)}`],a:M.pr[p].a,b:M.pr[p].b});}return out;}
+function lessonState(l,d){if(d!==todayIdx())return'';const n=nowM();return l.b<=n?'<span class="tag">done</span>':l.a<=n?'<span class="tag t-ok">now</span>':'';}
+function nextDayWith(fn){const D=DATA.days.length,t=todayIdx();for(let k=1;k<=7;k++){const d=(t+k)%7;if(d<D&&fn(d).length)return d;}return null;}
+function lessonRows(ls,d,teacher){return`<table class="list">${ls.map(l=>`<tr><td style="white-space:nowrap"><b>${hm(l.a)}</b>–${hm(l.b)}<br>${lessonState(l,d)}</td><td><span class="chip" style="background:${subColor(l.sub)}"></span><b>${l.sub}</b> · ${esc(teacher?l.batch:l.who)}<br><span class="note">${esc(l.cent)}${l.room?' · '+esc(l.room):''}${l.with&&!teacher?' · combined: '+esc(l.with):''}</span>${l.tp?`<br><span class="note">Topic: ${esc(l.tp.ch)} – ${esc(l.tp.topic)}</span>`:''}</td></tr>`).join('')}</table>`;}
+function homeDay(fn,teacher,who){const t=todayIdx(),ls=t<DATA.days.length?fn(t):[];
+  if(ls.length)return lessonRows(ls,t,teacher);const nd=nextDayWith(fn);
+  return`<p class="muted">No classes today${t>=DATA.days.length?' (Sunday)':''}.</p>${nd!=null?`<p class="note">Next: <b>${DATA.days[nd]}</b></p>${lessonRows(fn(nd),nd,teacher)}`:''}`;}
+
+function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.innerHTML='';return;}
+  if(!SOL||!SOL.ok){el.innerHTML='<div class="card"><p class="muted">The timetable is not ready yet.</p></div>';return;}
+  if(k==='teacher')return teacherHome(el);
+  const sid=curWard(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No ward linked.</p></div>';return;}
+  const B=DATA.batches.find(b=>b.id===S.batch)||{},first=S.name.split(' ')[0],t=todayIdx(),today=t<DATA.days.length?dayLessons(S.batch,t):[];
+  const up=examsForRole().filter(e=>dayDiff(e.date)>=0),rs=learnerResults(sid),last=rs.at(-1),prev=rs.at(-2);
+  const showHw=k==='student'||R.parentHw!==false,PL=showHw?planOf(sid):null,open=PL?PL.items.filter(i=>i.status!=='done'):[],dueT=open.filter(i=>i.due===t),over=open.filter(i=>i.due<t&&t<6);
+  const trend=last&&prev&&!last.me.ab&&!prev.me.ab?last.me.pct-prev.me.pct:null;
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${k==='student'?'Hello, '+esc(first):esc(S.name)}</h2><span class="muted">${esc(B.name||'')} · ${esc(cName(B.centre))} · Roll ${esc(S.roll)}</span></div>${wardSelHtml()}</div>
+    <div class="kpi"><div><b>${today.length}</b><span>class(es) today</span></div><div><b>${up[0]?inDays(dayDiff(up[0].date)):'–'}</b><span>${up[0]?'next exam: '+esc(up[0].name):'no exam planned'}</span></div>
+    <div><b>${last&&!last.me.ab?pctS(last.me.pct):'–'}</b><span>${last?'last result'+(trend!=null?` (${trend>=0?'▲':'▼'} ${Math.abs(trend).toFixed(0)})`:''):'no result yet'}</span></div>
+    ${showHw?`<div><b style="color:${over.length?'var(--bad)':'inherit'}">${dueT.length}${over.length?' + '+over.length:''}</b><span>homework due today${over.length?' + overdue':''}</span></div>`:''}</div></div>
+  <div class="cols">
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today's classes</h2><button class="btn ghost" data-go="tt">Full week</button></div>${homeDay(d=>dayLessons(S.batch,d),false)}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Upcoming exams</h2><button class="btn ghost" data-go="exams">All exams</button></div>
+      ${up.length?`<table class="list">${up.slice(0,3).map(e=>`<tr><td style="white-space:nowrap"><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to}</span></td><td><b>${esc(e.name)}</b> ${modeTag(e.mode)}<br><span class="note">${inDays(dayDiff(e.date))} · ${e.subjects.map(s=>s[0]).join(', ')}</span>${e.syl?`<br><span class="note">Syllabus: ${esc(e.syl)}</span>`:''}</td></tr>`).join('')}</table>`:'<p class="muted">No exams planned.</p>'}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${last?'Result: '+esc(last.e.name):'Results'}</h2><button class="btn ghost" data-go="exams">All results</button></div>${last?resultDetail(last):'<p class="muted">No results published yet.</p>'}</div>
+    ${showHw?`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Homework</h2><button class="btn ghost" data-go="hw">${k==='student'?'Open tracker':'View tracker'}</button></div>
+      ${[...over,...dueT].length?`<table class="list">${[...over,...dueT].map(i=>`<tr><td><span class="chip" style="background:${subColor(i.sub)}"></span>${esc(i.sub)}</td><td>${esc(i.title)}</td><td>${i.due<t?'<span class="tag t-bad">overdue</span>':'<span class="tag t-warn">today</span>'}</td></tr>`).join('')}</table>`:'<p class="muted">Nothing due today.</p>'}
+      <p class="note">${open.length} item(s) to do in all.</p></div>`:''}
+  </div>`;
+  bindWard(renderHome);}
+
+function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),t=todayIdx(),today=t<DATA.days.length?teacherDay(me,t):[],{M,st}=SOL;
+  let week=0;for(let d=0;d<M.D;d++)week+=teacherDay(me,d).length;
+  const ns=nowSlot(M),due=lectures(M,st).filter(r=>M.T[r.J.t].id===me&&r.s<ns&&!DATA.topics[r.k]),todo=marksTodo(me);
+  const ts=teacherSubs(me),up=examsForRole().filter(e=>dayDiff(e.date)>=0).slice(0,4),lv=DATA.leaves.filter(l=>l.t===me).slice(0,3),tag={pending:'t-warn',approved:'t-ok',rejected:'t-bad'};
+  const moves=[];today.forEach((l,i)=>{const n=today[i+1];if(n&&n.c!==l.c){const tr=DATA.travel[pairKey(l.c,n.c)]||{n:'?',p:'?'};moves.push(`${esc(l.cent)} → ${esc(n.cent)} after ${hm(l.b)}: ${tr.n} min (peak ${tr.p} min)${T.transport==='public'?` + ${R.publicExtra} min by public transport`:''}, next class ${hm(n.a)}`);}});
+  const bl=[...new Map(ts.map(x=>[x.b+x.sub,x])).values()];
+  el.innerHTML=`<div class="card"><h2 style="margin:0">Good day, ${esc(T.name)}</h2><span class="muted">${T.subjects.join(', ')} · ${T.centres.map(cName).join(', ')} · ${[...new Set(bl.map(x=>x.b))].length} batch(es)</span>
+    <div class="kpi"><div><b>${today.length}</b><span>lecture(s) today</span></div><div><b>${week}</b><span>this week</span></div><div><b style="color:${due.length?'var(--bad)':'inherit'}">${due.length}</b><span>topic(s) to write</span></div><div><b style="color:${todo.length?'var(--bad)':'inherit'}">${todo.reduce((a,x)=>a+x.n,0)}</b><span>marks to enter</span></div></div></div>
+  <div class="cols">
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today's lectures</h2><button class="btn ghost" data-go="tt">My week</button></div>${homeDay(d=>teacherDay(me,d),true)}
+      ${moves.length?`<p class="note" style="margin-top:8px"><b>Travel today:</b><br>${moves.join('<br>')}</p>`:''}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">To do</h2></div>
+      ${due.length?`<p><b>${due.length} topic(s) to write</b> <button class="btn ghost" data-go="topics">Write topics</button></p><p class="note">${due.slice(0,4).map(r=>`${DATA.days[Math.floor(r.s/M.P)]} ${DATA.periods[r.s%M.P].n} · ${esc(r.J.cg?M.CG[r.J.cg].name:M.B[r.bi].name)}`).join('<br>')}${due.length>4?'<br>…':''}</p>`:'<p class="muted">All topics written.</p>'}
+      ${todo.length?todo.map(x=>`<p><b>Marks:</b> ${esc(x.e.name)} · ${esc(bName(x.b))} ${x.sub} · ${x.n} student(s) <button class="btn ghost" data-go="exams" data-ex="${x.e.id}">Enter marks</button></p>`).join(''):'<p class="muted">No marks waiting.</p>'}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Exams of my batches</h2><button class="btn ghost" data-go="exams">All</button></div>
+      ${up.length?`<table class="list">${up.map(e=>`<tr><td style="white-space:nowrap"><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to}</span></td><td>${esc(e.name)} ${modeTag(e.mode)}<br><span class="note">${e.batches.filter(b=>ts.some(x=>x.b===b)).map(bName).map(esc).join(', ')} · ${inDays(dayDiff(e.date))}</span></td></tr>`).join('')}</table>`:'<p class="muted">No exams planned.</p>'}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My leave</h2><button class="btn ghost" data-go="leave">Request leave</button></div>
+      ${lv.length?`<table class="list">${lv.map(l=>`<tr><td>${esc(reasonOf(l.reason).name)}<br><span class="note">${l.days.join(', ')} · ${l.from}–${l.to}</span></td><td><span class="tag ${tag[l.status]||''}">${l.status}</span></td></tr>`).join('')}</table>`:'<p class="muted">No leave requests.</p>'}</div>
+    <div class="card"><h2>My batches</h2><table class="list"><tr><th>Batch</th><th>Subject</th><th>Students</th></tr>${bl.map(x=>`<tr><td>${esc(bName(x.b))}<br><span class="note">${esc(cName((DATA.batches.find(b=>b.id===x.b)||{}).centre))}</span></td><td><span class="chip" style="background:${subColor(x.sub)}"></span>${x.sub}</td><td>${(DATA.batches.find(b=>b.id===x.b)||{}).strength||'–'}</td></tr>`).join('')}</table></div>
+  </div>`;
+  bindWard(renderHome);}
+
+/* tabs + start */
+document.querySelectorAll('nav button').forEach(b=>b.dataset.label=b.textContent);
+function showTab(t){CURTAB=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const s of ['home','rules','data','people','tt','leave','topics','exams','hw','settings'])$('#tab-'+s).hidden=s!==t;
+  if(t==='people')renderPeople();if(t==='leave')renderLeave();if(t==='topics')renderTopics();if(t==='hw')renderHW();if(t==='settings')renderSettings();if(t==='home')renderHome();if(t==='exams')renderExams();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+ensureData();save();renderRoles();renderRules();renderData();renderSide();showTab('tt');applyRole(true);generate(SEED);
+</script>
+</body>
+</html>

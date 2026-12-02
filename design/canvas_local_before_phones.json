@@ -1,0 +1,473 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-17T10:00:00Z"
+ },
+ "title": "Academic Platform Wireframes",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "FlowMap.dc.html": {
+   "x": 0,
+   "y": -1900,
+   "w": 2480,
+   "h": 1260,
+   "title": "How the screens connect"
+  },
+  "Start.dc.html": {
+   "x": 2560,
+   "y": -1900,
+   "w": 1280,
+   "h": 860,
+   "title": "Start · choose a role",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Admin · Morning ops board",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Timetable.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Admin · Timetable and clashes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notices.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Admin · Notices and updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Student360.dc.html": {
+   "x": 0,
+   "y": 1400,
+   "w": 1280,
+   "h": 1080,
+   "title": "Student 360 record",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TestAnalysis.dc.html": {
+   "x": 1360,
+   "y": 1400,
+   "w": 1280,
+   "h": 1080,
+   "title": "Test analysis",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Exams.dc.html": {
+   "x": 2720,
+   "y": 1400,
+   "w": 1280,
+   "h": 1080,
+   "title": "Exam setup · online, OMR, written",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CRM.dc.html": {
+   "x": 4080,
+   "y": 1400,
+   "w": 1280,
+   "h": 1080,
+   "title": "Admissions CRM",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TeacherDay.dc.html": {
+   "x": 0,
+   "y": 2900,
+   "w": 390,
+   "h": 844,
+   "title": "Teacher · My day",
+   "is_interactive": true
+  },
+  "Attendance.dc.html": {
+   "x": 470,
+   "y": 2900,
+   "w": 390,
+   "h": 844,
+   "title": "Teacher · Mark attendance",
+   "is_interactive": true
+  },
+  "Parent.dc.html": {
+   "x": 940,
+   "y": 2900,
+   "w": 390,
+   "h": 844,
+   "title": "Parent · Child switcher",
+   "is_interactive": true
+  },
+  "DashStudent.dc.html": {
+   "x": 0,
+   "y": 4144,
+   "w": 390,
+   "h": 1700,
+   "title": "Student dashboard (full scroll)",
+   "is_interactive": true
+  },
+  "DashParent.dc.html": {
+   "x": 470,
+   "y": 4144,
+   "w": 390,
+   "h": 1400,
+   "title": "Parent dashboard (full scroll)",
+   "is_interactive": true
+  },
+  "DashSuperAdmin.dc.html": {
+   "x": 940,
+   "y": 4144,
+   "w": 1280,
+   "h": 1100,
+   "title": "Super Admin dashboard",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashCentreAdmin.dc.html": {
+   "x": 2300,
+   "y": 4144,
+   "w": 1280,
+   "h": 1100,
+   "title": "Centre Admin dashboard",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashFaculty.dc.html": {
+   "x": 3660,
+   "y": 4144,
+   "w": 1280,
+   "h": 1100,
+   "title": "Faculty dashboard",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashCounselor.dc.html": {
+   "x": 5020,
+   "y": 4144,
+   "w": 1280,
+   "h": 1000,
+   "title": "Counselor dashboard",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LegoBuilder.dc.html": {
+   "x": 0,
+   "y": 6700,
+   "w": 1280,
+   "h": 1100,
+   "title": "Lego · Dashboard builder (Super Admin)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LegoStudent.dc.html": {
+   "x": 1360,
+   "y": 6700,
+   "w": 390,
+   "h": 1560,
+   "title": "Lego · Student home, timetable + homework pinned",
+   "is_interactive": true
+  },
+  "LegoParent.dc.html": {
+   "x": 2310,
+   "y": 6700,
+   "w": 390,
+   "h": 1400,
+   "title": "Lego · Parent home, per child",
+   "is_interactive": true
+  },
+  "LegoFaculty.dc.html": {
+   "x": 2780,
+   "y": 6700,
+   "w": 390,
+   "h": 1400,
+   "title": "Lego · Faculty phone home, post and check",
+   "is_interactive": true
+  },
+  "AddChild.dc.html": {
+   "x": 3250,
+   "y": 6700,
+   "w": 390,
+   "h": 1120,
+   "title": "Parent · Add a child (3 ways)",
+   "is_interactive": true
+  },
+  "AddChildDone.dc.html": {
+   "x": 3720,
+   "y": 6700,
+   "w": 390,
+   "h": 1120,
+   "title": "Parent · Verify, confirm or wait for approval",
+   "is_interactive": true
+  },
+  "StuSpec.dc.html": {
+   "x": 0,
+   "y": 8800,
+   "w": 1280,
+   "h": 2000,
+   "title": "Student app · design system and rules",
+   "is_interactive": true
+  },
+  "StuLogin.dc.html": {
+   "x": 1360,
+   "y": 8800,
+   "w": 390,
+   "h": 844,
+   "title": "Sign in · everyone (role decided by the ID)",
+   "is_interactive": true
+  },
+  "StuTimetable.dc.html": {
+   "x": 1830,
+   "y": 8800,
+   "w": 390,
+   "h": 960,
+   "title": "Student · Timetable · day view",
+   "is_interactive": true
+  },
+  "StuHomework.dc.html": {
+   "x": 2300,
+   "y": 8800,
+   "w": 390,
+   "h": 900,
+   "title": "Student · Homework · list",
+   "is_interactive": true
+  },
+  "StuHomeworkDetail.dc.html": {
+   "x": 2770,
+   "y": 8800,
+   "w": 390,
+   "h": 960,
+   "title": "Student · Homework · detail and upload",
+   "is_interactive": true
+  },
+  "StuTests.dc.html": {
+   "x": 3240,
+   "y": 8800,
+   "w": 390,
+   "h": 900,
+   "title": "Student · Tests · next test and list",
+   "is_interactive": true
+  },
+  "StuResult.dc.html": {
+   "x": 3710,
+   "y": 8800,
+   "w": 390,
+   "h": 1320,
+   "title": "Student · Test result and analysis",
+   "is_interactive": true
+  },
+  "StuSolutions.dc.html": {
+   "x": 4180,
+   "y": 8800,
+   "w": 390,
+   "h": 1100,
+   "title": "Student · Answer key and solutions",
+   "is_interactive": true
+  },
+  "StuNotices.dc.html": {
+   "x": 4650,
+   "y": 8800,
+   "w": 390,
+   "h": 900,
+   "title": "Student · Notices",
+   "is_interactive": true
+  },
+  "StuMe.dc.html": {
+   "x": 5120,
+   "y": 8800,
+   "w": 390,
+   "h": 960,
+   "title": "Student · Me · profile and settings",
+   "is_interactive": true
+  },
+  "StuStates.dc.html": {
+   "x": 5590,
+   "y": 8800,
+   "w": 390,
+   "h": 1240,
+   "title": "Student · States · loading, offline, empty, error",
+   "is_interactive": true
+  },
+  "RoleRules.dc.html": {
+   "x": 4400,
+   "y": -1900,
+   "w": 1280,
+   "h": 1500,
+   "title": "Rules for each stakeholder · one sign-in",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "FlowMap.dc.html",
+  "Start.dc.html",
+  "RoleRules.dc.html",
+  "Main.dc.html",
+  "Timetable.dc.html",
+  "Notices.dc.html",
+  "Student360.dc.html",
+  "TestAnalysis.dc.html",
+  "Exams.dc.html",
+  "CRM.dc.html",
+  "TeacherDay.dc.html",
+  "Attendance.dc.html",
+  "Parent.dc.html",
+  "DashStudent.dc.html",
+  "DashParent.dc.html",
+  "DashSuperAdmin.dc.html",
+  "DashCentreAdmin.dc.html",
+  "DashFaculty.dc.html",
+  "DashCounselor.dc.html",
+  "LegoBuilder.dc.html",
+  "LegoStudent.dc.html",
+  "LegoParent.dc.html",
+  "LegoFaculty.dc.html",
+  "AddChild.dc.html",
+  "AddChildDone.dc.html",
+  "StuLogin.dc.html",
+  "StuTimetable.dc.html",
+  "StuHomework.dc.html",
+  "StuHomeworkDetail.dc.html",
+  "StuTests.dc.html",
+  "StuResult.dc.html",
+  "StuSolutions.dc.html",
+  "StuNotices.dc.html",
+  "StuMe.dc.html",
+  "StuStates.dc.html",
+  "StuSpec.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": -2200,
+   "text": "Start here · every screen and how it connects",
+   "kind": "title1",
+   "maxW": 5680
+  },
+  "play": {
+   "x": 3920,
+   "y": -1000,
+   "w": 380,
+   "fill": "teal",
+   "text": "Click-through prototype: open Start in Play, pick a role, and use the menus. Menu items and buttons link to the real screens; on web screens the Academic Platform name returns to Start. Menu items still marked # (audit log, settings, leave) are modules not drawn yet. Every box in the flow map is clickable too."
+  },
+  "row1": {
+   "x": 0,
+   "y": -300,
+   "text": "Admin web · Super Admin and Centre Admin",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "row2": {
+   "x": 0,
+   "y": 1100,
+   "text": "Records, exams and admissions",
+   "kind": "title1",
+   "maxW": 5360
+  },
+  "row3": {
+   "x": 0,
+   "y": 2600,
+   "text": "Phone apps · Teacher and Parent",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "row4": {
+   "x": 0,
+   "y": 3844,
+   "text": "Dashboards by role · each sees only what its access allows",
+   "kind": "title1",
+   "maxW": 6300
+  },
+  "access": {
+   "x": 0,
+   "y": 5960,
+   "w": 420,
+   "fill": "blue",
+   "text": "Access (deck slide 7): Super Admin all centres + audit and settings. Centre Admin one centre, approvals, centre audit view. Faculty own classes, own subjects, own students. Student own batch and own results. Parent each child. Counselor own leads only. The admin can change what each section shows."
+  },
+  "rule1": {
+   "x": 1500,
+   "y": 2900,
+   "w": 360,
+   "fill": "orange",
+   "text": "No double entry: a class typed once feeds the timetable, daily schedule, doubt hours, teacher schedule and in-app updates. No cards or screenshots: everyone reads it in the app. An attendance mark feeds the student record, evening digest, backup tracker and parent alert."
+  },
+  "rule2": {
+   "x": 1920,
+   "y": 2900,
+   "w": 360,
+   "fill": "blue",
+   "text": "Centre tag on every record. The centre switcher sits on every admin screen: a Centre Admin sees only their centre, a Super Admin sees all four."
+  },
+  "rule3": {
+   "x": 2340,
+   "y": 2900,
+   "w": 360,
+   "fill": "green",
+   "text": "Audit log and revert: every save records who changed what, with before and after values. History panels offer Revert."
+  },
+  "row5": {
+   "x": 0,
+   "y": 6400,
+   "text": "Lego dashboards · every home screen is built from blocks",
+   "kind": "title1",
+   "maxW": 4100
+  },
+  "addchild": {
+   "x": 4190,
+   "y": 6700,
+   "w": 380,
+   "fill": "blue",
+   "text": "Adding a child: parent taps + Add child on Home. Three ways: (1) student ID + date of birth + OTP to the mobile given at admission; (2) one-time link code from the centre, valid 7 days; (3) request with ID card photo, approved by the Centre Admin (shows in their Approvals). No child data shows before verification; every link is audit-logged and the other parent is told."
+  },
+  "lego": {
+   "x": 1830,
+   "y": 6700,
+   "w": 400,
+   "fill": "orange",
+   "text": "Lego rule: one block library for all roles. Super Admin picks blocks, size (S, M, L) and order per role, centre, class or batch; blocks outside a role's access are locked. Timetable (teal) and Homework (amber) are pinned at the top of the student, parent and faculty homes. Same data, three views: faculty post homework once, students submit it, parents see status and marks. Every layout save is in the audit log with Revert."
+  },
+  "rule4": {
+   "x": 2760,
+   "y": 2900,
+   "w": 360,
+   "fill": "gray",
+   "text": "Low-fidelity wireframe for Meeting 2 (Sun 22 Nov). All names and numbers are dummy data."
+  },
+  "row6": {
+   "x": 0,
+   "y": 8500,
+   "text": "Student app · detailed design (every screen + design rules)",
+   "kind": "title1",
+   "maxW": 6070
+  },
+  "stuflow": {
+   "x": 1360,
+   "y": 10200,
+   "w": 420,
+   "fill": "teal",
+   "text": "Student flow: Sign in → Home (blocks) → five tabs: Timetable, Homework (list → detail → upload), Tests (list → result → answer key), Me. Notices from the bell. Open Start in Play and pick Student to click through."
+  },
+  "theme": {
+   "x": 3920,
+   "y": -2100,
+   "w": 420,
+   "fill": "blue",
+   "text": "Colours from the institute website: navy #0D2A62 top bars with a red #CB3438 stripe, gold for homework, Poppins headings and Roboto text. The name and logo are left off on purpose."
+  }
+ }
+}

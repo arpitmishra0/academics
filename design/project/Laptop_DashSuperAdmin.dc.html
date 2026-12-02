@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Super Admin dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+select{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:40px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;padding:8px 10px;border-bottom:1px solid #DDE2EC;font-weight:600}
+td{padding:10px;border-bottom:1px solid #EBEEF4}
+td.r,th.r{text-align:right}
+.hb{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.hb .t{height:12px;background:#EBEEF4;border-radius:6px;position:relative}
+.hb .t i{position:absolute;left:0;top:0;bottom:0;background:#0D2A62;border-radius:6px}
+
+.lap{width:1440px;height:880px;position:relative}
+.lid{position:absolute;left:64px;top:0;width:1312px;height:848px;box-sizing:border-box;padding:16px 16px 32px;border-radius:26px 26px 8px 8px;background:linear-gradient(160deg,#30353D,#121418);box-shadow:inset 0 0 0 2px #3C424C,0 26px 50px rgba(13,42,98,.20)}
+.cam{position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0A0B0D;box-shadow:0 0 0 1px #3C424C}
+.scr{width:1280px;height:800px;overflow:hidden;border-radius:6px;background:#F2F4F9;display:flex;flex-direction:column}
+.bbar{height:38px;flex:none;background:#E4E8F0;border-bottom:1px solid #C8CFDC;display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 Roboto,system-ui,sans-serif;color:#3B4458}
+.bbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.url{flex:1;max-width:620px;margin:0 auto;background:#fff;border:1px solid #C8CFDC;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;color:#5B6476}
+.view{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.base{position:absolute;left:0;top:848px;width:1440px;height:24px;border-radius:2px 2px 20px 20px;background:linear-gradient(#D5D9E0,#9BA2AE)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 10px 10px;background:#B3B9C3}
+</style>
+</helmet>
+<div class="lap"><div class="lid"><span class="cam"></span><div class="scr"><div class="bbar"><span style="display:flex;gap:7px"><i style="background:#E5534B"></i><i style="background:#E8A317"></i><i style="background:#1E8A4C"></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E8A4C" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Academic Platform · Super Admin dashboard</span></span><span style="width:52px"></span></div><div class="view"><div class="w" style="background: #F2F4F9; min-height: 1100px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Cover.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="centre" style="font-size: 12px; color: #C8CFDC">Centre</label>
+      <select id="centre"><option>All centres</option><option>Alkapuri</option><option>Vasna</option><option>Manjalpur</option><option>Anand</option></select>
+      <span class="pill info">Super Admin</span><span style="font-size: 13px; color: #C8CFDC">A. Mehta</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Super Admin menu" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a class="on" href="Laptop_DashSuperAdmin.dc.html">Dashboard</a>
+      <a href="Laptop_Main.dc.html">Daily operations</a>
+      <a href="Laptop_Timetable.dc.html">Timetable</a>
+      <a href="#">Attendance</a>
+      <a href="Laptop_Student360.dc.html">Students</a>
+      <a href="Laptop_Exams.dc.html">Exams and results</a>
+      <a href="#">Faculty and leave</a>
+      <a href="Laptop_CRM.dc.html">Admissions</a>
+      <a href="Laptop_Notices.dc.html">Notices</a>
+      <a href="#">Audit log</a>
+      <a href="Laptop_LegoBuilder.dc.html">Dashboard builder</a>
+      <a href="#">Roles and access</a>
+      <a href="#">Settings</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div><div class="lbl">All four centres · Tuesday 17 Nov</div><h1 style="margin: 4px 0 0; font-size: 26px">How the institute is doing</h1></div>
+        <select aria-label="Period"><option>This week</option><option>This month</option><option>This term</option></select>
+      </div>
+
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px" aria-label="Institute at a glance">
+        <div class="panel"><div class="lbl">Students</div><div class="num" style="font-size: 28px">2,486</div><div style="font-size: 13px; color: #5B6476">48 batches · 4 centres</div></div>
+        <div class="panel"><div class="lbl">Attendance today</div><div class="num" style="font-size: 28px">91%</div><div style="font-size: 13px; color: #5B6476">Anand lowest at 87%</div></div>
+        <div class="panel"><div class="lbl">Classes today</div><div class="num" style="font-size: 28px">86</div><div style="font-size: 13px; color: #C0392B">2 clashes open</div></div>
+        <div class="panel"><div class="lbl">Waiting for you</div><div class="num" style="font-size: 28px">6</div><div style="font-size: 13px; color: #5B6476">4 leave · 2 results to publish</div></div>
+        <div class="panel"><div class="lbl">Admissions · Nov</div><div class="num" style="font-size: 28px">27</div><div style="font-size: 13px; color: #5B6476">from 142 inquiries · 19%</div></div>
+      </section>
+
+      <section class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 style="margin: 0; font-size: 17px">Centres side by side</h2><span style="font-size: 13px; color: #5B6476">Click a centre to open its dashboard</span></div>
+        <div style="overflow-x: auto; margin-top: 8px">
+          <table>
+            <thead><tr><th>Centre</th><th class="r">Students</th><th class="r">Attendance today</th><th class="r">Classes</th><th>Issues</th><th class="r">CPT-4 average</th><th class="r">Inquiries · Nov</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#">Alkapuri</a></td><td class="r num">812</td><td class="r num">93%</td><td class="r num">28</td><td><span class="pill crit">1 clash</span></td><td class="r num">168</td><td class="r num">51</td></tr>
+              <tr><td><a href="#">Vasna</a></td><td class="r num">604</td><td class="r num">92%</td><td class="r num">21</td><td><span class="pill warn">2 backups</span></td><td class="r num">159</td><td class="r num">34</td></tr>
+              <tr><td><a href="#">Manjalpur</a></td><td class="r num">583</td><td class="r num">90%</td><td class="r num">19</td><td><span class="pill crit">1 clash</span></td><td class="r num">151</td><td class="r num">29</td></tr>
+              <tr><td><a href="#">Anand</a></td><td class="r num">487</td><td class="r num">87%</td><td class="r num">18</td><td><span class="pill warn">3 backups · 2 sheets late</span></td><td class="r num">162</td><td class="r num">28</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 3 1 440px; min-width: 0">
+          <h2 style="margin: 0; font-size: 17px">Common test · CPT-4 · Class 11 JEE</h2>
+          <p style="margin: 4px 0 12px; font-size: 13px; color: #5B6476">140 students across 6 batches, ranked together · average out of 300</p>
+          <div style="display: flex; flex-direction: column; gap: 10px" role="img" aria-label="CPT-4 average by centre: Alkapuri 168, Anand 162, Vasna 159, Manjalpur 151, out of 300">
+            <div class="hb"><span>Alkapuri</span><div class="t"><i style="width: 56%"></i></div><span class="num">168</span></div>
+            <div class="hb"><span>Anand</span><div class="t"><i style="width: 54%"></i></div><span class="num">162</span></div>
+            <div class="hb"><span>Vasna</span><div class="t"><i style="width: 53%"></i></div><span class="num">159</span></div>
+            <div class="hb"><span>Manjalpur</span><div class="t"><i style="width: 50%"></i></div><span class="num">151</span></div>
+          </div>
+          <div class="lbl" style="margin-top: 16px">Weakest sub-topics, all centres</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><span class="pill crit">Hybridisation · 41% right</span><span class="pill warn">Sum of GP · 48%</span><span class="pill warn">Torque · 52%</span></div>
+        </section>
+        <aside style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <section class="panel">
+            <div class="lbl">Waiting for your approval</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span>NEET mock 2 results · all centres</span><button class="btn pri" type="button">Publish</button></div>
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span>4 leave requests</span><a href="Laptop_Timetable.dc.html">Review</a></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div style="display: flex; justify-content: space-between; align-items: center"><div class="lbl">Recent changes</div><a href="#" style="font-size: 13px">Audit log</a></div>
+            <ul style="margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+              <li>Anand admin moved 3 students 11 JEE-B → 11 JEE-A</li>
+              <li>R. Desai changed CPT-4 key, Q14 (all re-marked)</li>
+              <li>Vasna admin reset 2 parent passwords</li>
+            </ul>
+          </section>
+          <section class="panel">
+            <div class="lbl">Roles and access</div>
+            <p style="margin: 6px 0 8px; font-size: 13px">Decide what each role sees in each section, for every centre.</p>
+            <a href="#">Edit access matrix</a>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div></div></div></div><div class="base"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

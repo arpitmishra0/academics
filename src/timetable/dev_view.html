@@ -1,0 +1,62 @@
+<!-- ======================= TIMETABLE MAKER (Super Admin only, under development) =======================
+     Arpit 2026-12-02: keep timetable making and everything about it in one tab marked "under development";
+     the Timetable tab only uploads (Excel / CSV), shows and publishes. Results of these buttons show on the
+     Timetable tab (it opens after each one). -->
+<section id="tab-ttdev" hidden>
+  <div class="bar warn"><b>Under development.</b> Making the timetable automatically is not finished. Use <b>Upload from Excel / CSV</b> on the Timetable tab for the real timetable. Anything made here is only a draft until you press Publish there.</div>
+  <div class="card row" id="ttDevTools">
+    <button class="btn" id="gen">Generate timetable</button>
+    <button class="btn ghost" id="another">Another version</button>
+    <button class="btn ghost" id="replay">Replay</button>
+    <button class="btn ghost" id="unlock">Clear locks</button>
+    <label class="row" style="gap:6px" id="modeWrap">Click a lecture on the board to <select id="clickMode"><option value="lock">lock it</option><option value="move">move it by hand</option></select></label>
+    <button class="btn" id="fixClash" hidden>Fix clashes</button>
+    <span class="note">Each button opens the Timetable tab to show the result.</span>
+  </div>
+  <div class="cols">
+    <div class="card" id="checkCard">
+      <h2>Rule check</h2>
+      <div id="checks"></div>
+      <h2 style="margin-top:14px">How it was solved</h2>
+      <div id="stats"></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="card">
+      <h2>Before solving: can it work?</h2>
+      <div id="prechecks"></div>
+      <h2 style="margin-top:14px">Centres, teachers and batches</h2>
+      <div id="dataSummary"></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h2>The sudoku method</h2>
+      <p>The week is a sudoku board. <b>Rows</b> are batches, <b>columns</b> are time slots (6 days × 6 periods). Each cell holds one lecture or stays free.</p>
+      <ol style="margin:0 0 10px;padding-left:20px">
+        <li><b>Givens.</b> Lectures the coordinator locks in place are written in first, like the printed numbers of a sudoku.</li>
+        <li><b>Pencil marks.</b> For every empty cell, list what could still go there: each subject the batch still needs whose teacher is free, available and allowed by every rule.</li>
+        <li><b>Column rule.</b> Writing "Physics with Rao" in Monday P4 removes Rao from every other cell in that column, the same way a digit is crossed out of its column.</li>
+        <li><b>Row rule.</b> Each batch row must contain each subject exactly its weekly count, the way a sudoku row holds each digit once.</li>
+        <li><b>Naked single.</b> A cell with only one possible lecture is filled at once.</li>
+        <li><b>Hidden single.</b> If Physics fits in exactly as many cells of a row as Physics lectures are still needed, it must go in those cells.</li>
+        <li><b>Guess and backtrack.</b> When no cell is forced, take the cell with the fewest options, try one, and undo it if a later cell runs out of options.</li>
+        <li><b>Polish.</b> Once every hard rule holds, swap lectures inside a batch row to reduce teacher gaps and spread the load, and never break a hard rule while doing it.</li>
+      </ol>
+      <div class="muted">Example row (XI JEE A, Monday to Saturday, evening):</div>
+      <div class="sud" id="sudDemo"></div>
+      <p class="muted">Before solving, it checks that the puzzle can be solved at all: enough slots for each batch, enough free hours for each teacher, and enough rooms in each centre. A clear message names the problem instead of a silent failure.</p>
+    </div>
+    <div class="card">
+      <h2>Hard rules <span class="muted">(never broken)</span></h2>
+      <div id="hardRules"></div>
+      <h2 style="margin-top:16px">Comfort rules <span class="muted">(scored, the solver tries to reduce)</span></h2>
+      <div id="softRules"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Edit data (JSON)</h2><button class="btn" id="applyJson">Apply</button><button class="btn ghost" id="resetData">Reset to demo data</button><span id="jsonMsg" class="muted"></span></div>
+    <p class="muted">Each batch lists its weekly needs as [subject, lectures per week, teacher id]. Teacher "off" lists slots like "Wed-P5" when the teacher cannot teach. Batch "periods" is the batch's time window.</p>
+    <textarea id="json" spellcheck="false"></textarea>
+  </div>
+</section>
+

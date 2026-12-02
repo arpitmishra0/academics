@@ -1,0 +1,33 @@
+<!-- ======================= TIMETABLE ======================= -->
+<section id="tab-tt" hidden>
+  <!-- the timetable is uploaded from Excel / CSV; making it automatically (Generate, rules, solver) is on the
+       Super Admin's "Timetable maker" tab, under development (timetable/dev_view.html) -->
+  <div class="card row" id="ttTools">
+    <span class="row" style="gap:6px" id="ttUpWrap"><button class="btn" id="ttUpBtn" title="Excel (.xlsx, .xls) or CSV: a list (Batch, Day, Period, Subject, Teacher) or a grid (one row per batch, columns Mon P1, Mon P2 …)">Upload from Excel / CSV</button><input type="file" id="ttFile" accept=".xlsx,.xls,.ods,.csv,.txt" hidden><button class="btn ghost" id="ttTpl">Excel template</button><label class="row note" style="gap:4px" hidden><input type="checkbox" id="ttLock" checked>lock uploaded lectures</label></span>
+    <button class="btn ghost" id="csv">Export CSV</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <div class="card row" id="pubWrap" hidden><b>Publish</b><span id="pubNote"></span><button class="btn" id="pubBtn">Publish to everyone</button><select id="verSel" title="Load an earlier published version onto the board"></select><span class="note">Changes on the board are a draft: teachers, students and parents see the timetable only after you publish. Approving leave publishes its re-plan at once.</span></div>
+  <div class="card" id="ttUpBox" hidden></div>
+  <div class="card" id="boardCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Board: batches × time slots</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="clashBar"></div>
+    <p class="muted">The week as uploaded. A lecture that breaks a rule (teacher booked twice, room too small, travel too tight) is marked red; correct it in the Excel file and upload again. Grey cells are outside the batch's time window.</p>
+    <div class="tw"><table class="grid" id="gridB"></table></div>
+  </div>
+  <div class="card" id="teacherCard">
+    <h2>Teachers × time slots</h2>
+    <p class="muted">Hatched red cells are approved leave or fixed unavailable times (hover for the reason). Admins can click a cell to mark the teacher unavailable on the spot; formal leave goes through the Leave tab. Only the affected part of the timetable is re-planned, and you are told what moved. "2!" means a teacher is booked twice.</p>
+    <div class="tw"><table class="grid" id="gridT"></table></div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Weekly card</h2><select id="cardSel"></select></div>
+      <div class="tw" id="cardView"></div>
+    </div>
+  </div>
+</section>
+

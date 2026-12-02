@@ -1,0 +1,41 @@
+{
+    "version":  "0.0.1",
+    "configurations":  [
+                           {
+                               "name":  "portal",
+                               "runtimeExecutable":  "python",
+                               "runtimeArgs":  [
+                                                   "-m",
+                                                   "http.server",
+                                                   "8765"
+                                               ],
+                               "port":  8765
+                           },
+                           {
+                               "name":  "omr-checker",
+                               "runtimeExecutable":  "python",
+                               "runtimeArgs":  [
+                                                   "-m",
+                                                   "http.server",
+                                                   "8781",
+                                                   "--bind",
+                                                   "127.0.0.1",
+                                                   "--directory",
+                                                   "D:\\Live_Profile\\Downloads\\student\\omr"
+                                               ],
+                               "port":  8781
+                           },
+                           {
+                               "name":  "local-supabase",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "backend\\localtest\\start_local.ps1"
+                                               ],
+                               "port":  54321
+                           }
+                       ]
+}

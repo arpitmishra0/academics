@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timetable and clashes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.tab{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:#5B6476;min-height:36px}
+.tab.on{background:#fff;color:#1F232C;box-shadow:0 0 0 1px #DDE2EC}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+select,input[type=date]{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:40px}
+.tt{border-collapse:separate;border-spacing:6px;width:100%;min-width:760px}
+.tt th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5B6476;text-align:left;font-weight:600;padding:0 4px}
+.slot{border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;vertical-align:top;border:1px solid #DDE2EC;background:#fff}
+.slot b{display:block;font-size:13px}
+.slot span{color:#5B6476;font-size:12px}
+.reg{background:#F5F7FB}.prac{background:#EEF4FB;border-color:#C7D9EE}.test{background:#F3EEFA;border-color:#D7C9EC}.bk{background:#FEF6E7;border-color:#F0D3A2}.dbt{background:#E8EDF7;border-color:#C7D2EA}
+.clash{background:#FBE6E3;border:2px solid #C8372D}
+.brk{background:transparent;border:1px dashed #C8CFDC;color:#5B6476;text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid #C8CFDC}
+
+.lap{width:1440px;height:880px;position:relative}
+.lid{position:absolute;left:64px;top:0;width:1312px;height:848px;box-sizing:border-box;padding:16px 16px 32px;border-radius:26px 26px 8px 8px;background:linear-gradient(160deg,#30353D,#121418);box-shadow:inset 0 0 0 2px #3C424C,0 26px 50px rgba(13,42,98,.20)}
+.cam{position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0A0B0D;box-shadow:0 0 0 1px #3C424C}
+.scr{width:1280px;height:800px;overflow:hidden;border-radius:6px;background:#F2F4F9;display:flex;flex-direction:column}
+.bbar{height:38px;flex:none;background:#E4E8F0;border-bottom:1px solid #C8CFDC;display:flex;align-items:center;gap:14px;padding:0 14px;font:500 13px/1 Roboto,system-ui,sans-serif;color:#3B4458}
+.bbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.url{flex:1;max-width:620px;margin:0 auto;background:#fff;border:1px solid #C8CFDC;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;color:#5B6476}
+.view{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
+.base{position:absolute;left:0;top:848px;width:1440px;height:24px;border-radius:2px 2px 20px 20px;background:linear-gradient(#D5D9E0,#9BA2AE)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 10px 10px;background:#B3B9C3}
+</style>
+</helmet>
+<div class="lap"><div class="lid"><span class="cam"></span><div class="scr"><div class="bbar"><span style="display:flex;gap:7px"><i style="background:#E5534B"></i><i style="background:#E8A317"></i><i style="background:#1E8A4C"></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E8A4C" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Academic Platform · Timetable and clashes</span></span><span style="width:52px"></span></div><div class="view"><div class="w" style="background: #F2F4F9; min-height: 1000px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Cover.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="centre" style="font-size: 12px; color: #C8CFDC">Centre</label>
+      <select id="centre"><option>Alkapuri</option><option>All centres</option><option>Vasna</option><option>Manjalpur</option><option>Anand</option></select>
+      <span style="font-size: 13px; color: #C8CFDC">Centre Admin · Alkapuri</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Modules" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px">
+      <a href="Laptop_DashSuperAdmin.dc.html">← Dashboard</a>
+      <a href="Laptop_Main.dc.html">Ops board</a>
+      <a class="on" href="Laptop_Timetable.dc.html">Timetable</a>
+      <a href="Laptop_Notices.dc.html">Notices</a>
+      <a href="#">Attendance</a>
+      <a href="#">Leave and backups</a>
+      <a href="Laptop_Student360.dc.html">Students</a>
+      <a href="Laptop_Exams.dc.html">Exams and results</a>
+      <a href="#">Sheet checking</a>
+      <a href="Laptop_CRM.dc.html">Admissions</a>
+      <a href="#">Audit log</a>
+      <a href="#">Settings</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div>
+          <div class="lbl">Master timetable · build the week once</div>
+          <h1 style="margin: 4px 0 0; font-size: 26px">11 JEE-A · week of 16 Nov</h1>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <label for="batch" class="lbl">Batch</label>
+          <select id="batch"><option>11 JEE-A</option><option>11 JEE-B</option><option>12 NEET-B</option><option>10 CBSE</option><option>9 Foundation</option></select>
+          <div role="tablist" aria-label="View" style="display: flex; gap: 4px; background: #EBEEF4; padding: 4px; border-radius: 8px">
+            <button class="tab on" type="button" role="tab" aria-selected="true">Batch</button>
+            <button class="tab" type="button" role="tab" aria-selected="false">Time</button>
+            <button class="tab" type="button" role="tab" aria-selected="false">Room</button>
+            <button class="tab" type="button" role="tab" aria-selected="false">Faculty</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section class="panel" style="flex: 3 1 600px; min-width: 0">
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #3B4458; margin-bottom: 8px" aria-label="Class types">
+            <span><i class="sw reg"></i>Regular</span><span><i class="sw prac"></i>Practice</span><span><i class="sw test"></i>Test</span><span><i class="sw bk"></i>Backup</span><span><i class="sw dbt"></i>Doubt counter</span><span><i class="sw clash"></i>Clash</span>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tt">
+              <thead><tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+              <tbody>
+                <tr><td class="num" style="font-size: 12px; color: #5B6476">08:00</td>
+                  <td class="slot reg"><b>Physics</b><span>R. Desai · R3</span></td>
+                  <td class="slot reg"><b>Maths</b><span>M. Shah · R3</span></td>
+                  <td class="slot reg"><b>Chemistry</b><span>S. Iyer · R3</span></td>
+                  <td class="slot reg"><b>Physics</b><span>R. Desai · R3</span></td>
+                  <td class="slot prac"><b>Maths practice</b><span>M. Shah · R3</span></td>
+                  <td class="slot test"><b>CPT-5</b><span>All subjects · Hall</span></td></tr>
+                <tr><td class="num" style="font-size: 12px; color: #5B6476">09:00</td>
+                  <td class="slot reg"><b>Chemistry</b><span>S. Iyer · R3</span></td>
+                  <td class="slot reg"><b>Physics</b><span>R. Desai · R3</span></td>
+                  <td class="slot clash"><b>Chemistry</b><span>S. Iyer · R3</span><span style="display: block; color: #C0392B; font-weight: 600">S. Iyer also in 12 NEET-B</span></td>
+                  <td class="slot reg"><b>Maths</b><span>M. Shah · R3</span></td>
+                  <td class="slot reg"><b>Chemistry</b><span>S. Iyer · R3</span></td>
+                  <td class="slot test"><b>CPT-5</b><span>continues</span></td></tr>
+                <tr><td class="num" style="font-size: 12px; color: #5B6476">10:30</td>
+                  <td class="slot brk" colspan="6">Break 10:15 – 10:30</td></tr>
+                <tr><td class="num" style="font-size: 12px; color: #5B6476">10:30</td>
+                  <td class="slot reg"><b>Maths</b><span>M. Shah · R3</span></td>
+                  <td class="slot reg"><b>Chemistry</b><span>S. Iyer · R3</span></td>
+                  <td class="slot reg"><b>Maths</b><span>M. Shah · R3</span></td>
+                  <td class="slot clash"><b>Physics</b><span>P. Rao · R3</span><span style="display: block; color: #C0392B; font-weight: 600">P. Rao on leave Thu</span></td>
+                  <td class="slot reg"><b>Physics</b><span>R. Desai · R3</span></td>
+                  <td class="slot dbt"><b>Doubt counter</b><span>All faculty · R1</span></td></tr>
+                <tr><td class="num" style="font-size: 12px; color: #5B6476">16:00</td>
+                  <td class="slot bk"><b>Backup: Rotational motion</b><span>P. Rao · 6 students</span></td>
+                  <td class="slot dbt"><b>Doubt counter</b><span>R. Desai · R1</span></td>
+                  <td class="slot"><span>Free</span></td>
+                  <td class="slot dbt"><b>Doubt counter</b><span>M. Shah · R1</span></td>
+                  <td class="slot"><span>Free</span></td>
+                  <td class="slot"><span>Free</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 13px; color: #5B6476">Click a slot to change it. The clash check knows faculty leave, room capacity and the holiday calendar.</p>
+        </section>
+
+        <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <section class="panel" style="border-color: #E8A39C">
+            <div class="lbl" style="color: #C0392B">2 clashes this week</div>
+            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 12px">
+              <div>
+                <div style="font-weight: 600">Wed 09:00 · S. Iyer double-booked</div>
+                <div style="font-size: 13px; color: #5B6476">Suggested: move 12 NEET-B Chemistry to 11:15 (R2 free)</div>
+                <button class="btn" type="button" style="margin-top: 6px">Apply suggestion</button>
+              </div>
+              <div>
+                <div style="font-weight: 600">Thu 10:30 · P. Rao on leave</div>
+                <div style="font-size: 13px; color: #5B6476">Free Physics faculty: R. Desai, V. Nair</div>
+                <button class="btn" type="button" style="margin-top: 6px">Assign substitute</button>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="lbl">Push a day</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+              <label for="pday" style="font-size: 13px">Day</label>
+              <input id="pday" type="date" value="2026-11-18">
+              <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" checked> Auto-push at 9:00 AM the day before</label>
+              <div style="font-size: 13px; color: #5B6476">Sends to everyone affected:</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 13px">
+                <li>Each faculty member's schedule in their app (12 faculty)</li>
+                <li>Doubt hours and class changes in the student and parent apps</li>
+              </ul>
+              <button class="btn pri" type="button">Push Wed 18 Nov now</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="lbl">History</div>
+            <p style="margin: 8px 0 0; font-size: 13px">16 Nov 18:20 · N. Patel moved Fri 08:00 Maths to practice</p>
+            <button class="btn" type="button" style="margin-top: 8px">Revert this change</button>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div></div></div></div><div class="base"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

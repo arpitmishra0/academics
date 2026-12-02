@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}a:hover{color:#081C44}
+.w{font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #DDE2EC;border-radius:10px;padding:14px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.info{background:#E8EDF7;color:#0D2A62}.warn{background:#FEF3E2;color:#8A4B00}.gray{background:#EBEEF4;color:#3B4458}.lock{background:#EBEEF4;color:#5B6476}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;border:1px solid #C8CFDC;background:#fff;color:#1F232C;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.pri{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:#3B4458;text-decoration:none;font-weight:500}
+.nav a.on{background:#E8EDF7;color:#0D2A62;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid #C8CFDC;text-decoration:none;color:#3B4458;font-weight:600;min-height:20px}
+.tabs a.on{background:#0D2A62;border-color:#0D2A62;color:#fff}
+.lib{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid #DDE2EC;border-radius:8px;background:#fff;font-size:13px}
+.lib i{width:6px;align-self:stretch;border-radius:3px}
+.lib .s{margin-left:auto;font-size:11px;color:#5B6476}
+.lib.off{background:#F5F7FB;color:#8A93A3}
+/* lego brick: studs on the top edge */
+.brick{position:relative;border-radius:8px;padding:12px 10px 8px;box-sizing:border-box;border:1px solid #C8CFDC;background:#fff;font-size:12px}
+.brick::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:6px;background:radial-gradient(circle at 6px 3px,#C8CFDC 3px,transparent 3.5px) 0 0/16px 6px repeat-x}
+.brick b{font-size:13px}
+.brick .h{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.brick .g{color:#8A93A3;letter-spacing:1px;font-weight:700}
+.tt{background:#E8EDF7;border:2px solid #0D2A62}.tt::before{background:radial-gradient(circle at 6px 3px,#0D2A62 3px,transparent 3.5px) 0 0/16px 6px repeat-x}
+.hw{background:#FFF4DE;border:2px solid #B26A00}.hw::before{background:radial-gradient(circle at 6px 3px,#B26A00 3px,transparent 3.5px) 0 0/16px 6px repeat-x}
+.sel{box-shadow:0 0 0 3px #0D2A62}
+.seg{display:inline-flex;border:1px solid #C8CFDC;border-radius:8px;overflow:hidden}
+.seg span{padding:6px 12px;font-weight:600;font-size:13px}
+.seg span.on{background:#0D2A62;color:#fff}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #EBEEF4;font-size:13px}
+.opt:last-child{border-bottom:0}
+.sw{width:34px;height:20px;border-radius:10px;background:#0D2A62;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.offs{background:#C8CFDC}.sw.offs::after{right:auto;left:2px}
+</style>
+</helmet>
+<div class="w" style="background: #F2F4F9; min-height: 1100px">
+  <header style="background: #0D2A62; border-bottom: 3px solid #CB3438; color: #fff; border-bottom: 3px solid #CB3438; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #CB3438; display: grid; place-items: center; font-weight: 700">AP</div>
+      <a href="Start.dc.html" title="Back to Start · choose a role" style="font-weight: 700; font-size: 16px; color: #fff; text-decoration: none">Academic Platform</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px"><span class="pill info">Super Admin</span><span style="font-size: 13px; color: #C8CFDC">R.S. · All centres</span></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+    <nav class="nav" aria-label="Super Admin menu" style="flex: 1 1 180px; max-width: 200px; display: flex; flex-direction: column; gap: 2px">
+      <a href="DashSuperAdmin.dc.html">Dashboard</a>
+      <a href="Main.dc.html">Daily operations</a>
+      <a href="Timetable.dc.html">Timetable</a>
+      <a href="Student360.dc.html">Students</a>
+      <a href="Exams.dc.html">Exams and results</a>
+      <a href="CRM.dc.html">Admissions</a>
+      <a href="Notices.dc.html">Notices</a>
+      <a class="on" href="LegoBuilder.dc.html">Dashboard builder</a>
+      <a href="#">Roles and access</a>
+      <a href="#">Audit log</a>
+    </nav>
+    <main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div><div class="lbl">Lego dashboards · build each role's home from blocks</div><h1 style="margin: 4px 0 0; font-size: 26px">Dashboard builder</h1></div>
+        <div style="display: flex; gap: 8px"><a class="btn" href="LegoStudent.dc.html">Preview as a student</a><button class="btn pri" type="button">Save layout</button></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Role">
+        <a class="on" href="#" role="tab" aria-selected="true">Student</a><a href="#" role="tab">Parent</a><a href="#" role="tab">Faculty</a><a href="#" role="tab">Centre Admin</a><a href="#" role="tab">Counselor</a><a href="#" role="tab">Super Admin</a>
+        <span style="margin-left: auto; font-size: 13px; color: #5B6476; align-self: center">Applies to: <b>All centres · Classes 6–12 · all batches</b></span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <!-- Library -->
+        <section class="panel" style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px" aria-label="Block library">
+          <h2 style="margin: 0; font-size: 16px">Blocks</h2>
+          <p style="margin: 0 0 4px; font-size: 12px; color: #5B6476">Drag a block onto the phone. Greyed blocks are outside this role's access.</p>
+          <div class="lbl" style="margin-top: 4px">Schedule</div>
+          <div class="lib" style="border-color: #0D2A62"><i style="background: #0D2A62"></i><b>Timetable</b><span class="s">pinned · L</span></div>
+          <div class="lib"><i style="background: #0D2A62"></i>Now and next<span class="s">in Timetable</span></div>
+          <div class="lib"><i style="background: #0D2A62"></i>Doubt counter<span class="s">+ add</span></div>
+          <div class="lib"><i style="background: #0D2A62"></i>Backup classes<span class="s">in Timetable</span></div>
+          <div class="lbl" style="margin-top: 6px">Work</div>
+          <div class="lib" style="border-color: #B26A00"><i style="background: #B26A00"></i><b>Homework</b><span class="s">pinned · L</span></div>
+          <div class="lib"><i style="background: #B26A00"></i>Study material<span class="s">+ add</span></div>
+          <div class="lbl" style="margin-top: 6px">Tests</div>
+          <div class="lib"><i style="background: #4C7FC0"></i>Next test<span class="s">on · S</span></div>
+          <div class="lib"><i style="background: #4C7FC0"></i>Last score<span class="s">on · S</span></div>
+          <div class="lib"><i style="background: #4C7FC0"></i>Subject bars<span class="s">on · L</span></div>
+          <div class="lib"><i style="background: #4C7FC0"></i>Fix these first<span class="s">+ add</span></div>
+          <div class="lbl" style="margin-top: 6px">Other</div>
+          <div class="lib"><i style="background: #8A93A3"></i>Attendance<span class="s">on · S</span></div>
+          <div class="lib"><i style="background: #8A93A3"></i>Notices<span class="s">on · S</span></div>
+          <div class="lib"><i style="background: #8A93A3"></i>Teacher note<span class="s">on · L</span></div>
+          <div class="lib off"><i style="background: #C8CFDC"></i>Fees<span class="s">🔒 parent only</span></div>
+          <div class="lib off"><i style="background: #C8CFDC"></i>Sheet checking<span class="s">🔒 faculty only</span></div>
+        </section>
+
+        <!-- Phone canvas -->
+        <section style="flex: 0 0 340px; display: flex; flex-direction: column; align-items: center; gap: 8px" aria-label="Student home layout">
+          <div class="lbl">Student home · phone</div>
+          <div style="width: 320px; border: 8px solid #0D2A62; border-radius: 28px; background: #F2F4F9; padding: 14px 12px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+            <div style="font-size: 12px; color: #5B6476">Hi Kavya · 11 JEE-A</div>
+            <div class="brick tt" style="height: 130px">
+              <div class="h"><span><span class="g">⋮⋮</span> <b>Timetable</b></span><span class="pill info">📌 L</span></div>
+              <div style="margin-top: 6px">Now · Chemistry · R2</div>
+              <div>Next · Maths 11:15</div>
+              <div style="color: #5B6476">+ day strip, doubt counter, backups</div>
+            </div>
+            <div class="brick hw sel" style="height: 120px">
+              <div class="h"><span><span class="g">⋮⋮</span> <b>Homework</b></span><span class="pill warn">📌 L</span></div>
+              <div style="margin-top: 6px">3 due · 1 tomorrow 08:00</div>
+              <div style="color: #5B6476">Upload photo · teacher's marks</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+              <div class="brick" style="height: 64px"><div class="h"><b>Next test</b><span class="g">S</span></div><div>CPT-5 · Sat</div></div>
+              <div class="brick" style="height: 64px"><div class="h"><b>Last score</b><span class="g">S</span></div><div class="num">212/300</div></div>
+              <div class="brick" style="height: 64px"><div class="h"><b>Attendance</b><span class="g">S</span></div><div class="num">94%</div></div>
+              <div class="brick" style="height: 64px"><div class="h"><b>Notices</b><span class="g">S</span></div><div>2 new</div></div>
+            </div>
+            <div class="brick" style="height: 64px"><div class="h"><span><span class="g">⋮⋮</span> <b>Subject bars</b></span><span class="g">L</span></div><div style="color: #5B6476">CPT-4 by subject</div></div>
+            <div class="brick" style="height: 56px"><div class="h"><span><span class="g">⋮⋮</span> <b>Teacher note</b></span><span class="g">L</span></div></div>
+            <div style="border: 2px dashed #C8CFDC; border-radius: 8px; padding: 12px; text-align: center; color: #5B6476; font-size: 12px">+ Drop a block here</div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section class="panel" style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; border-color: #B26A00" aria-label="Block settings">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px">Homework block</h2><span class="pill warn">Selected</span></div>
+          <div><div class="lbl">Size</div><div class="seg" style="margin-top: 4px"><span>S</span><span>M</span><span class="on">L</span></div></div>
+          <div>
+            <div class="opt"><span><b>Pin to top</b><br><span style="color: #5B6476; font-size: 12px">Students can't hide or move it</span></span><span class="sw"></span></div>
+            <div class="opt"><span>Highlight colour</span><span class="pill warn">Gold</span></div>
+            <div class="opt"><span>Show overdue first</span><span class="sw"></span></div>
+            <div class="opt"><span>Show next 3 days</span><span class="sw"></span></div>
+            <div class="opt"><span>Show teacher's marks</span><span class="sw"></span></div>
+            <div class="opt"><span>Photo upload</span><span class="sw"></span></div>
+            <div class="opt"><span>Remind at 19:00 if not done</span><span class="sw offs"></span></div>
+          </div>
+          <div style="background: #F5F7FB; border-radius: 8px; padding: 10px; font-size: 13px">
+            <div class="lbl">Data comes from</div>
+            Homework posted by faculty after class (DashFaculty → Homework). Typed once; also shows on the parent home.
+          </div>
+          <div style="font-size: 13px">
+            <div class="lbl">Who can change this</div>
+            Super Admin: everything. Centre Admin: order of unpinned blocks for their centre. Students: hide unpinned blocks only.
+          </div>
+          <div style="font-size: 13px; border-top: 1px solid #EBEEF4; padding-top: 8px">
+            <div class="lbl">History</div>
+            <div style="display: flex; justify-content: space-between"><span>v3 · 17 Nov · R.S. · pinned Homework</span><a href="#">Revert</a></div>
+            <div style="display: flex; justify-content: space-between"><span>v2 · 12 Nov · R.S. · added Last score</span><a href="#">Revert</a></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

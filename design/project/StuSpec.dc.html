@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student app · design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:Poppins,Roboto,system-ui,sans-serif}
+a{color:#0D2A62}
+.w{width:1280px;box-sizing:border-box;background:#F2F4F9;font-family:Roboto,system-ui,sans-serif;color:#1F232C;font-size:14px;line-height:1.45;padding:40px}
+h2{margin:0 0 4px;font-size:20px}
+.sub{color:#5B6476;margin:0 0 14px;font-size:13px}
+.sec{background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:20px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5B6476;font-weight:600}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.sw i{height:56px;border-radius:10px;border:1px solid rgba(0,0,0,.06)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.crit{background:#FBE6E3;color:#C0392B}.warn{background:#FEF3E2;color:#8A4B00}.good{background:#E3F4EA;color:#17663A}.info{background:#E8EDF7;color:#0D2A62}.gray{background:#EBEEF4;color:#3B4458}.blue{background:#E8F0FA;color:#2A5A94}
+.btn{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:12px 16px;border:1px solid #0D2A62;background:#0D2A62;color:#fff;min-height:48px;display:inline-flex;align-items:center;box-sizing:border-box}
+.chip{display:block;padding:8px 10px;border:1px solid #DDE2EC;border-radius:8px;text-decoration:none;color:#1F232C;font-size:13px;background:#fff}
+.chip:hover{border-color:#0D2A62}
+.col{display:flex;flex-direction:column;gap:6px}
+.pr{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.pr b.n{width:28px;height:28px;border-radius:50%;background:#0D2A62;color:#fff;display:grid;place-items:center;font-size:13px}
+.track{position:relative;height:8px;background:#EBEEF4;border-radius:4px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+table{border-collapse:collapse;width:100%}
+td{padding:7px 8px;border-bottom:1px solid #EBEEF4;vertical-align:middle;font-size:13px}
+</style>
+</helmet>
+<div class="w" style="display: flex; flex-direction: column; gap: 20px">
+  <div>
+    <div class="lbl">Student app · detailed design · v1 for Meeting 2</div>
+    <h1 style="margin: 4px 0 0; font-size: 32px">How the student app is designed</h1><div style="height:4px;width:120px;background:#CB3438;border-radius:2px;margin-top:8px"></div>
+    <p style="margin: 6px 0 0; color: #5B6476; max-width: 860px">One phone app for classes 6–12. Opens on the student's day: timetable and homework first, then tests. Every screen on this row uses the parts below, so new screens look the same without new design work.</p>
+  </div>
+
+  <!-- 1 principles + 2 app map -->
+  <div style="display: grid; grid-template-columns: 1fr 1.35fr; gap: 20px">
+    <section class="sec">
+      <h2>1 · Design principles</h2><p class="sub">Every screen is checked against these five.</p>
+      <div class="col" style="gap: 12px">
+        <div class="pr"><b class="n">1</b><div><b>Today first.</b> Home answers "where do I go now and what is due" without a tap. Timetable and Homework are pinned blocks.</div></div>
+        <div class="pr"><b class="n">2</b><div><b>One tap to anything that matters today.</b> Five tabs, no menus inside menus. Back always goes one step up.</div></div>
+        <div class="pr"><b class="n">3</b><div><b>Works on a weak network.</b> Last data is saved on the phone; uploads wait and send later. Offline is a banner, never a blank page.</div></div>
+        <div class="pr"><b class="n">4</b><div><b>Plain words, three languages.</b> English, हिन्दी, ગુજરાતી. Short sentences; numbers always with their "out of".</div></div>
+        <div class="pr"><b class="n">5</b><div><b>Only my data.</b> A student sees their own marks and class averages, never another student's marks. Results show only after the teacher publishes.</div></div>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>2 · App map</h2><p class="sub">Five tabs at the bottom. Click a box to open that screen.</p>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px">
+        <div class="col"><div class="lbl">Home</div><a class="chip" href="LegoStudent.dc.html" style="border:2px solid #0D2A62"><b>Home blocks</b></a><a class="chip" href="StuNotices.dc.html">Notices</a></div>
+        <div class="col"><div class="lbl">Timetable</div><a class="chip" href="StuTimetable.dc.html" style="border:2px solid #0D2A62"><b>Day / week</b></a><a class="chip" href="StuTimetable.dc.html">Book a doubt slot</a><a class="chip" href="StuTimetable.dc.html">Backup classes</a></div>
+        <div class="col"><div class="lbl">Homework</div><a class="chip" href="StuHomework.dc.html" style="border:2px solid #B26A00"><b>To do / submitted / checked</b></a><a class="chip" href="StuHomeworkDetail.dc.html">Detail and upload</a></div>
+        <div class="col"><div class="lbl">Tests</div><a class="chip" href="StuTests.dc.html" style="border:2px solid #4C7FC0"><b>Next test and list</b></a><a class="chip" href="StuResult.dc.html">Result and analysis</a><a class="chip" href="StuSolutions.dc.html">Answer key and solutions</a></div>
+        <div class="col"><div class="lbl">Me</div><a class="chip" href="StuMe.dc.html"><b>Profile and settings</b></a><a class="chip" href="StuMe.dc.html">Password, language</a></div>
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; font-size: 13px">
+        <span class="lbl">Before the tabs</span><a class="chip" href="StuLogin.dc.html">Sign in</a><span>→ first time: set password →</span><a class="chip" href="LegoStudent.dc.html">Home</a>
+        <span style="margin-left: auto" class="lbl">Every screen</span><a class="chip" href="StuStates.dc.html">Loading · offline · empty · error</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3 colours + 4 type -->
+  <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px">
+    <section class="sec">
+      <h2>3 · Colour</h2><p class="sub">Taken from the institute website: navy #0D2A62, brand red #CB3438 (the stripe under every top bar), gold #E8A317 (badges). Homework uses darker gold #B26A00 so white text stays readable. Each colour has one job. Colour is never the only signal: there is always a word or icon too.</p>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px">
+        <div class="sw"><i style="background:#0D2A62"></i><b>Navy · #0D2A62</b>Timetable, main buttons, links</div>
+        <div class="sw"><i style="background:#B26A00"></i><b>Gold · #B26A00</b>Homework, backups, "due"</div>
+        <div class="sw"><i style="background:#4C7FC0"></i><b>Blue · #4C7FC0</b>Tests and results</div>
+        <div class="sw"><i style="background:#1E8A4C"></i><b>Green · #1E8A4C</b>Right, done, present</div>
+        <div class="sw"><i style="background:#C0392B"></i><b>Red · #C0392B</b>Overdue, wrong, absent</div>
+        <div class="sw"><i style="background:#1F232C"></i><b>Ink · #1F232C</b>Text, top bar</div>
+        <div class="sw"><i style="background:#5B6476"></i><b>Muted · #5B6476</b>Secondary text</div>
+        <div class="sw"><i style="background:#DDE2EC"></i><b>Line · #DDE2EC</b>Card borders</div>
+        <div class="sw"><i style="background:#F2F4F9"></i><b>Page · #F2F4F9</b>Background</div>
+        <div class="sw"><i style="background:#fff"></i><b>Card · #FFFFFF</b>Blocks, lists</div>
+      </div>
+      <div style="display: flex; gap: 18px; margin-top: 14px; font-size: 13px; align-items: center; flex-wrap: wrap">
+        <span class="lbl">Subjects</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#8A93A3;vertical-align:-1px"></i> Physics</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#0D2A62;vertical-align:-1px"></i> Chemistry</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#4C7FC0;vertical-align:-1px"></i> Maths</span>
+        <span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#7A5BC0;vertical-align:-1px"></i> Biology</span>
+        <span style="color:#5B6476">Same colour for a subject everywhere: timetable dot, homework bar, test bars.</span>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>4 · Text</h2><p class="sub">Poppins for headings and Roboto for words (as on the website), JetBrains Mono for marks and times so digits line up.</p>
+      <table>
+        <tr><td style="font-size:26px;font-weight:700">Hi Kavya</td><td class="num">26 / bold · greeting</td></tr>
+        <tr><td style="font-size:18px;font-weight:700">Timetable</td><td class="num">18 / bold · screen title</td></tr>
+        <tr><td style="font-size:17px;font-weight:700">Homework</td><td class="num">17 / bold · block title</td></tr>
+        <tr><td>Chemistry · Room 2</td><td class="num">14 / regular · body</td></tr>
+        <tr><td style="font-size:12px;color:#5B6476">S. Iyer · by 08:00</td><td class="num">12 · detail line</td></tr>
+        <tr><td class="lbl">Next test</td><td class="num">11 caps · label</td></tr>
+        <tr><td class="num" style="font-size:30px">212<span style="font-size:14px;color:#5B6476">/300</span></td><td class="num">mono · every mark and time</td></tr>
+      </table>
+      <div style="font-size:12px;color:#5B6476;margin-top:8px">Text size setting in Me: Normal / Large (+2). Hindi and Gujarati use Noto Sans with the same sizes.</div>
+    </section>
+  </div>
+
+  <!-- 5 components -->
+  <section class="sec">
+    <h2>5 · Parts every screen is built from</h2><p class="sub">Minimum touch size 44 × 44 px. Cards radius 14, buttons and inputs 10, pills round.</p>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
+      <div class="col" style="gap:8px"><div class="lbl">Buttons</div>
+        <span class="btn">Sign in</span>
+        <span class="btn" style="background:#B26A00;border-color:#B26A00">Submit homework</span>
+        <span class="btn" style="background:#fff;color:#1F232C;border-color:#C8CFDC">See answer key</span>
+        <span class="btn" style="background:#fff;color:#C0392B;border-color:#E8A39C">Sign out</span>
+        <span style="font-size:12px;color:#5B6476">One main button per screen. Dark gold only for homework actions.</span></div>
+      <div class="col" style="gap:8px"><div class="lbl">Status pills · word + colour</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill info">Now</span><span class="pill gray">Next</span><span class="pill crit">Not started</span><span class="pill warn">Half done</span><span class="pill good">18/20</span><span class="pill blue">Online</span><span class="pill gray">OMR</span><span class="pill warn">Written</span><span class="pill crit">Absent</span></div>
+        <div class="lbl" style="margin-top:8px">Segmented filter</div>
+        <div style="display:flex;background:#E9EBEF;border-radius:10px;padding:3px;gap:3px;font-size:13px;font-weight:600"><span style="flex:1;text-align:center;background:#fff;border-radius:8px;padding:7px">To do · 3</span><span style="flex:1;text-align:center;padding:7px;color:#3B4458">Submitted</span><span style="flex:1;text-align:center;padding:7px;color:#3B4458">Checked</span></div>
+        <div class="lbl" style="margin-top:8px">Input</div>
+        <div style="border:1px solid #C8CFDC;border-radius:10px;padding:10px 12px;min-height:48px;box-sizing:border-box;display:flex;align-items:center" class="num">ANA-26-0418</div></div>
+      <div class="col" style="gap:8px"><div class="lbl">List row · subject bar on the left</div>
+        <div style="background:#fff;border:1px solid #DDE2EC;border-radius:14px;padding:4px 14px">
+          <div style="display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #EBEEF4"><i style="align-self:stretch;background:#4C7FC0;border-radius:2px"></i><div><b>Maths · Sequences</b><div style="font-size:12px;color:#5B6476">by 08:00</div></div><span class="pill crit">Due</span></div>
+          <div style="display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 0"><i style="align-self:stretch;background:#8A93A3;border-radius:2px"></i><div><b>Physics · DPP-6</b><div style="font-size:12px;color:#5B6476">checked</div></div><span class="pill good">18/20</span></div>
+        </div>
+        <div class="lbl" style="margin-top:8px">Mark bar · class average tick</div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Physics</b><span class="num">78 / 100</span></div><div class="track" style="margin-top:6px"><div class="fill" style="width:78%;background:#8A93A3"></div><i style="position:absolute;left:52%;top:-3px;bottom:-3px;width:2px;background:#8A4B00"></i></div></div></div>
+      <div class="col" style="gap:8px"><div class="lbl">Tab bar · always 5 tabs</div>
+        <div style="background:#fff;border:1px solid #DDE2EC;border-radius:12px;display:flex;justify-content:space-around;padding:8px 0;font-size:11px;color:#5B6476"><span style="color:#0D2A62;font-weight:700">● Home</span><span>Timetable</span><span>Homework <b style="background:#B26A00;color:#fff;border-radius:8px;padding:0 5px">3</b></span><span>Tests</span><span>Me</span></div>
+        <div class="lbl" style="margin-top:8px">Top bar</div>
+        <div style="background:#0D2A62;color:#fff;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center"><span>‹</span><b>CPT-4 result</b><span style="margin-left:auto;font-size:13px">Key</span></div>
+        <div class="lbl" style="margin-top:8px">Banners</div>
+        <div style="background:#FEF3E2;color:#8A4B00;border-radius:10px;padding:8px 10px;font-size:13px"><b>Offline.</b> Showing saved data.</div>
+        <div style="background:#FBE6E3;color:#C0392B;border-radius:10px;padding:8px 10px;font-size:13px"><b>Changed:</b> Maths moved to R3.</div></div>
+    </div>
+  </section>
+
+  <!-- 6 blocks + 7 rules -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+    <section class="sec">
+      <h2>6 · Home is built from blocks</h2><p class="sub">The admin sets which blocks a role gets (Dashboard builder). Students can hide unpinned blocks only.</p>
+      <div style="display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start">
+        <div style="background:#F2F4F9;border:6px solid #0D2A62;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div style="background:#E8EDF7;border:2px solid #0D2A62;border-radius:10px;height:78px;padding:6px 8px;font-size:12px;font-weight:700;color:#0D2A62;box-sizing:border-box">1 · Timetable · L · pinned</div>
+          <div style="background:#FFF4DE;border:2px solid #B26A00;border-radius:10px;height:70px;padding:6px 8px;font-size:12px;font-weight:700;color:#8A4B00;box-sizing:border-box">2 · Homework · L · pinned</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:40px;font-size:11px;padding:4px 6px;box-sizing:border-box">S · Next test</div>
+            <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:40px;font-size:11px;padding:4px 6px;box-sizing:border-box">S · Last score</div>
+            <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:40px;font-size:11px;padding:4px 6px;box-sizing:border-box">S · Attendance</div>
+            <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:40px;font-size:11px;padding:4px 6px;box-sizing:border-box">S · Notices</div>
+          </div>
+          <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:44px;font-size:11px;padding:4px 6px;box-sizing:border-box">L · Subject bars</div>
+          <div style="background:#fff;border:1px solid #DDE2EC;border-radius:10px;height:34px;font-size:11px;padding:4px 6px;box-sizing:border-box">L · Teacher note</div>
+        </div>
+        <table>
+          <tr><td><b>L</b> full width</td><td>Timetable, Homework, Subject bars, Teacher note, Fix these first</td></tr>
+          <tr><td><b>S</b> half width</td><td>Next test, Last score, Attendance, Notices, Doubt slot</td></tr>
+          <tr><td><b>Pinned</b></td><td>Timetable then Homework, always on top, always visible</td></tr>
+          <tr><td><b>Block header</b></td><td>Coloured band with icon + title + one link (Week →) or a count (3 due)</td></tr>
+          <tr><td><b>Tap a block</b></td><td>Opens its tab. A block never holds more than 5 rows; "Full week" for the rest.</td></tr>
+          <tr><td><b>Same blocks</b></td><td>Parent home uses the same blocks per child; faculty uses Timetable + Homework (post and check).</td></tr>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>7 · Behaviour rules</h2><p class="sub">What happens around the screens.</p>
+      <table>
+        <tr><td style="width:150px"><b>Notifications</b></td><td>Timetable change, new homework, homework checked, result published, test reminder (day before 19:00). Quiet hours 22:00–07:00.</td></tr>
+        <tr><td><b>Offline</b></td><td>Timetable, homework, last 5 results and opened PDFs saved on the phone. Uploads queue and retry. Banner shows last sync time.</td></tr>
+        <tr><td><b>Sign-in safety</b></td><td>First password = date of birth, must change. 5 wrong tries = 5 min wait. "Keep me signed in" per phone. Admin can sign a lost phone out.</td></tr>
+        <tr><td><b>Results</b></td><td>Score, ranks and key appear only after publishing. Batch rank and all-class rank both shown, always with "of N".</td></tr>
+        <tr><td><b>Homework upload</b></td><td>Up to 5 photos or 1 PDF, auto-straighten, compressed to under 1 MB each. Replace until checking starts.</td></tr>
+        <tr><td><b>Accessibility</b></td><td>Text contrast at least 4.5:1, touch targets 44 px, every icon has a label, works with phone text size, no meaning by colour alone.</td></tr>
+        <tr><td><b>Languages</b></td><td>All text from one word list per language; numbers and times stay in digits. Switch in Me or on the sign-in screen.</td></tr>
+        <tr><td><b>Data</b></td><td>Only own records plus class averages. Parents linked to the student see the same, nothing more.</td></tr>
+      </table>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
