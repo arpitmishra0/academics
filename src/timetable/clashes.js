@@ -48,7 +48,7 @@ function manualMove(b,s1,s2){
   const {M,st}=SOL,v1=st.grid[b*M.S+s1],J1=M.B[b].J[v1];
   /* a combined lecture moves in every batch of the group */
   const rows=J1.cg?M.CG[J1.cg].members.map(x=>x[0]):[b];
-  const bad=rows.find(r=>!M.B[r].allowed[s2]);if(bad!=null){$('#msg').textContent=`${M.B[bad].name} has no lectures at ${M.key(s2)} (time window).`;renderGrid();return;}
+  const bad=rows.find(r=>!M.B[r].allowed[s2]);if(bad!=null){const B=M.B[bad],day=DATA.days[Math.floor(s2/M.P)];$('#msg').textContent=batchDayOk(B,day)?`${B.name} has no lectures at ${M.key(s2)} (time window).`:`${B.name} meets only ${DAY_SETS[daySetOf(B)].n}.`;renderGrid();return;}
   rows.forEach(r=>{const a=st.grid[r*M.S+s1],c=st.grid[r*M.S+s2];
     const ka=a>=0?`${M.B[r].id}|${M.key(s1)}|${jKey(M.B[r].J[a])}`:null,kc=c>=0?`${M.B[r].id}|${M.key(s2)}|${jKey(M.B[r].J[c])}`:null;
     const la=ka&&LOCKS.delete(ka),lc=kc&&LOCKS.delete(kc);

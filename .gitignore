@@ -44,3 +44,4 @@ __pycache__/
 *.pyc
 ~$*
 *.apk.idsig
+templates/_before_*/

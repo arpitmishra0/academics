@@ -13,7 +13,8 @@ function model(){
       if(ti==null)errs.push(`${b.name} ${sub}: unknown teacher ${t}`);
       else{const tt=DATA.teachers[ti];if(!tt.subjects.includes(sub))errs.push(`${b.name}: ${tt.name} does not teach ${sub}`);if(!tt.centres.includes(b.centre))errs.push(`${b.name}: ${tt.name} does not teach at ${b.centre}`);}
       return{sub,n:+n,t:ti};});
-    const allowed=Array.from({length:S},(_,s)=>!R.window||b.periods.includes(DATA.periods[s%P].n));
+    /* a batch meets only in its time window AND on its days: every day, Mon-Wed-Fri or Tue-Thu-Sat (Arpit 2026-12-03) */
+    const allowed=Array.from({length:S},(_,s)=>(!R.window||b.periods.includes(DATA.periods[s%P].n))&&batchDayOk(b,DATA.days[Math.floor(s/P)]));
     return{...b,c:cIdx[b.centre],J,allowed,str:+b.strength||0};
   });
   /* combined classes: one lecture that sits in every member batch's row at the same time */
