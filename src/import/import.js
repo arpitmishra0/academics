@@ -6,7 +6,7 @@
 const WB_SHEETS={days:'Days & periods',centres:'Centres',rooms:'Rooms',travel:'Travel',teachers:'Teachers',batches:'Batches',plan:'Weekly plan',combos:'Combined classes',students:'Students'};
 const WB_HEAD={centres:['Centre ID','Centre name','City'],rooms:['Centre ID','Room name','Seats'],travel:['From centre','To centre','Normal minutes','Peak minutes'],
   teachers:['Teacher ID','Name','Mobile','Subjects','Centres','Max lectures a day','Transport','Unavailable times'],
-  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)','Days (MWF / TTS / blank = every day)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
+  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)','Days (MWF or TTS)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
   combos:['ID','Name','Batch IDs','Subject','Lectures a week','Teacher ID'],
   students:['Roll number','Student name','Batch ID','Date of birth','School','Student mobile','Parent 1 name','Parent 1 relation','Parent 1 mobile','Parent 2 name','Parent 2 relation','Parent 2 mobile']};
 let IMP=null,IMPMSG='';
@@ -68,8 +68,8 @@ function readInstituteWorkbook(wb){const err=[],warn=[],E=(sheet,row,m)=>err.pus
     if(D.batches.some(b=>b.id===id))return E('Batches',row,`Batch ID ${id} used twice`);const c=wbTxt(v[4]).toUpperCase();if(!cen.has(c))return E('Batches',row,`centre "${v[4]}" is not on the Centres sheet`);
     const ps=wbList(v[5]).map(x=>(/^p/i.test(x)?x:'P'+x).toUpperCase()),bad=ps.filter(p=>!per.has(p));if(bad.length)E('Batches',row,`periods ${bad.join(', ')} are not on Days & periods`);
     const cls=wbTxt(v[2]),course=wbTxt(v[3]);if(cls&&!CLASSES.includes(cls))W('Batches',row,`class "${cls}" is not in the list`);
-    /* (an older template had a calculated number in this column: that means every day) */
-    const days=typeof v[7]==='number'?'all':parseDaySet(v[7]);if(days==null)E('Batches',row,`days "${wbTxt(v[7])}": write MWF, TTS, or leave it blank for every day`);
+    /* classes are on alternate days only: MWF or TTS (an older template had no Days column: column H held a number) */
+    const days=parseDaySet(v[7]);if(days==null)E('Batches',row,typeof v[7]==='number'||!wbTxt(v[7])?'Days missing: write MWF or TTS in the Days column (use the latest template)':`days "${wbTxt(v[7])}": write MWF or TTS`);
     D.batches.push({id,name:wbTxt(v[1])||id,cls:cls||'11',course:course||'JEE',centre:c,days:days||'all',periods:ps.length?ps:D.periods.map(p=>p.n),strength:Math.max(1,Math.round(wbNum(v[6])||35)),needs:[]});});
   const bat=new Map(D.batches.map(b=>[b.id,b]));
   wbRows(wb,'plan','Batch ID',4,err).forEach(({row,v})=>{const b=bat.get(wbTxt(v[0]).toUpperCase()),sub=wbTxt(v[1]),n=wbNum(v[2]),t=tch.get(wbTxt(v[3]).toUpperCase());
@@ -147,7 +147,7 @@ async function exportInstituteWorkbook(){const X=await loadXlsx(),wb=X.utils.boo
   add('rooms','One row per room.',DATA.centres.flatMap(c=>(c.roomList||[]).map(r=>[c.id,r.name,r.cap])));
   add('travel','Minutes between centres.',Object.entries(DATA.travel||{}).map(([k,v])=>{const [a,b]=k.split('|');return[a,b,v.n,v.p];}));
   add('teachers','One row per teacher.',DATA.teachers.map(t=>[t.id,t.name,t.mobile||'',t.subjects.join(', '),t.centres.join(', '),t.maxDay||'',t.transport==='public'?'Public':'Own',(t.off||[]).filter(k=>!((t.offWhy||{})[k]||'').includes('leave ')).join(', ')]));
-  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'',daySetOf(b)==='all'?'':daySetOf(b)]));
+  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'',DAY_CHOICES.includes(daySetOf(b))?daySetOf(b):'']));
   add('plan','One row per batch and subject.',DATA.batches.flatMap(b=>b.needs.map(([s,n,t])=>[b.id,s,n,t])));
   add('combos','Batches that sit together for a subject.',(DATA.combos||[]).map(c=>[c.id,c.name,c.batches.join(', '),c.sub,c.n,c.t]));
   add('students','One row per student.',activeStudents().map(s=>{const ps=DATA.parents.filter(p=>p.wards.includes(s.id)),dob=s.dob?s.dob.slice(8,10)+'-'+s.dob.slice(5,7)+'-'+s.dob.slice(0,4):'';

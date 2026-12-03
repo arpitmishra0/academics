@@ -197,6 +197,8 @@ main,section,.card{min-width:0;max-width:100%}
 .pager button[aria-current="page"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .pager button:disabled{opacity:.4;cursor:default}
 .pv{margin-bottom:2px}
+td.sunOff{color:var(--muted);text-align:center;background:var(--surface-2)}
+td.sunTest{text-align:left;background:var(--warning-tint);color:var(--text);padding:6px 10px}
 td.own{background:var(--primary-tint);border:2px dashed var(--primary)!important;color:var(--text);cursor:pointer;font-size:12px}
 td.ownadd{cursor:pointer;color:var(--muted);text-align:center}
 td.ownadd:hover{background:var(--surface-2);color:var(--primary)}

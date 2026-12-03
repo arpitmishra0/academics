@@ -23,6 +23,7 @@ function model(){
     if(members.some(i=>i<0)){errs.push(`${cg.name}: unknown batch`);return;}
     if(ti==null){errs.push(`${cg.name}: unknown teacher ${cg.t}`);return;}
     const c0=B[members[0]].c;if(members.some(i=>B[i].c!==c0)){errs.push(`${cg.name}: combined batches must be at the same centre`);return;}
+    if(new Set(members.map(i=>daySetOf(B[i]))).size>1){errs.push(`${cg.name}: combined batches must meet on the same days (all Mon-Wed-Fri or all Tue-Thu-Sat)`);return;}
     const tt=DATA.teachers[ti];if(!tt.subjects.includes(cg.sub))errs.push(`${cg.name}: ${tt.name} does not teach ${cg.sub}`);
     const mem=members.map((bi,k)=>{B[bi].J.push({sub:cg.sub,n:+cg.n,t:ti,cg:cg.id,lead:k===0});return[bi,B[bi].J.length-1];});
     CG[cg.id]={...cg,members:mem,t:ti,c:c0,str:members.reduce((a,i)=>a+B[i].str,0)};});

@@ -206,11 +206,11 @@ for rr in range(3, te_last + 1):
 ba, ba_last = sheet("Batches", [("Batch ID", 11, "Short code, e.g. XI-JA. Used on Weekly plan and Students."), ("Batch name", 18, None), ("Class", 9, None), ("Course", 11, None),
                                 ("Centre ID", 10, None), ("Periods allowed", 15, "The periods this batch can have lectures in, e.g. P4, P5, P6 (school students: evening only)"),
                                 ("Students (about)", 10, "How many students, for the room size"),
-                                ("Days", 9, "MWF = Mon, Wed, Fri only; TTS = Tue, Thu, Sat only; blank = every teaching day")],
+                                ("Days", 9, "Alternate days only: MWF = Mon, Wed, Fri; TTS = Tue, Thu, Sat. Sunday is a holiday or a test day.")],
                     [["XI-JA", "XI JEE A", "11", "JEE", "ALK", "P4, P5, P6", 40, "MWF"], ["XI-JB", "XI JEE B", "11", "JEE", "ALK", "P4, P5, P6", 38, "TTS"]], 150,
                     [("Lectures a week", 10, "=IF(A{r}=\"\",\"\",SUMIF('Weekly plan'!$A$3:$A$1002,A{r},'Weekly plan'!$C$3:$C$1002))"),
-                     ("Slots in the week", 10, "=IF(A{r}=\"\",\"\",IF(F{r}=\"\",0,LEN(F{r})-LEN(SUBSTITUTE(F{r},\",\",\"\"))+1)*IF(OR(H{r}=\"MWF\",H{r}=\"TTS\"),3,COUNTIF('Days & periods'!$B$3:$B$9,\"Yes\")))"),
-                     ("Check", 36, "=IF(A{r}=\"\",\"\",IF(COUNTIF($A$3:$A$152,A{r})>1,\"Batch ID used twice\",IF(COUNTIF(Centres!$A$3:$A$22,E{r})=0,\"Centre ID not on the Centres sheet\",IF(AND(H{r}<>\"\",H{r}<>\"MWF\",H{r}<>\"TTS\"),\"Days: write MWF, TTS or leave blank\",IF(I{r}=0,\"No weekly plan yet\",IF(I{r}>J{r},\"More lectures than slots: widen the periods or choose every day\",\"\"))))))")],
+                     ("Slots in the week", 10, "=IF(A{r}=\"\",\"\",IF(F{r}=\"\",0,LEN(F{r})-LEN(SUBSTITUTE(F{r},\",\",\"\"))+1)*3)"),
+                     ("Check", 36, "=IF(A{r}=\"\",\"\",IF(COUNTIF($A$3:$A$152,A{r})>1,\"Batch ID used twice\",IF(COUNTIF(Centres!$A$3:$A$22,E{r})=0,\"Centre ID not on the Centres sheet\",IF(AND(H{r}<>\"MWF\",H{r}<>\"TTS\"),\"Days: write MWF or TTS\",IF(I{r}=0,\"No weekly plan yet\",IF(I{r}>J{r},\"More lectures than slots (3 days): widen the periods or reduce lectures\",\"\"))))))")],
                     "One row per batch.")
 dv_list(ba, f"H3:H{ba_last}", '"MWF,TTS"')
 dv_list(ba, f"C3:C{ba_last}", "=Lists!$A$2:$A$9")

@@ -55,6 +55,10 @@ function renderCard(){
       else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
         else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
     h+='</tr>';}
+  /* Sunday: no classes. It is a test day (an exam of this batch that Sunday) or a holiday (Arpit 2026-12-03) */
+  if(!DATA.days.includes('Sun')){const sun=weekDate(6),bid=kind==='b'?M.B[ix].id:null;
+    const ex=(DATA.exams||[]).filter(e=>e.date===sun&&(bid?e.batches.includes(bid):kind==='t'&&e.batches.some(b=>teacherSubs(M.T[ix].id).some(x=>x.b===b))));
+    h+=`<tr><th>Sun</th><td colspan="${M.P}" class="${ex.length?'sunTest':'sunOff'}">${ex.length?ex.map(e=>`📝 <b>${esc(e.name)}</b> · ${e.from}–${e.to}`).join('<br>'):`🌿 ${tr('Holiday')}`}</td></tr>`;}
   $('#cardView').innerHTML=h+'</table>'+(kind==='b'&&ownOf(M.B[ix].id)&&ownOf(M.B[ix].id).edit?'<p class="note" style="margin-top:6px">+ = a free period. Tap it to plan your own study, school or tuition time.</p>':'');
   document.querySelectorAll('#cardView [data-own]').forEach(td=>td.onclick=()=>planOwn(+td.dataset.own));
 }

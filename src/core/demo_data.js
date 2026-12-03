@@ -17,22 +17,22 @@ const DEMO={
     {id:'T11',name:'L. Vyas',subjects:['Chemistry'],centres:['VAS'],maxDay:3,off:[]}
   ],
   batches:[
-    {id:'XI-JA',strength:40,name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',4,'T5']]},
-    {id:'XI-JB',strength:38,name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T4'],['Maths',4,'T6']]},
-    {id:'XII-JA',strength:42,name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',5,'T5']]},
-    {id:'DROP',strength:55,name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',5,'T2'],['Chemistry',5,'T4'],['Maths',5,'T6']]},
-    {id:'XI-N',strength:45,name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
-    {id:'XII-N',strength:38,name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
-    {id:'F-IX',strength:28,name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
-    {id:'F-X',strength:32,name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',4,'T8']]},
-    {id:'XI-AN',strength:30,name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
-    {id:'XII-AN',strength:36,name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',4,'T10']]}
+    {id:'XI-JA',days:'MWF',strength:40,name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',2,'T1'],['Chemistry',3,'T3'],['Maths',3,'T5']]},
+    {id:'XI-JB',days:'MWF',strength:38,name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',2,'T2'],['Chemistry',3,'T4'],['Maths',3,'T6']]},
+    {id:'XII-JA',days:'TTS',strength:42,name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',3,'T1'],['Chemistry',3,'T3'],['Maths',3,'T5']]},
+    {id:'DROP',days:'TTS',strength:55,name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',3,'T2'],['Chemistry',3,'T4'],['Maths',3,'T6']]},
+    {id:'XI-N',days:'MWF',strength:45,name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',3,'T1'],['Chemistry',3,'T11'],['Biology',3,'T7']]},
+    {id:'XII-N',days:'TTS',strength:38,name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',3,'T2'],['Chemistry',3,'T11'],['Biology',3,'T7']]},
+    {id:'F-IX',days:'MWF',strength:28,name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
+    {id:'F-X',days:'TTS',strength:32,name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',3,'T8']]},
+    {id:'XI-AN',days:'TTS',strength:30,name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
+    {id:'XII-AN',days:'MWF',strength:36,name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]}
   ],
   combos:[{id:'C1',name:'XI JEE A + B · Physics',batches:['XI-JA','XI-JB'],sub:'Physics',n:1,t:'T2'}]
 };
 const SUBJ={Physics:'#3E6FB5',Chemistry:'#1E8F55',Maths:'#B26A00',Biology:'#8E44AD',Science:'#0F8B8D'};
 const subColor=s=>(typeof DATA!=='undefined'&&DATA.colors&&DATA.colors[s])||SUBJ[s]||'#5B6476';
-const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:1,travel:true,travelMode:'enforce',travelEdit:'sa',roomCap:true,longLeave:3,appr:{},peakOn:true,peakStart:'17:00',peakEnd:'20:00',publicExtra:15,wGap:3,wTwo:2,wBal:1,wSpread:1};
+const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:2,travel:true,travelMode:'enforce',travelEdit:'sa',roomCap:true,longLeave:3,appr:{},peakOn:true,peakStart:'17:00',peakEnd:'20:00',publicExtra:15,wGap:3,wTwo:2,wBal:1,wSpread:1};
 /* demo students and parents (dummy names) */
 const DEMO_PEOPLE={
   students:[{id:'S1',name:'Aarav M.',batch:'XI-JA'},{id:'S2',name:'Diya K.',batch:'XI-JA'},{id:'S3',name:'Kabir S.',batch:'XI-JA'},{id:'S4',name:'Riya M.',batch:'F-IX'},{id:'S5',name:'Ishaan P.',batch:'F-IX'},{id:'S6',name:'Meera T.',batch:'XII-N'},{id:'S7',name:'Arjun D.',batch:'XII-N'}],

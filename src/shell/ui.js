@@ -56,7 +56,7 @@ const TR={
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
     'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Good morning':'સુપ્રભાત','Good afternoon':'શુભ બપોર','Good evening':'શુભ સાંજ',
-    'Check results':'પરિણામ તપાસો','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
+    'Check results':'પરિણામ તપાસો','Holiday':'રજા','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -65,7 +65,7 @@ const TR={
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
     'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Good morning':'सुप्रभात','Good afternoon':'शुभ दोपहर','Good evening':'शुभ संध्या',
-    'Check results':'परिणाम जाँचें','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
+    'Check results':'परिणाम जाँचें','Holiday':'छुट्टी','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';

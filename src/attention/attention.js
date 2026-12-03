@@ -39,6 +39,9 @@ function buildQueue(){const Q=[],today=addDays(0),now=nowM(),add=x=>Q.push(x);if
     return a.me.pct-c.me.pct>=20&&c.e.date>=cut?{s,a,c,d:Math.round(a.me.pct-c.me.pct)}:null;}).filter(Boolean).sort((x,y)=>y.d-x.d);
   drops.slice(0,4).forEach(({s,a,c,d})=>add({id:'dr'+s.id+c.e.id,sev:'warn',icon:'chart',title:`${s.name} dropped ${d} points`,sub:`${bName(s.batch)} · ${a.e.name} ${Math.round(a.me.pct)}% → ${c.e.name} ${Math.round(c.me.pct)}%`,acts:[['Profile','stu:'+s.id],['Talked to them','done:Follow-up noted']]}));
   if(drops.length>4)add({id:'drs'+drops.slice(4).map(x=>x.s.id).join(''),sev:'warn',icon:'chart',title:`${drops.length-4} more student(s) dropped 20+ points in their latest test`,sub:drops.slice(4,9).map(x=>`${x.s.name} −${x.d}`).join(' · ')+(drops.length>9?' …':''),acts:[['Review','list:'+drops.slice(4).map(x=>x.s.id).join(',')]]});
+  /* 5b. batches without their alternate days (MWF or TTS) */
+  const nod=DATA.batches.filter(b=>daySetOf(b)==='all'&&(!aqCentre()||b.centre===aqCentre()));
+  if(nod.length)add({id:'days'+nod.map(b=>b.id).join(''),sev:'warn',icon:'cal',noDone:true,title:`${nod.length} batch(es) have no days chosen: Mon-Wed-Fri or Tue-Thu-Sat`,sub:nod.slice(0,5).map(b=>b.name).join(' · ')+(nod.length>5?' …':''),acts:[['Choose','#people']]});
   /* 6. requests */
   const rq=(DATA.reqs||[]).filter(r=>r.status==='pending'&&reqInScope(r));if(rq.length)add({id:'rq',sev:'',icon:'inbox',noDone:true,title:`${rq.length} request(s) waiting`,sub:rq.slice(0,3).map(r=>`${stuName(r.sid)}: ${reqTitle(r)}`).join(' · '),acts:[['Review','#req']]});
   /* 7. marks missing */

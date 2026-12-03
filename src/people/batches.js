@@ -2,13 +2,17 @@
 const CLASSES=['6','7','8','9','10','11','12','Dropper'],COURSES=['JEE','NEET','Foundation','Board','Olympiad'],RELS=['Mother','Father','Guardian'];
 const cName=id=>(DATA.centres.find(c=>c.id===id)||{}).name||id,tName=id=>(DATA.teachers.find(t=>t.id===id)||{}).name||'–',bName=id=>(DATA.batches.find(b=>b.id===id)||{}).name||id;
 const activeStudents=()=>DATA.students.filter(s=>s.status!=='left');
-/* which days a batch meets (b.days): classes are held either Mon-Wed-Fri or Tue-Thu-Sat, or every teaching day */
-const DAY_SETS={all:{n:'Every day',d:null},MWF:{n:'Mon · Wed · Fri',d:['Mon','Wed','Fri']},TTS:{n:'Tue · Thu · Sat',d:['Tue','Thu','Sat']}};
+/* which days a batch meets (b.days). Arpit 2026-12-03: classes are on ALTERNATE days only, Mon-Wed-Fri or Tue-Thu-Sat;
+   Sunday is a holiday or a test day. 'all' only means "not chosen yet" (older data): it still works, but is flagged. */
+const DAY_SETS={MWF:{n:'Mon · Wed · Fri',d:['Mon','Wed','Fri']},TTS:{n:'Tue · Thu · Sat',d:['Tue','Thu','Sat']},all:{n:'Days not chosen',d:null}};
+const DAY_CHOICES=['MWF','TTS'];
 const daySetOf=b=>DAY_SETS[b&&b.days]?b.days:'all';
 const batchDayOk=(b,day)=>{const d=DAY_SETS[daySetOf(b)].d;return!d||d.includes(day);};
-/* read "MWF", "TTS", "Mon Wed Fri", "Tue/Thu/Sat", "All" from a sheet */
-const parseDaySet=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');if(!t||t==='ALL'||t==='EVERYDAY'||t==='DAILY')return'all';
+/* read "MWF", "TTS", "Mon Wed Fri", "Tue/Thu/Sat" from a sheet; anything else (blank too) = null */
+const parseDaySet=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');
   if(t==='MWF'||t==='MONWEDFRI')return'MWF';if(t==='TTS'||t==='TTHS'||t==='TUETHUSAT'||t==='TTHSAT')return'TTS';return null;};
+/* a new batch takes the pattern its centre has fewer of, so the rooms are shared out */
+const nextDaySet=c=>{const bs=DATA.batches.filter(b=>b.centre===c);return bs.filter(b=>daySetOf(b)==='MWF').length>bs.filter(b=>daySetOf(b)==='TTS').length?'TTS':'MWF';};
 const enrolled=bid=>activeStudents().filter(s=>s.batch===bid).length;
 const allSubjects=()=>[...new Set([...Object.keys(DATA.colors||{}),...DATA.teachers.flatMap(t=>t.subjects)])];
 const okMobile=m=>/^[6-9]\d{9}$/.test(m);
@@ -24,7 +28,7 @@ function renderPeople(){
   const ed=canEdit();peopleView();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Days · time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
-    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${esc(DAY_SETS[daySetOf(b)].n)}<br><span class="note">${b.periods.join(' ')}</span></td>
+    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${daySetOf(b)==='all'?'<span class="tag t-warn">Days not chosen</span>':esc(DAY_SETS[daySetOf(b)].n)}<br><span class="note">${b.periods.join(' ')}</span></td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
       <td>${b.needs.map(x=>`<span class="chip" style="background:${subColor(x[0])}"></span>${esc(x[0])} ${x[1]} · ${esc(tName(x[2]))}`).join('<br>')}<br><span class="note">${tot} a week</span></td>
       <td>${ed?`<button class="btn ghost" data-be="${b.id}">Edit</button> <button class="btn ghost" data-bd="${b.id}">${BDEL===b.id?'Click again to delete':'Delete'}</button>`:''}</td></tr>`;}).join('')}</table>`;
@@ -37,7 +41,7 @@ function renderPeople(){
   renderBatchForm();renderStudents();
 }
 function openBatch(id){const b=id?DATA.batches.find(x=>x.id===id):null;
-  BFORM=b?{...structuredClone(b),_edit:true}:{id:'',name:'',cls:'11',course:'JEE',centre:DATA.centres[0].id,periods:['P4','P5','P6'],strength:40,needs:[['Physics',4,'']],_edit:false};
+  BFORM=b?{...structuredClone(b),_edit:true}:{id:'',name:'',cls:'11',course:'JEE',centre:DATA.centres[0].id,days:nextDaySet(DATA.centres[0].id),periods:['P4','P5','P6'],strength:40,needs:[['Physics',3,'']],_edit:false};
   renderBatchForm();$('#batchForm').scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBatchForm(){
   const f=BFORM,box=$('#batchForm');if(!f||!canEdit()){box.hidden=true;return;}box.hidden=false;
@@ -50,7 +54,7 @@ function renderBatchForm(){
       <label>Course <select id="bfCo">${COURSES.map(c=>`<option ${c===f.course?'selected':''}>${c}</option>`).join('')}</select></label>
       <label>Centre <select id="bfCe">${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label>Room for <input type="number" id="bfS" value="${f.strength}" min="1"> students</label></div>
-    <div class="row" style="margin-bottom:8px">Days: <span class="seg" id="bfDays" role="group" aria-label="Days">${Object.entries(DAY_SETS).map(([k,v])=>`<button type="button" data-bd2="${k}" aria-pressed="${daySetOf(f)===k}">${v.n}</button>`).join('')}</span></div>
+    <div class="row" style="margin-bottom:8px">Days: <span class="seg" id="bfDays" role="group" aria-label="Days">${DAY_CHOICES.map(k=>`<button type="button" data-bd2="${k}" aria-pressed="${daySetOf(f)===k}">${DAY_SETS[k].n}</button>`).join('')}</span><span class="note">Alternate days only. Sunday: holiday or test.</span></div>
     <div class="row" style="margin-bottom:8px">Time window: ${DATA.periods.map(p=>`<label class="pill"><input type="checkbox" data-bp="${p.n}" ${f.periods.includes(p.n)?'checked':''}> ${p.n} ${p.s}</label>`).join('')}</div>
     <table class="list"><tr><th>Subject</th><th>Lectures a week</th><th>Teacher (teaches it at this centre)</th><th></th></tr>${f.needs.map((x,i)=>{const ts=tOpts(x[0]);
       return`<tr><td><span class="chip" style="background:${subColor(x[0])}"></span><select data-ns="${i}">${allSubjects().map(s=>`<option ${s===x[0]?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="number" data-nn="${i}" value="${x[1]}" min="1" max="12"></td>
@@ -71,6 +75,7 @@ function renderBatchForm(){
     const name=f.name.trim();if(name.length<2)return err('Give the batch a name.');
     if(DATA.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.id!==f.id))return err('Another batch already has this name.');
     if(!f.periods.length)return err('Pick at least one period for the time window.');
+    if(!DAY_CHOICES.includes(f.days))return err('Choose the days: Mon · Wed · Fri or Tue · Thu · Sat.');
     if(!f.needs.length)return err('Add at least one subject.');
     if(new Set(f.needs.map(x=>x[0])).size<f.needs.length)return err('Each subject only once; set its lectures a week instead.');
     const noT=f.needs.find(x=>!x[2]);if(noT)return err(`No teacher teaches ${noT[0]} at ${cName(f.centre)}. Add one to a teacher first (Data tab).`);
