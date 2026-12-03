@@ -56,18 +56,20 @@ function scheduleTable(list,admin){const up=list.filter(e=>dayDiff(e.date)>=0);
 
 let EFORM=null,EXSEL=null,EMSG='';
 function newExamForm(e){EFORM=e?{id:e.id,name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
-  :{id:null,name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+  :{id:null,name:'',mode:'Written',date:nextSunday(),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+/* tests are on Sundays (no classes that day) */
+const nextSunday=()=>{for(let k=1;k<=7;k++){const iso=addDays(k);if(new Date(iso+'T12:00').getDay()===0)return iso;}return addDays(7);};
 function examFormHtml(){const f=EFORM,subs=[...new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])))];
   return`<div class="card"><h2>${f.id?'Edit exam':'Plan an exam'}</h2>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efName" placeholder="Exam name, e.g. Unit test 4" value="${esc(f.name)}"><label>Mode <select id="efMode">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label>
-    <label>Date <input type="date" id="efDate" value="${f.date}"></label><label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
+    <label>Date <input type="date" id="efDate" value="${f.date}"></label>${f.date&&new Date(f.date+'T12:00').getDay()!==0?'<span class="tag t-warn">Not a Sunday: classes run that day</span>':''}<label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
   <div class="note">Batches (one exam can cover several batches, also across centres)</div><div class="days" style="margin:4px 0 8px">${DATA.centres.map(c=>{const bs=DATA.batches.filter(b=>b.centre===c.id);return bs.length?`<div><b class="note">${esc(c.name)}:</b> ${bs.map(b=>`<label><input type="checkbox" data-eb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>`:'';}).join('')}</div>
   <div class="note">Subjects and maximum marks</div><div class="row" style="margin:4px 0 8px">${subs.length?subs.map(s=>{const on=f.subs[s]!=null;return`<label class="row" style="gap:4px"><input type="checkbox" data-es="${s}" ${on?'checked':''}><span class="chip" style="background:${subColor(s)}"></span>${s} <input type="number" data-em="${s}" value="${on?f.subs[s]:40}" min="1" max="300" ${on?'':'disabled'}></label>`;}).join(''):'<span class="muted">Pick batches first.</span>'}</div>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efSyl" placeholder="Syllabus, e.g. Kinematics; Mole concept; Quadratic equations" value="${esc(f.syl)}" style="flex:1"></div>
   <div class="row"><button class="btn" id="efSave">Save exam</button><button class="btn ghost" id="efCancel">Cancel</button><span class="note" id="efMsg" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
 function bindExamForm(){const f=EFORM;
   $('#efName').oninput=()=>f.name=$('#efName').value;$('#efSyl').oninput=()=>f.syl=$('#efSyl').value;$('#efMode').onchange=()=>f.mode=$('#efMode').value;
-  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
+  $('#efDate').onchange=()=>{f.date=$('#efDate').value;renderExams();};$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
   document.querySelectorAll('[data-eb]').forEach(i=>i.onchange=()=>{const id=i.dataset.eb;f.batches=i.checked?[...f.batches,id]:f.batches.filter(x=>x!==id);
     const subs=new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])));
     Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});

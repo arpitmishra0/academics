@@ -22,5 +22,8 @@ function ensureData(){
   if(!LIVE)ensureLogins();DATA.staff=DATA.staff||[];if(!DATA.exams)demoExams();if(!DATA.keys)demoKeys();DATA.resp=DATA.resp||{};DATA.marks=DATA.marks||{};
   /* requests from students/parents, follow-ups on the Needs-attention list, parents' consent (added 2026-12-01) */
   DATA.reqs=DATA.reqs||[];DATA.follow=DATA.follow||{};DATA.consent=DATA.consent||{};
+  /* demo only (2026-12-03): alternate days for the demo batches saved before the rule, with the lectures that fit 3 days */
+  if(!LIVE&&!DATA.alt3){DATA.alt3=true;R.perDay=Math.max(+R.perDay||1,2);   /* 3 class days: up to 2 lectures of a subject a day */
+    DATA.batches.forEach(b=>{const d=DEMO.batches.find(x=>x.id===b.id);if(d&&d.days){b.days=d.days;b.needs=structuredClone(d.needs);}});}
 }
 

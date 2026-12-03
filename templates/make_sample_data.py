@@ -19,11 +19,13 @@ DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 CENTRES = [("ALK", "Alkapuri", "Vadodara"), ("VAS", "Vasna", "Vadodara"), ("MAN", "Manjalpur", "Vadodara"), ("AND", "Anand", "Anand")]
 TRAVEL = [("ALK", "VAS", 30, 45), ("ALK", "MAN", 25, 40), ("VAS", "MAN", 20, 35), ("ALK", "AND", 60, 80), ("VAS", "AND", 65, 85), ("MAN", "AND", 60, 80)]
 # batch kind: (id suffix, name, class, course, weekly plan [(subject, lectures, teacher role)])
-KINDS = [("11J", "XI JEE", "11", "JEE", [("Physics", 4, "PJ"), ("Chemistry", 4, "CJ"), ("Maths", 4, "M")]),
-         ("12J", "XII JEE", "12", "JEE", [("Physics", 4, "PJ"), ("Chemistry", 4, "CJ"), ("Maths", 4, "M")]),
-         ("11N", "XI NEET", "11", "NEET", [("Physics", 4, "PN"), ("Chemistry", 4, "CN"), ("Biology", 4, "B")]),
-         ("12N", "XII NEET", "12", "NEET", [("Physics", 4, "PN"), ("Chemistry", 4, "CN"), ("Biology", 4, "B")]),
-         ("10F", "X Foundation", "10", "Foundation", [("Maths", 4, "M"), ("Science", 4, "B")])]
+# classes are on alternate days only (Arpit 2026-12-03): each kind meets Mon-Wed-Fri or Tue-Thu-Sat; Sunday = holiday or test
+DAYS_OF = {"11J": "MWF", "12J": "TTS", "11N": "MWF", "12N": "TTS", "10F": "TTS"}
+KINDS = [("11J", "XI JEE", "11", "JEE", [("Physics", 3, "PJ"), ("Chemistry", 3, "CJ"), ("Maths", 3, "M")]),
+         ("12J", "XII JEE", "12", "JEE", [("Physics", 3, "PJ"), ("Chemistry", 3, "CJ"), ("Maths", 3, "M")]),
+         ("11N", "XI NEET", "11", "NEET", [("Physics", 3, "PN"), ("Chemistry", 3, "CN"), ("Biology", 3, "B")]),
+         ("12N", "XII NEET", "12", "NEET", [("Physics", 3, "PN"), ("Chemistry", 3, "CN"), ("Biology", 3, "B")]),
+         ("10F", "X Foundation", "10", "Foundation", [("Maths", 3, "M"), ("Science", 3, "B")])]
 ROLES = {"PJ": ["Physics"], "PN": ["Physics"], "CJ": ["Chemistry"], "CN": ["Chemistry"], "M": ["Maths"], "B": ["Biology", "Science"]}
 FIRST_M = "Aarav Vivaan Aditya Arjun Reyansh Krish Ishaan Shaurya Atharv Kabir Dhruv Rudra Vihaan Ayaan Harsh Parth Yash Om Dev Neel Jay Meet Het Rushil Tirth".split()
 FIRST_F = "Diya Ananya Saanvi Aadhya Myra Kiara Riya Ira Navya Pari Anika Meera Kavya Jiya Prisha Khushi Hetvi Krisha Nidhi Siya Tanvi Vidhi Zara Isha Mahi".split()
@@ -75,7 +77,7 @@ batches, plan = [], []
 for c, cname, _ in CENTRES:
     for suf, name, cls, course, needs in KINDS:
         bid = f"{c}-{suf}"
-        batches.append([bid, f"{name} {cname}", cls, course, c, "P4, P5, P6", 0])
+        batches.append([bid, f"{name} {cname}", cls, course, c, "P4, P5, P6", 0, DAYS_OF[suf]])
         plan += [[bid, s, k, tid_of[(c, r)]] for s, k, r in needs]
 
 students, mob_n = [], 0
@@ -89,7 +91,7 @@ for b in batches:
         father, mother = f"{rnd.choice(TFIRST)} {last}", f"{rnd.choice(FIRST_F)} {last}"
         students.append(["", f"{first} {last}", b[0], dob, rnd.choice(SCHOOLS), "",
                          mother if girl else father, "Mother" if girl else "Father", f"97{mob_n:08d}", "", "", ""])
-sheet(wb, "Batches", "One row per batch.", ["Batch ID", "Batch name", "Class", "Course", "Centre ID", "Periods allowed", "Students (about)"], batches)
+sheet(wb, "Batches", "One row per batch.", ["Batch ID", "Batch name", "Class", "Course", "Centre ID", "Periods allowed", "Students (about)", "Days (MWF or TTS)"], batches)
 sheet(wb, "Weekly plan", "One row per batch and subject.", ["Batch ID", "Subject", "Lectures a week", "Teacher ID"], plan)
 sheet(wb, "Combined classes", "Batches that sit together for a subject.", ["ID", "Name", "Batch IDs", "Subject", "Lectures a week", "Teacher ID"], [])
 sheet(wb, "Students", "One row per student. Leave Roll number empty: the app gives one.",
