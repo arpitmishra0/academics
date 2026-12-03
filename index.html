@@ -218,6 +218,8 @@ main,section,.card{min-width:0;max-width:100%}
 .pager button[aria-current="page"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .pager button:disabled{opacity:.4;cursor:default}
 .pv{margin-bottom:2px}
+td.sunOff{color:var(--muted);text-align:center;background:var(--surface-2)}
+td.sunTest{text-align:left;background:var(--warning-tint);color:var(--text);padding:6px 10px}
 td.own{background:var(--primary-tint);border:2px dashed var(--primary)!important;color:var(--text);cursor:pointer;font-size:12px}
 td.ownadd{cursor:pointer;color:var(--muted);text-align:center}
 td.ownadd:hover{background:var(--surface-2);color:var(--primary)}
@@ -543,22 +545,22 @@ const DEMO={
     {id:'T11',name:'L. Vyas',subjects:['Chemistry'],centres:['VAS'],maxDay:3,off:[]}
   ],
   batches:[
-    {id:'XI-JA',strength:40,name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',4,'T5']]},
-    {id:'XI-JB',strength:38,name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T4'],['Maths',4,'T6']]},
-    {id:'XII-JA',strength:42,name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T3'],['Maths',5,'T5']]},
-    {id:'DROP',strength:55,name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',5,'T2'],['Chemistry',5,'T4'],['Maths',5,'T6']]},
-    {id:'XI-N',strength:45,name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T1'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
-    {id:'XII-N',strength:38,name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',4,'T2'],['Chemistry',4,'T11'],['Biology',5,'T7']]},
-    {id:'F-IX',strength:28,name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
-    {id:'F-X',strength:32,name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',4,'T8']]},
-    {id:'XI-AN',strength:30,name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
-    {id:'XII-AN',strength:36,name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',4,'T10']]}
+    {id:'XI-JA',days:'MWF',strength:40,name:'XI JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',2,'T1'],['Chemistry',3,'T3'],['Maths',3,'T5']]},
+    {id:'XI-JB',days:'MWF',strength:38,name:'XI JEE B',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',2,'T2'],['Chemistry',3,'T4'],['Maths',3,'T6']]},
+    {id:'XII-JA',days:'TTS',strength:42,name:'XII JEE A',centre:'ALK',periods:['P4','P5','P6'],needs:[['Physics',3,'T1'],['Chemistry',3,'T3'],['Maths',3,'T5']]},
+    {id:'DROP',days:'TTS',strength:55,name:'Dropper JEE',centre:'ALK',periods:['P1','P2','P3'],needs:[['Physics',3,'T2'],['Chemistry',3,'T4'],['Maths',3,'T6']]},
+    {id:'XI-N',days:'MWF',strength:45,name:'XI NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',3,'T1'],['Chemistry',3,'T11'],['Biology',3,'T7']]},
+    {id:'XII-N',days:'TTS',strength:38,name:'XII NEET',centre:'VAS',periods:['P4','P5','P6'],needs:[['Physics',3,'T2'],['Chemistry',3,'T11'],['Biology',3,'T7']]},
+    {id:'F-IX',days:'MWF',strength:28,name:'Foundation IX',centre:'MAN',periods:['P4','P5'],needs:[['Maths',3,'T6'],['Science',3,'T8']]},
+    {id:'F-X',days:'TTS',strength:32,name:'Foundation X',centre:'MAN',periods:['P4','P5','P6'],needs:[['Maths',3,'T10'],['Science',3,'T8']]},
+    {id:'XI-AN',days:'TTS',strength:30,name:'XI JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]},
+    {id:'XII-AN',days:'MWF',strength:36,name:'XII JEE Anand',centre:'AND',periods:['P4','P5','P6'],needs:[['Physics',3,'T9'],['Chemistry',3,'T9'],['Maths',3,'T10']]}
   ],
   combos:[{id:'C1',name:'XI JEE A + B · Physics',batches:['XI-JA','XI-JB'],sub:'Physics',n:1,t:'T2'}]
 };
 const SUBJ={Physics:'#3E6FB5',Chemistry:'#1E8F55',Maths:'#B26A00',Biology:'#8E44AD',Science:'#0F8B8D'};
 const subColor=s=>(typeof DATA!=='undefined'&&DATA.colors&&DATA.colors[s])||SUBJ[s]||'#5B6476';
-const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:1,travel:true,travelMode:'enforce',travelEdit:'sa',roomCap:true,longLeave:3,appr:{},peakOn:true,peakStart:'17:00',peakEnd:'20:00',publicExtra:15,wGap:3,wTwo:2,wBal:1,wSpread:1};
+const DEF_R={off:true,maxDay:true,rooms:true,window:true,perDayOn:true,perDay:2,travel:true,travelMode:'enforce',travelEdit:'sa',roomCap:true,longLeave:3,appr:{},peakOn:true,peakStart:'17:00',peakEnd:'20:00',publicExtra:15,wGap:3,wTwo:2,wBal:1,wSpread:1};
 /* demo students and parents (dummy names) */
 const DEMO_PEOPLE={
   students:[{id:'S1',name:'Aarav M.',batch:'XI-JA'},{id:'S2',name:'Diya K.',batch:'XI-JA'},{id:'S3',name:'Kabir S.',batch:'XI-JA'},{id:'S4',name:'Riya M.',batch:'F-IX'},{id:'S5',name:'Ishaan P.',batch:'F-IX'},{id:'S6',name:'Meera T.',batch:'XII-N'},{id:'S7',name:'Arjun D.',batch:'XII-N'}],
@@ -638,7 +640,7 @@ const TR={
     'Above batch average':'બેચ સરેરાશથી ઉપર','Below batch average':'બેચ સરેરાશથી નીચે','Sign out':'સાઇન આઉટ','Password':'પાસવર્ડ',
     'Ask for a backup class':'બેકઅપ વર્ગ માટે વિનંતી','Ask to leave early':'વહેલા જવાની વિનંતી','Send request':'વિનંતી મોકલો','Waiting':'બાકી',
     'Approved':'મંજૂર','Not approved':'નામંજૂર','Your requests':'તમારી વિનંતીઓ','Save':'સાચવો','View all':'બધું જુઓ','Results & analysis':'પરિણામ અને વિશ્લેષણ','Good morning':'સુપ્રભાત','Good afternoon':'શુભ બપોર','Good evening':'શુભ સાંજ',
-    'Check results':'પરિણામ તપાસો','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
+    'Check results':'પરિણામ તપાસો','Holiday':'રજા','Homework':'ગૃહકાર્ય','Topics':'વિષયો','Leave':'રજા','Privacy':'ગોપનીયતા','Marks':'ગુણ','Tests':'ટેસ્ટ','Students':'વિદ્યાર્થીઓ','Next test: syllabus':'આગામી ટેસ્ટ: અભ્યાસક્રમ','Syllabus':'અભ્યાસક્રમ'},
   hi:{'Home':'होम','My timetable':'मेरी समय-सारणी','Timetable':'समय-सारणी','Attendance':'उपस्थिति','Exams & results':'परीक्षा और परिणाम','Results':'परिणाम',
     'Homework tracker':'गृहकार्य','What was taught':'क्या पढ़ाया गया','Calendar':'कैलेंडर','Notices':'सूचनाएँ','Requests':'अनुरोध','More':'और',
     'My day':'मेरा दिन','My leave':'मेरी छुट्टी','Topics I covered':'मैंने पढ़ाए विषय','Exams & marks':'परीक्षा और अंक','Privacy & consent':'गोपनीयता और सहमति',
@@ -647,7 +649,7 @@ const TR={
     'Above batch average':'बैच औसत से ऊपर','Below batch average':'बैच औसत से नीचे','Sign out':'साइन आउट','Password':'पासवर्ड',
     'Ask for a backup class':'बैकअप कक्षा का अनुरोध','Ask to leave early':'जल्दी जाने का अनुरोध','Send request':'अनुरोध भेजें','Waiting':'बाकी',
     'Approved':'स्वीकृत','Not approved':'अस्वीकृत','Your requests':'आपके अनुरोध','Save':'सहेजें','View all':'सब देखें','Results & analysis':'परिणाम और विश्लेषण','Good morning':'सुप्रभात','Good afternoon':'शुभ दोपहर','Good evening':'शुभ संध्या',
-    'Check results':'परिणाम जाँचें','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
+    'Check results':'परिणाम जाँचें','Holiday':'छुट्टी','Homework':'गृहकार्य','Topics':'विषय','Leave':'छुट्टी','Privacy':'गोपनीयता','Marks':'अंक','Tests':'टेस्ट','Students':'विद्यार्थी','Next test: syllabus':'अगला टेस्ट: पाठ्यक्रम','Syllabus':'पाठ्यक्रम'}};
 let LANG=store.get('acLang')||'en';
 const tr=s=>(TR[LANG]&&TR[LANG][s])||s;
 function setLang(l){LANG=l;store.set('acLang',l);document.documentElement.lang=l==='gu'?'gu':l==='hi'?'hi':'en';
@@ -766,6 +768,7 @@ function model(){
     if(members.some(i=>i<0)){errs.push(`${cg.name}: unknown batch`);return;}
     if(ti==null){errs.push(`${cg.name}: unknown teacher ${cg.t}`);return;}
     const c0=B[members[0]].c;if(members.some(i=>B[i].c!==c0)){errs.push(`${cg.name}: combined batches must be at the same centre`);return;}
+    if(new Set(members.map(i=>daySetOf(B[i]))).size>1){errs.push(`${cg.name}: combined batches must meet on the same days (all Mon-Wed-Fri or all Tue-Thu-Sat)`);return;}
     const tt=DATA.teachers[ti];if(!tt.subjects.includes(cg.sub))errs.push(`${cg.name}: ${tt.name} does not teach ${cg.sub}`);
     const mem=members.map((bi,k)=>{B[bi].J.push({sub:cg.sub,n:+cg.n,t:ti,cg:cg.id,lead:k===0});return[bi,B[bi].J.length-1];});
     CG[cg.id]={...cg,members:mem,t:ti,c:c0,str:members.reduce((a,i)=>a+B[i].str,0)};});
@@ -1063,6 +1066,10 @@ function renderCard(){
       else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
         else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
     h+='</tr>';}
+  /* Sunday: no classes. It is a test day (an exam of this batch that Sunday) or a holiday (Arpit 2026-12-03) */
+  if(!DATA.days.includes('Sun')){const sun=weekDate(6),bid=kind==='b'?M.B[ix].id:null;
+    const ex=(DATA.exams||[]).filter(e=>e.date===sun&&(bid?e.batches.includes(bid):kind==='t'&&e.batches.some(b=>teacherSubs(M.T[ix].id).some(x=>x.b===b))));
+    h+=`<tr><th>Sun</th><td colspan="${M.P}" class="${ex.length?'sunTest':'sunOff'}">${ex.length?ex.map(e=>`📝 <b>${esc(e.name)}</b> · ${e.from}–${e.to}`).join('<br>'):`🌿 ${tr('Holiday')}`}</td></tr>`;}
   $('#cardView').innerHTML=h+'</table>'+(kind==='b'&&ownOf(M.B[ix].id)&&ownOf(M.B[ix].id).edit?'<p class="note" style="margin-top:6px">+ = a free period. Tap it to plan your own study, school or tuition time.</p>':'');
   document.querySelectorAll('#cardView [data-own]').forEach(td=>td.onclick=()=>planOwn(+td.dataset.own));
 }
@@ -1653,19 +1660,26 @@ function ensureData(){
   if(!LIVE)ensureLogins();DATA.staff=DATA.staff||[];if(!DATA.exams)demoExams();if(!DATA.keys)demoKeys();DATA.resp=DATA.resp||{};DATA.marks=DATA.marks||{};
   /* requests from students/parents, follow-ups on the Needs-attention list, parents' consent (added 2026-12-01) */
   DATA.reqs=DATA.reqs||[];DATA.follow=DATA.follow||{};DATA.consent=DATA.consent||{};
+  /* demo only (2026-12-03): alternate days for the demo batches saved before the rule, with the lectures that fit 3 days */
+  if(!LIVE&&!DATA.alt3){DATA.alt3=true;R.perDay=Math.max(+R.perDay||1,2);   /* 3 class days: up to 2 lectures of a subject a day */
+    DATA.batches.forEach(b=>{const d=DEMO.batches.find(x=>x.id===b.id);if(d&&d.days){b.days=d.days;b.needs=structuredClone(d.needs);}});}
 }
 
 /* ======================= batches and students ======================= */
 const CLASSES=['6','7','8','9','10','11','12','Dropper'],COURSES=['JEE','NEET','Foundation','Board','Olympiad'],RELS=['Mother','Father','Guardian'];
 const cName=id=>(DATA.centres.find(c=>c.id===id)||{}).name||id,tName=id=>(DATA.teachers.find(t=>t.id===id)||{}).name||'–',bName=id=>(DATA.batches.find(b=>b.id===id)||{}).name||id;
 const activeStudents=()=>DATA.students.filter(s=>s.status!=='left');
-/* which days a batch meets (b.days): classes are held either Mon-Wed-Fri or Tue-Thu-Sat, or every teaching day */
-const DAY_SETS={all:{n:'Every day',d:null},MWF:{n:'Mon · Wed · Fri',d:['Mon','Wed','Fri']},TTS:{n:'Tue · Thu · Sat',d:['Tue','Thu','Sat']}};
+/* which days a batch meets (b.days). Arpit 2026-12-03: classes are on ALTERNATE days only, Mon-Wed-Fri or Tue-Thu-Sat;
+   Sunday is a holiday or a test day. 'all' only means "not chosen yet" (older data): it still works, but is flagged. */
+const DAY_SETS={MWF:{n:'Mon · Wed · Fri',d:['Mon','Wed','Fri']},TTS:{n:'Tue · Thu · Sat',d:['Tue','Thu','Sat']},all:{n:'Days not chosen',d:null}};
+const DAY_CHOICES=['MWF','TTS'];
 const daySetOf=b=>DAY_SETS[b&&b.days]?b.days:'all';
 const batchDayOk=(b,day)=>{const d=DAY_SETS[daySetOf(b)].d;return!d||d.includes(day);};
-/* read "MWF", "TTS", "Mon Wed Fri", "Tue/Thu/Sat", "All" from a sheet */
-const parseDaySet=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');if(!t||t==='ALL'||t==='EVERYDAY'||t==='DAILY')return'all';
+/* read "MWF", "TTS", "Mon Wed Fri", "Tue/Thu/Sat" from a sheet; anything else (blank too) = null */
+const parseDaySet=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');
   if(t==='MWF'||t==='MONWEDFRI')return'MWF';if(t==='TTS'||t==='TTHS'||t==='TUETHUSAT'||t==='TTHSAT')return'TTS';return null;};
+/* a new batch takes the pattern its centre has fewer of, so the rooms are shared out */
+const nextDaySet=c=>{const bs=DATA.batches.filter(b=>b.centre===c);return bs.filter(b=>daySetOf(b)==='MWF').length>bs.filter(b=>daySetOf(b)==='TTS').length?'TTS':'MWF';};
 const enrolled=bid=>activeStudents().filter(s=>s.batch===bid).length;
 const allSubjects=()=>[...new Set([...Object.keys(DATA.colors||{}),...DATA.teachers.flatMap(t=>t.subjects)])];
 const okMobile=m=>/^[6-9]\d{9}$/.test(m);
@@ -1681,7 +1695,7 @@ function renderPeople(){
   const ed=canEdit();peopleView();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Days · time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
-    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${esc(DAY_SETS[daySetOf(b)].n)}<br><span class="note">${b.periods.join(' ')}</span></td>
+    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${daySetOf(b)==='all'?'<span class="tag t-warn">Days not chosen</span>':esc(DAY_SETS[daySetOf(b)].n)}<br><span class="note">${b.periods.join(' ')}</span></td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
       <td>${b.needs.map(x=>`<span class="chip" style="background:${subColor(x[0])}"></span>${esc(x[0])} ${x[1]} · ${esc(tName(x[2]))}`).join('<br>')}<br><span class="note">${tot} a week</span></td>
       <td>${ed?`<button class="btn ghost" data-be="${b.id}">Edit</button> <button class="btn ghost" data-bd="${b.id}">${BDEL===b.id?'Click again to delete':'Delete'}</button>`:''}</td></tr>`;}).join('')}</table>`;
@@ -1694,7 +1708,7 @@ function renderPeople(){
   renderBatchForm();renderStudents();
 }
 function openBatch(id){const b=id?DATA.batches.find(x=>x.id===id):null;
-  BFORM=b?{...structuredClone(b),_edit:true}:{id:'',name:'',cls:'11',course:'JEE',centre:DATA.centres[0].id,periods:['P4','P5','P6'],strength:40,needs:[['Physics',4,'']],_edit:false};
+  BFORM=b?{...structuredClone(b),_edit:true}:{id:'',name:'',cls:'11',course:'JEE',centre:DATA.centres[0].id,days:nextDaySet(DATA.centres[0].id),periods:['P4','P5','P6'],strength:40,needs:[['Physics',3,'']],_edit:false};
   renderBatchForm();$('#batchForm').scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBatchForm(){
   const f=BFORM,box=$('#batchForm');if(!f||!canEdit()){box.hidden=true;return;}box.hidden=false;
@@ -1707,7 +1721,7 @@ function renderBatchForm(){
       <label>Course <select id="bfCo">${COURSES.map(c=>`<option ${c===f.course?'selected':''}>${c}</option>`).join('')}</select></label>
       <label>Centre <select id="bfCe">${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label>Room for <input type="number" id="bfS" value="${f.strength}" min="1"> students</label></div>
-    <div class="row" style="margin-bottom:8px">Days: <span class="seg" id="bfDays" role="group" aria-label="Days">${Object.entries(DAY_SETS).map(([k,v])=>`<button type="button" data-bd2="${k}" aria-pressed="${daySetOf(f)===k}">${v.n}</button>`).join('')}</span></div>
+    <div class="row" style="margin-bottom:8px">Days: <span class="seg" id="bfDays" role="group" aria-label="Days">${DAY_CHOICES.map(k=>`<button type="button" data-bd2="${k}" aria-pressed="${daySetOf(f)===k}">${DAY_SETS[k].n}</button>`).join('')}</span><span class="note">Alternate days only. Sunday: holiday or test.</span></div>
     <div class="row" style="margin-bottom:8px">Time window: ${DATA.periods.map(p=>`<label class="pill"><input type="checkbox" data-bp="${p.n}" ${f.periods.includes(p.n)?'checked':''}> ${p.n} ${p.s}</label>`).join('')}</div>
     <table class="list"><tr><th>Subject</th><th>Lectures a week</th><th>Teacher (teaches it at this centre)</th><th></th></tr>${f.needs.map((x,i)=>{const ts=tOpts(x[0]);
       return`<tr><td><span class="chip" style="background:${subColor(x[0])}"></span><select data-ns="${i}">${allSubjects().map(s=>`<option ${s===x[0]?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="number" data-nn="${i}" value="${x[1]}" min="1" max="12"></td>
@@ -1728,6 +1742,7 @@ function renderBatchForm(){
     const name=f.name.trim();if(name.length<2)return err('Give the batch a name.');
     if(DATA.batches.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.id!==f.id))return err('Another batch already has this name.');
     if(!f.periods.length)return err('Pick at least one period for the time window.');
+    if(!DAY_CHOICES.includes(f.days))return err('Choose the days: Mon · Wed · Fri or Tue · Thu · Sat.');
     if(!f.needs.length)return err('Add at least one subject.');
     if(new Set(f.needs.map(x=>x[0])).size<f.needs.length)return err('Each subject only once; set its lectures a week instead.');
     const noT=f.needs.find(x=>!x[2]);if(noT)return err(`No teacher teaches ${noT[0]} at ${cName(f.centre)}. Add one to a teacher first (Data tab).`);
@@ -1930,18 +1945,20 @@ function scheduleTable(list,admin){const up=list.filter(e=>dayDiff(e.date)>=0);
 
 let EFORM=null,EXSEL=null,EMSG='';
 function newExamForm(e){EFORM=e?{id:e.id,name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
-  :{id:null,name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+  :{id:null,name:'',mode:'Written',date:nextSunday(),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+/* tests are on Sundays (no classes that day) */
+const nextSunday=()=>{for(let k=1;k<=7;k++){const iso=addDays(k);if(new Date(iso+'T12:00').getDay()===0)return iso;}return addDays(7);};
 function examFormHtml(){const f=EFORM,subs=[...new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])))];
   return`<div class="card"><h2>${f.id?'Edit exam':'Plan an exam'}</h2>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efName" placeholder="Exam name, e.g. Unit test 4" value="${esc(f.name)}"><label>Mode <select id="efMode">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label>
-    <label>Date <input type="date" id="efDate" value="${f.date}"></label><label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
+    <label>Date <input type="date" id="efDate" value="${f.date}"></label>${f.date&&new Date(f.date+'T12:00').getDay()!==0?'<span class="tag t-warn">Not a Sunday: classes run that day</span>':''}<label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
   <div class="note">Batches (one exam can cover several batches, also across centres)</div><div class="days" style="margin:4px 0 8px">${DATA.centres.map(c=>{const bs=DATA.batches.filter(b=>b.centre===c.id);return bs.length?`<div><b class="note">${esc(c.name)}:</b> ${bs.map(b=>`<label><input type="checkbox" data-eb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>`:'';}).join('')}</div>
   <div class="note">Subjects and maximum marks</div><div class="row" style="margin:4px 0 8px">${subs.length?subs.map(s=>{const on=f.subs[s]!=null;return`<label class="row" style="gap:4px"><input type="checkbox" data-es="${s}" ${on?'checked':''}><span class="chip" style="background:${subColor(s)}"></span>${s} <input type="number" data-em="${s}" value="${on?f.subs[s]:40}" min="1" max="300" ${on?'':'disabled'}></label>`;}).join(''):'<span class="muted">Pick batches first.</span>'}</div>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efSyl" placeholder="Syllabus, e.g. Kinematics; Mole concept; Quadratic equations" value="${esc(f.syl)}" style="flex:1"></div>
   <div class="row"><button class="btn" id="efSave">Save exam</button><button class="btn ghost" id="efCancel">Cancel</button><span class="note" id="efMsg" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
 function bindExamForm(){const f=EFORM;
   $('#efName').oninput=()=>f.name=$('#efName').value;$('#efSyl').oninput=()=>f.syl=$('#efSyl').value;$('#efMode').onchange=()=>f.mode=$('#efMode').value;
-  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
+  $('#efDate').onchange=()=>{f.date=$('#efDate').value;renderExams();};$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
   document.querySelectorAll('[data-eb]').forEach(i=>i.onchange=()=>{const id=i.dataset.eb;f.batches=i.checked?[...f.batches,id]:f.batches.filter(x=>x!==id);
     const subs=new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])));
     Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});
@@ -2973,7 +2990,7 @@ function bindNoteForm(){const f=NFORM;$('#nfT').oninput=()=>f.title=$('#nfT').va
 const WB_SHEETS={days:'Days & periods',centres:'Centres',rooms:'Rooms',travel:'Travel',teachers:'Teachers',batches:'Batches',plan:'Weekly plan',combos:'Combined classes',students:'Students'};
 const WB_HEAD={centres:['Centre ID','Centre name','City'],rooms:['Centre ID','Room name','Seats'],travel:['From centre','To centre','Normal minutes','Peak minutes'],
   teachers:['Teacher ID','Name','Mobile','Subjects','Centres','Max lectures a day','Transport','Unavailable times'],
-  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)','Days (MWF / TTS / blank = every day)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
+  batches:['Batch ID','Batch name','Class','Course','Centre ID','Periods allowed','Students (about)','Days (MWF or TTS)'],plan:['Batch ID','Subject','Lectures a week','Teacher ID'],
   combos:['ID','Name','Batch IDs','Subject','Lectures a week','Teacher ID'],
   students:['Roll number','Student name','Batch ID','Date of birth','School','Student mobile','Parent 1 name','Parent 1 relation','Parent 1 mobile','Parent 2 name','Parent 2 relation','Parent 2 mobile']};
 let IMP=null,IMPMSG='';
@@ -3035,8 +3052,8 @@ function readInstituteWorkbook(wb){const err=[],warn=[],E=(sheet,row,m)=>err.pus
     if(D.batches.some(b=>b.id===id))return E('Batches',row,`Batch ID ${id} used twice`);const c=wbTxt(v[4]).toUpperCase();if(!cen.has(c))return E('Batches',row,`centre "${v[4]}" is not on the Centres sheet`);
     const ps=wbList(v[5]).map(x=>(/^p/i.test(x)?x:'P'+x).toUpperCase()),bad=ps.filter(p=>!per.has(p));if(bad.length)E('Batches',row,`periods ${bad.join(', ')} are not on Days & periods`);
     const cls=wbTxt(v[2]),course=wbTxt(v[3]);if(cls&&!CLASSES.includes(cls))W('Batches',row,`class "${cls}" is not in the list`);
-    /* (an older template had a calculated number in this column: that means every day) */
-    const days=typeof v[7]==='number'?'all':parseDaySet(v[7]);if(days==null)E('Batches',row,`days "${wbTxt(v[7])}": write MWF, TTS, or leave it blank for every day`);
+    /* classes are on alternate days only: MWF or TTS (an older template had no Days column: column H held a number) */
+    const days=parseDaySet(v[7]);if(days==null)E('Batches',row,typeof v[7]==='number'||!wbTxt(v[7])?'Days missing: write MWF or TTS in the Days column (use the latest template)':`days "${wbTxt(v[7])}": write MWF or TTS`);
     D.batches.push({id,name:wbTxt(v[1])||id,cls:cls||'11',course:course||'JEE',centre:c,days:days||'all',periods:ps.length?ps:D.periods.map(p=>p.n),strength:Math.max(1,Math.round(wbNum(v[6])||35)),needs:[]});});
   const bat=new Map(D.batches.map(b=>[b.id,b]));
   wbRows(wb,'plan','Batch ID',4,err).forEach(({row,v})=>{const b=bat.get(wbTxt(v[0]).toUpperCase()),sub=wbTxt(v[1]),n=wbNum(v[2]),t=tch.get(wbTxt(v[3]).toUpperCase());
@@ -3114,7 +3131,7 @@ async function exportInstituteWorkbook(){const X=await loadXlsx(),wb=X.utils.boo
   add('rooms','One row per room.',DATA.centres.flatMap(c=>(c.roomList||[]).map(r=>[c.id,r.name,r.cap])));
   add('travel','Minutes between centres.',Object.entries(DATA.travel||{}).map(([k,v])=>{const [a,b]=k.split('|');return[a,b,v.n,v.p];}));
   add('teachers','One row per teacher.',DATA.teachers.map(t=>[t.id,t.name,t.mobile||'',t.subjects.join(', '),t.centres.join(', '),t.maxDay||'',t.transport==='public'?'Public':'Own',(t.off||[]).filter(k=>!((t.offWhy||{})[k]||'').includes('leave ')).join(', ')]));
-  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'',daySetOf(b)==='all'?'':daySetOf(b)]));
+  add('batches','One row per batch.',DATA.batches.map(b=>[b.id,b.name,b.cls||'',b.course||'',b.centre,(b.periods||[]).join(', '),b.strength||'',DAY_CHOICES.includes(daySetOf(b))?daySetOf(b):'']));
   add('plan','One row per batch and subject.',DATA.batches.flatMap(b=>b.needs.map(([s,n,t])=>[b.id,s,n,t])));
   add('combos','Batches that sit together for a subject.',(DATA.combos||[]).map(c=>[c.id,c.name,c.batches.join(', '),c.sub,c.n,c.t]));
   add('students','One row per student.',activeStudents().map(s=>{const ps=DATA.parents.filter(p=>p.wards.includes(s.id)),dob=s.dob?s.dob.slice(8,10)+'-'+s.dob.slice(5,7)+'-'+s.dob.slice(0,4):'';
@@ -3262,6 +3279,9 @@ function buildQueue(){const Q=[],today=addDays(0),now=nowM(),add=x=>Q.push(x);if
     return a.me.pct-c.me.pct>=20&&c.e.date>=cut?{s,a,c,d:Math.round(a.me.pct-c.me.pct)}:null;}).filter(Boolean).sort((x,y)=>y.d-x.d);
   drops.slice(0,4).forEach(({s,a,c,d})=>add({id:'dr'+s.id+c.e.id,sev:'warn',icon:'chart',title:`${s.name} dropped ${d} points`,sub:`${bName(s.batch)} · ${a.e.name} ${Math.round(a.me.pct)}% → ${c.e.name} ${Math.round(c.me.pct)}%`,acts:[['Profile','stu:'+s.id],['Talked to them','done:Follow-up noted']]}));
   if(drops.length>4)add({id:'drs'+drops.slice(4).map(x=>x.s.id).join(''),sev:'warn',icon:'chart',title:`${drops.length-4} more student(s) dropped 20+ points in their latest test`,sub:drops.slice(4,9).map(x=>`${x.s.name} −${x.d}`).join(' · ')+(drops.length>9?' …':''),acts:[['Review','list:'+drops.slice(4).map(x=>x.s.id).join(',')]]});
+  /* 5b. batches without their alternate days (MWF or TTS) */
+  const nod=DATA.batches.filter(b=>daySetOf(b)==='all'&&(!aqCentre()||b.centre===aqCentre()));
+  if(nod.length)add({id:'days'+nod.map(b=>b.id).join(''),sev:'warn',icon:'cal',noDone:true,title:`${nod.length} batch(es) have no days chosen: Mon-Wed-Fri or Tue-Thu-Sat`,sub:nod.slice(0,5).map(b=>b.name).join(' · ')+(nod.length>5?' …':''),acts:[['Choose','#people']]});
   /* 6. requests */
   const rq=(DATA.reqs||[]).filter(r=>r.status==='pending'&&reqInScope(r));if(rq.length)add({id:'rq',sev:'',icon:'inbox',noDone:true,title:`${rq.length} request(s) waiting`,sub:rq.slice(0,3).map(r=>`${stuName(r.sid)}: ${reqTitle(r)}`).join(' · '),acts:[['Review','#req']]});
   /* 7. marks missing */
