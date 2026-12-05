@@ -454,7 +454,7 @@ body.out header,body.out main,body.out nav{display:none}
 <!-- ======================= LEAVE ======================= -->
 <section id="tab-leave" hidden>
   <div class="cols">
-    <div class="card"><h2>Request leave</h2><div id="leaveForm"></div></div>
+    <div class="card" id="leaveFormCard"><h2>Request leave</h2><div id="leaveForm"></div></div>
     <div class="card"><h2>Reasons, notice and who approves</h2><div id="leaveReasons"></div></div>
   </div>
   <div class="card"><h2 id="leaveListTitle">Leave requests</h2><div class="tw" id="leaveList"></div></div>
@@ -1345,8 +1345,12 @@ let LFORM=null;
 const newLeave=()=>({t:'T1',reason:'planned',dFrom:addDays(1),dTo:addDays(1),from:DATA.periods[0].n,to:DATA.periods.at(-1).n,note:''});
 function renderLeave(){
   const me=myT();LFORM=LFORM&&LFORM.dFrom?LFORM:newLeave();if(me)LFORM.t=me;
+  /* Arpit 2026-12-05: Super Admin and Centre Admins only approve or reject; only teachers ask for leave */
+  $('#leaveFormCard').hidden=!me;if(me)renderLeaveForm(me);
+  renderLeaveList(me);}
+function renderLeaveForm(me){
   const per=DATA.periods.map(p=>`<option value="${p.n}">${p.n} ${p.s}</option>`).join(''),aff=affectedOf(LFORM),ap=apprOf(LFORM.reason);
-  $('#leaveForm').innerHTML=(canEdit()?`<p class="note">As an admin you can record leave for any teacher; teachers use the same form from their own login.</p>`:'')+`
+  $('#leaveForm').innerHTML=`
     <div class="row" style="margin-bottom:8px">${me?`<b>${esc(roleName())}</b>`:`<label>Teacher <select id="lfT">${DATA.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>`}
       <label>Reason <select id="lfR">${REASONS.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></label></div>
     <div class="row" style="margin-bottom:8px"><label>From <input type="date" id="lfD1" value="${LFORM.dFrom}"></label><label>to <input type="date" id="lfD2" value="${LFORM.dTo}"></label>
@@ -1366,7 +1370,8 @@ function renderLeave(){
     if(LFORM.reason==='other'&&LFORM.note.trim().length<3){$('#lfMsg').textContent='Write a note for "Other".';return;}
     const lv={...LFORM,days:[...new Set(ds.map(d=>DATA.days[wdOf(d)]))],id:'L'+Date.now().toString(36).toUpperCase(),status:'pending',created:nowStr(),atIso:new Date().toISOString(),from0:roleName()};
     DATA.leaves.unshift(lv);LFORM={...LFORM,note:''};
-    if(apprOf(lv.reason)==='auto')approveLeave(lv.id,true);else{save();renderLeave();$('#msg').textContent=`Leave sent for approval.`;}};
+    if(apprOf(lv.reason)==='auto')approveLeave(lv.id,true);else{save();renderLeave();$('#msg').textContent=`Leave sent for approval.`;}};}
+function renderLeaveList(me){
   $('#leaveReasons').innerHTML=`<table class="list"><tr><th>Reason</th><th>Notice</th><th>Approved by</th></tr>${REASONS.map(r=>`<tr><td>${r.name}</td><td>${r.notice}</td><td>${apprLabel(apprOf(r.id))}</td></tr>`).join('')}<tr><td colspan="3" class="note">Leave longer than ${+R.longLeave||3} teaching days needs the Super Admin. The Super Admin can change who approves each reason in Settings → Choices. Students and parents see only the changed lectures, never the reason.</td></tr></table>`;
   const list=DATA.leaves.filter(lv=>!me||lv.t===me),tag={pending:'t-warn',approved:'t-ok',rejected:'t-bad'};
   $('#leaveListTitle').textContent=me?'My leave requests':`Leave requests (${list.filter(l=>l.status==='pending'||(l.status==='approved'&&l.applied===false)).length} to act on)`;
