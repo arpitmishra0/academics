@@ -1,6 +1,7 @@
 """Load test, step 1: a 5,000-student institute workbook for the LOCAL test server only (never the real Supabase).
 
 4 centres x 25 batches = 100 batches of 45-55 students (about 5,000), full-day periods P1-P6, 12 rooms per centre,
+alternate days (Mon-Wed-Fri or Tue-Thu-Sat, 3 lectures a subject a week; Sunday holiday or test),
 teachers sized so no teacher has more than 6 batches (24 lectures a week). All names, dates and mobiles are made up.
 
     python backend/localtest/make_load_test.py        -> backend/localtest/loadtest_5000.xlsx
@@ -14,11 +15,11 @@ PERIODS = [("P1", "07:00", "08:30"), ("P2", "08:40", "10:10"), ("P3", "10:20", "
            ("P4", "15:00", "16:30"), ("P5", "16:45", "18:15"), ("P6", "18:25", "19:55")]
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 CENTRES = [("ALK", "Alkapuri", "Vadodara"), ("VAS", "Vasna", "Vadodara"), ("MAN", "Manjalpur", "Vadodara"), ("AND", "Anand", "Anand")]
-KINDS = [("11J", "XI JEE", "11", "JEE", [("Physics", 4, "PJ"), ("Chemistry", 4, "CJ"), ("Maths", 4, "M")]),
-         ("12J", "XII JEE", "12", "JEE", [("Physics", 4, "PJ"), ("Chemistry", 4, "CJ"), ("Maths", 4, "M")]),
-         ("11N", "XI NEET", "11", "NEET", [("Physics", 4, "PN"), ("Chemistry", 4, "CN"), ("Biology", 4, "B")]),
-         ("12N", "XII NEET", "12", "NEET", [("Physics", 4, "PN"), ("Chemistry", 4, "CN"), ("Biology", 4, "B")]),
-         ("10F", "X Foundation", "10", "Foundation", [("Maths", 4, "M"), ("Science", 4, "B")])]
+KINDS = [("11J", "XI JEE", "11", "JEE", [("Physics", 3, "PJ"), ("Chemistry", 3, "CJ"), ("Maths", 3, "M")]),
+         ("12J", "XII JEE", "12", "JEE", [("Physics", 3, "PJ"), ("Chemistry", 3, "CJ"), ("Maths", 3, "M")]),
+         ("11N", "XI NEET", "11", "NEET", [("Physics", 3, "PN"), ("Chemistry", 3, "CN"), ("Biology", 3, "B")]),
+         ("12N", "XII NEET", "12", "NEET", [("Physics", 3, "PN"), ("Chemistry", 3, "CN"), ("Biology", 3, "B")]),
+         ("10F", "X Foundation", "10", "Foundation", [("Maths", 3, "M"), ("Science", 3, "B")])]
 ROLES = {"PJ": "Physics", "PN": "Physics", "CJ": "Chemistry", "CN": "Chemistry", "M": "Maths", "B": "Biology, Science"}
 PER_CENTRE, MAX_BATCHES = 25, 6
 NAMES_M = "Aarav Vivaan Aditya Arjun Reyansh Krish Ishaan Shaurya Atharv Kabir Dhruv Rudra Vihaan Ayaan Harsh Parth Yash Om Dev Neel".split()
@@ -49,7 +50,7 @@ for c, cname, _ in CENTRES:
     for k in range(PER_CENTRE):
         suf, name, cls, course, needs = KINDS[k % len(KINDS)]
         bid = f"{c}-{suf}{k // len(KINDS) + 1}"
-        batches.append([bid, f"{name} {k // len(KINDS) + 1} {cname}", cls, course, c, "P1, P2, P3, P4, P5, P6", 0]); mine.append((bid, needs))
+        batches.append([bid, f"{name} {k // len(KINDS) + 1} {cname}", cls, course, c, "P1, P2, P3, P4, P5, P6", 0, "MWF" if k % 2 == 0 else "TTS"]); mine.append((bid, needs))
     for role, subs in ROLES.items():
         users = [(bid, s, n) for bid, needs in mine for s, n, r in needs if r == role]
         bids = list(dict.fromkeys(u[0] for u in users))
@@ -69,7 +70,7 @@ for b in batches:
         y = BIRTH[b[2]]
         students.append(["", f"{first} {last}", b[0], f"{rnd.randint(1, 28):02d}-{rnd.randint(1, 12):02d}-{y}", "Test School", "",
                          f"Parent of {first}", "Mother" if girl else "Father", f"96{mob:08d}", "", "", ""])
-add(wb, "Batches", ["Batch ID", "Batch name", "Class", "Course", "Centre ID", "Periods allowed", "Students (about)"], batches)
+add(wb, "Batches", ["Batch ID", "Batch name", "Class", "Course", "Centre ID", "Periods allowed", "Students (about)", "Days (MWF or TTS)"], batches)
 add(wb, "Weekly plan", ["Batch ID", "Subject", "Lectures a week", "Teacher ID"], plan)
 add(wb, "Combined classes", ["ID", "Name", "Batch IDs", "Subject", "Lectures a week", "Teacher ID"], [])
 add(wb, "Students", ["Roll number", "Student name", "Batch ID", "Date of birth", "School", "Student mobile", "Parent 1 name",

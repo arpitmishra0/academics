@@ -9,7 +9,7 @@ signed-in person (role "authenticated" + request.jwt.claim.sub), so the same sec
   - Functions: /rest/v1/rpc/<name>
 Standard Python only. The keys below are fixed local test values, not real secrets.
 """
-import base64, hashlib, hmac, json, os, re, subprocess, sys, time, uuid
+import base64, csv, hashlib, hmac, json, os, re, subprocess, sys, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qsl
 
@@ -127,7 +127,7 @@ def where_clause(params, alias="tt"):
             op, val = v.split(".", 1)
             parts.append(f"{col} {({'gte': '>=', 'lte': '<=', 'gt': '>', 'lt': '<'})[op]} {lit(val)}")
         elif v.startswith("in.(") and v.endswith(")"):
-            vals = [x.strip().strip('"') for x in v[4:-1].split(",") if x.strip()]
+            vals = [x.strip() for x in next(csv.reader([v[4:-1]], skipinitialspace=True), []) if x.strip()]
             parts.append(f"{col} in ({','.join(lit(x) for x in vals)})" if vals else "false")
         else:
             raise ApiError(400, f"filter {k}={v} is not supported by the local server", "PGRST100")
