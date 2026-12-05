@@ -2325,6 +2325,7 @@ const LV_TABLES=[['settings','key'],['centres','id'],['teachers','id'],['teacher
   ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id']];
 const LV_NEW=['requests','followups','consents'];   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
 const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily'],student:['hw_plans','requests'],parent:['requests','consents']};   /* admins: everything except the students' own trackers and parents' consent */
+const LV_FK={student_id:'students',parent_id:'parents',exam_id:'exams'},LV_FK_T=Object.values(LV_FK);   /* "on delete cascade" in the schema */
 const strip=(o,keys)=>{const c={...o};keys.forEach(k=>delete c[k]);return c;};
 const pkOf=(r,pk)=>pk.split(',').map(c=>r[c]).join('\u0001');
 const matchOf=(k,pk)=>{const cols=pk.split(','),v=k.split('\u0001');return Object.fromEntries(cols.map((c,i)=>[c,v[i]]));};
@@ -2379,7 +2380,7 @@ function syncNote(m,bad){const n=$('#syncNote');if(n){n.textContent=m;n.style.co
 function liveSave(){if(!SB||!ME||!SNAP.settings)return;DIRTY=true;clearTimeout(SAVE_T);SAVE_T=setTimeout(flushSave,500);syncNote('Saving…');}
 async function flushSave(){
   if(SAVING){SAVE_T=setTimeout(flushSave,300);return;}SAVING=true;DIRTY=false;
-  const rows=toRows(),allow=LV_WRITE[ME.role],admin=ME.role==='sa'||ME.role==='ca',errs=[];
+  const rows=toRows(),allow=LV_WRITE[ME.role],admin=ME.role==='sa'||ME.role==='ca',errs=[],gone={};
   for(const [t,pk] of LV_TABLES){const cur=new Map(rows[t].map(r=>[pkOf(r,pk),JSON.stringify(r)])),old=SNAP[t]||new Map();
     if((allow&&!allow.includes(t))||(admin&&t==='hw_plans')){SNAP[t]=cur;continue;}   /* not this person's to write */
     const ins=[],upd=[],del=[];
@@ -2388,13 +2389,26 @@ async function flushSave(){
     if(!ins.length&&!upd.length&&!del.length)continue;
     try{
       for(let i=0;i<ins.length;i+=500){const {error}=await SB.from(t).insert(ins.slice(i,i+500));if(error)throw error;}
-      for(const [k,r] of upd){const {data,error}=await SB.from(t).update(r).match(matchOf(k,pk)).select(pk);if(error)throw error;if(!data.length)throw new Error('not allowed to change '+k.split('\u0001').join(' / '));}
-      for(const k of del){const {error}=await SB.from(t).delete().match(matchOf(k,pk));if(error)throw error;}
+      if(admin&&upd.length>20){   /* many changes (an import, a new term): 500 rows a request; admins may insert as well as update */
+        for(let i=0;i<upd.length;i+=500){const part=upd.slice(i,i+500).map(x=>x[1]),{data,error}=await SB.from(t).upsert(part,{onConflict:pk}).select(pk);
+          if(error)throw error;if(data.length<part.length)throw new Error('not allowed to change some '+t);}}
+      else for(const [k,r] of upd){const {data,error}=await SB.from(t).update(r).match(matchOf(k,pk)).select(pk);if(error)throw error;if(!data.length)throw new Error('not allowed to change '+k.split('\u0001').join(' / '));}
+      /* rows of a student, parent or exam removed just above are already gone (the server deletes them with it) */
+      const left=del.filter(k=>{const m=matchOf(k,pk);return!Object.entries(LV_FK).some(([c,ft])=>m[c]!=null&&gone[ft]&&gone[ft].has(m[c]));});
+      await delRows(t,pk,left);if(LV_FK_T.includes(t))gone[t]=new Set(del);
       SNAP[t]=cur;}
     catch(e){errs.push(`${t}: ${e.message||e}`);}}
   SAVING=false;
   if(errs.length){syncNote('Not saved: '+errs[0],true);console.warn('save errors',errs);}else if(!DIRTY)syncNote('Saved');
   return errs;}
+/* deletes in groups: rows that share every key column but one go in one request, up to 100 at a time; for a two- or
+   three-column key the column that gives the fewest requests is chosen (an import used to send 5,000 separate requests) */
+async function delRows(t,pk,keys){if(!keys.length)return;const cols=pk.split(','),rows=keys.map(k=>k.split('\u0001'));let best=null;
+  cols.forEach((c,j)=>{const groups=new Map();rows.forEach(v=>{const g=v.filter((_,i)=>i!==j).join('\u0001');if(!groups.has(g))groups.set(g,[]);groups.get(g).push(v[j]);});
+    if(!best||groups.size<best.groups.size)best={j,groups};});
+  const j=best.j,rest=cols.filter((_,i)=>i!==j);
+  for(const [g,vals] of best.groups){const head=rest.length?Object.fromEntries(rest.map((c,i)=>[c,g.split('\u0001')[i]])):null;
+    for(let i=0;i<vals.length;i+=100){let q=SB.from(t).delete();if(head)q=q.match(head);const {error}=await q.in(cols[j],vals.slice(i,i+100));if(error)throw error;}}}
 async function flushNow(){clearTimeout(SAVE_T);while(SAVING)await new Promise(r=>setTimeout(r,100));return flushSave();}
 addEventListener('beforeunload',e=>{if(LIVE&&(DIRTY||SAVING)){e.preventDefault();e.returnValue='';}});
 /* f(query) adds a filter, e.g. q=>q.gte('day', '2026-11-01') */
