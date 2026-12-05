@@ -22,10 +22,10 @@ select d.day || '|' || w.batch || '|' || w.pn, d.day, w.batch, w.subject,
          'late', coalesce((select jsonb_agg(s.id) from public.students s where s.batch = w.batch and random() < 0.03), '[]'::jsonb), 'na', '[]'::jsonb)
 from days d join wk w on w.dow = d.dow;
 
--- tests: every 9 days, one per course, for all batches of that course
+-- tests: on Sundays (classes run Mon-Sat on alternate days), one per course, the last 12 Sundays
 insert into public.exams (id, batches, published, data)
 select 'LT' || c.course || n, (select array_agg(b.id) from public.batches b where b.data ->> 'course' = c.course), true,
-       jsonb_build_object('name', c.course || ' test ' || n, 'mode', 'Written', 'date', (current_date - 112 + n * 9)::text, 'from', '10:00', 'to', '13:00',
+       jsonb_build_object('name', c.course || ' test ' || n, 'mode', 'Written', 'date', (date_trunc('week', current_date)::date - 1 - (12 - n) * 7)::text, 'from', '10:00', 'to', '13:00',
                           'subjects', c.subjects, 'syl', 'Load test syllabus', 'published', true)
 from (values ('JEE', '[["Physics",40],["Chemistry",40],["Maths",40]]'::jsonb), ('NEET', '[["Physics",60],["Chemistry",60],["Biology",60]]'::jsonb),
              ('Foundation', '[["Maths",50],["Science",50]]'::jsonb)) c(course, subjects), generate_series(1, 12) n;

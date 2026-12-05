@@ -45,6 +45,13 @@ Result on 2 Dec 2026 (5,012 students, 17,920 lectures of attendance, 168,432 mar
 teacher 43 KB, Super Admin 653 KB per open (compressed); every screen under 0.35 s; marks read in 0.02 s
 (was 187 s before the security rules were rewritten in their fast form).
 
+Re-run on 5 Dec 2026 with alternate days (MWF / TTS, 840 lectures a week, tests on Sundays; 13,440 lectures of
+attendance, 168,432 marks): student 12 KB, parent 10 KB, teacher 45 KB, Centre Admin 220 KB, Super Admin 669 KB per
+open; every screen under 0.2 s; slowest database read 0.06 s; about 3.1 GB a month for 5,000 learners.
+Fixed: saving an import deleted old rows one request at a time (5,012 students = about 30 minutes); it now deletes
+100 per request, skips rows the server removes with their student/parent/exam, and saves big edits 500 rows a request
+(import save now 27 s).
+
 ## Stop / wipe
 - `Ctrl+C` in the server window, then `backend\localtest\stop_local.ps1` (stops the database, keeps the data).
 - `backend\localtest\reset_local.ps1` wipes the local test data. The next start begins empty.
