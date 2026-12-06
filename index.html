@@ -410,7 +410,7 @@ body.out header,body.out main,body.out nav{display:none}
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Students</h2>
-      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button></div></div>
+      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button><button class="btn ghost" id="stTest" title="Development only: add or remove 5,000 dummy students">Test data</button></div></div>
     <div id="studentForm"></div>
     <div class="tw" id="studentList"></div>
   </div>
@@ -1598,7 +1598,7 @@ function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderDa
 
 function renderPeople(){
   const ed=canEdit();
-  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;
+  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test)?'Remove test data':'Test data';
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
@@ -1749,6 +1749,44 @@ function renderStudentForm(){
 $('#bNew').onclick=()=>openBatch(null);
 $('#stNew').onclick=()=>openStudent(null);
 $('#stBulk').onclick=()=>{const fb=$('#stBatch').value;SFORM={_mode:'bulk',batch:DATA.batches.some(b=>b.id===fb)?fb:DATA.batches[0].id,text:'',msg:''};renderStudentForm();};
+/* ======================= test data (development only): 5,000 dummy students, teachers, parents, batches and marks =======================
+   Admins: People › Students › "Test data". Every record made here has test:true and an id starting "TST-", so "Remove" takes back exactly these. */
+function testDataMake(){const has=DATA.students.some(s=>s.test);if(has){toast('Test data is already loaded.');return;}
+  let seed=42;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const FN=['Aarav','Vivaan','Aditya','Vihaan','Arjun','Sai','Reyansh','Krishna','Ishaan','Shaurya','Atharv','Kabir','Ayaan','Dhruv','Rudra','Om','Parth','Yash','Harsh','Dev','Ananya','Diya','Saanvi','Aadhya','Kiara','Myra','Pari','Riya','Isha','Meera','Navya','Avni','Khushi','Tanvi','Nisha','Pooja','Sneha','Kavya','Jiya','Prisha'],
+    LN=['Patel','Shah','Mehta','Desai','Joshi','Trivedi','Pandya','Bhatt','Vyas','Rao','Iyer','Sharma','Verma','Gupta','Mishra','Singh','Parmar','Chauhan','Solanki','Modi','Dave','Thakkar','Kapadia','Nair','Pillai'],
+    SCH=['Navrachana School','Delhi Public School','Kendriya Vidyalaya','Bright Day School','Tree House High','Ambe Vidyalaya','St. Xavier\'s','New Era School'];
+  const NS=5000,C=[['TST-C1','Test Centre North','Vadodara'],['TST-C2','Test Centre South','Vadodara'],['TST-C3','Test Centre East','Vadodara'],['TST-C4','Test Centre Anand','Anand']];
+  C.forEach(([id,name,city])=>DATA.centres.push({id,name,city,rooms:4,roomList:[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>({name:'Room '+n,cap:60})),test:true}));
+  const SUBS=['Physics','Chemistry','Maths','Biology'],T=[];let tn=0,mob=9000000000;
+  SUBS.forEach(sub=>{for(let i=0;i<(sub==='Biology'?8:17);i++){tn++;const t={id:'TST-T'+tn,name:pick(['Dr. ','Mr. ','Ms. ',''])+pick(FN).charAt(0)+'. '+pick(LN),mobile:String(mob++),subjects:[sub],
+    centres:[C[i%4][0],C[(i+1)%4][0]],maxDay:ri(3,5),transport:'own',off:[],offWhy:{},test:true};T.push(t);DATA.teachers.push(t);}});
+  const tOf=(sub,i)=>{const L=T.filter(t=>t.subjects[0]===sub);return L[i%L.length].id;};
+  const BT=[['XI JEE','11','JEE',['Physics','Chemistry','Maths']],['XII JEE','12','JEE',['Physics','Chemistry','Maths']],['XI NEET','11','NEET',['Physics','Chemistry','Biology']],['XII NEET','12','NEET',['Physics','Chemistry','Biology']],['Dropper JEE','13','JEE',['Physics','Chemistry','Maths']]],B=[];let bn=0;
+  C.forEach(([cid,cname],ci)=>{for(let j=0;j<25;j++){const [nm,cls,course,subs]=BT[j%5],k=j%5;bn++;const b={id:'TST-B'+bn,name:`${nm} ${['N','S','E','AN'][ci]}-${String.fromCharCode(65+Math.floor(j/5))}`,cls,course,centre:cid,
+    periods:k===4?['P1','P2','P3']:['P4','P5','P6'],strength:50,needs:subs.map(s=>[s,4,tOf(s,bn)]),test:true};B.push(b);DATA.batches.push(b);}});
+  const S=[];for(let i=1;i<=NS;i++){const b=B[(i-1)%B.length],ln=pick(LN),g=rnd()<.5?'Male':'Female',fn=g==='Male'?pick(FN.slice(0,20)):pick(FN.slice(20)),
+      yr=b.cls==='11'?2010:b.cls==='12'?2009:2008,s={id:'TST-S'+i,name:fn+' '+ln,roll:'TST26-'+String(i).padStart(4,'0'),batch:b.id,gender:g,
+      dob:`${yr}-${String(ri(1,12)).padStart(2,'0')}-${String(ri(1,28)).padStart(2,'0')}`,school:pick(SCH),phone:String(mob++),status:rnd()<.03?'left':'active',joined:nowStr(),test:true};
+    S.push(s);DATA.students.push(s);
+    /* one in ten shares a parent with the previous student (siblings) */
+    const prev=DATA.parents[DATA.parents.length-1];if(i>1&&rnd()<.1&&prev&&prev.test)prev.wards.push(s.id);
+    else DATA.parents.push({id:'TST-G'+i,name:(rnd()<.5?'Mr. ':'Mrs. ')+pick(FN)+' '+ln,rel:rnd()<.5?'Father':'Mother',mobile:String(mob++),wards:[s.id],test:true});}
+  /* three past tests per batch type with marks for every active student, within the last 40 days so the admin screens load them */
+  DATA.exams=DATA.exams||[];DATA.marks=DATA.marks||{};
+  [[-35,'Unit Test 1'],[-21,'Unit Test 2'],[-7,'Monthly Test']].forEach(([d,nm],k)=>[['JEE',['Physics','Chemistry','Maths']],['NEET',['Physics','Chemistry','Biology']]].forEach(([course,subs],j)=>{
+    const id=`TST-E${k*2+j+1}`,bs=B.filter(b=>b.course===course).map(b=>b.id),e={id,name:`${nm} (${course})`,mode:'offline',date:addDays(d),from:'09:00',to:'12:00',batches:bs,subjects:subs.map(s=>[s,100]),syl:'Test syllabus',published:true,test:true};
+    DATA.exams.push(e);const M=DATA.marks[id]={};
+    S.filter(s=>bs.includes(s.batch)&&s.status==='active').forEach(s=>{const lvl=.35+((+s.id.slice(5))%7)/12;M[s.id]={};subs.forEach(sub=>{M[s.id][sub]=rnd()<.04?'AB':Math.max(0,Math.min(100,Math.round(100*(lvl+(rnd()-.5)*.3))));});});}));
+  save();return true;}
+function testDataRemove(){const t=x=>x&&(x.test||String(x.id||'').startsWith('TST-'));
+  ['centres','teachers','batches','students','parents','exams'].forEach(k=>DATA[k]=(DATA[k]||[]).filter(x=>!t(x)));
+  Object.keys(DATA.marks||{}).forEach(k=>{if(k.startsWith('TST-'))delete DATA.marks[k];});
+  (DATA.parents||[]).forEach(p=>p.wards=(p.wards||[]).filter(w=>!w.startsWith('TST-')));save();}
+$('#stTest').onclick=()=>{const has=DATA.students.some(s=>s.test);
+  if(has){if(!confirm('Remove ALL test data (5,000 test students, their parents, test teachers, batches, centres and test marks)? Real data is not touched.'))return;testDataRemove();}
+  else{if(!confirm('Add test data: 5,000 students, about 4,500 parents, 59 teachers, 100 batches in 4 test centres, and 6 tests with marks? Saving takes a minute or two; keep the page open until it says Saved.'+(LIVE?' It is saved on the server; remove it later with this same button.':'')))return;testDataMake();}
+  renderRoles();renderPeople();$('#stTest').textContent=DATA.students.some(s=>s.test)?'Remove test data':'Test data';};
 $('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
 
 /* ======================= who sees what: tabs per role ======================= */
