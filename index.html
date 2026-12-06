@@ -270,6 +270,12 @@ body.out header,body.out main,body.out nav{display:none}
 @media (max-width:700px){main{padding:14px 12px}}
 .att{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:8px}.att button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink);min-height:54px}.att button .st{grid-row:span 2}.att button small{display:block;color:var(--muted);font-size:11px}.att button.abs{border-color:var(--text)}.att button.abs b{font-weight:750}.att button.late{border-color:var(--warning);border-style:dashed}.att button.na{opacity:.7}.att button:disabled{cursor:default;opacity:.85}
 .ntc{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ntc>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.ntc>div.new{border-left:4px solid var(--brand-red);background:var(--surface-2)}.ntc>div>b{margin-right:8px}
+/* phones: a wide table scrolls inside its own box (left-right), the page itself never slides sideways */
+.twAuto{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.stat{gap:8px}.stat>*{min-width:0}.stat select{flex:0 1 auto;width:auto}
+.row>.btn{max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px}
+select,input,textarea{max-width:100%}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 </style>
 </head>
 <body>
@@ -3404,6 +3410,11 @@ if(SESSION)renderWho();else showLogin();
 </script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+/* phones: every table that is not already in a scrolling box gets one, also tables drawn later (watched) */
+(()=>{const scrolls=e=>{for(;e&&e.tagName!=='MAIN'&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o!=='visible')return true;}return false;};
+  const wrap=()=>{document.querySelectorAll('main table').forEach(t=>{const p=t.parentElement;if(!p||scrolls(p))return;const w=document.createElement('div');w.className='twAuto';p.insertBefore(w,t);w.appendChild(t);});};
+  let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;wrap();});};
+  const m=document.querySelector('main');if(m){new MutationObserver(later).observe(m,{childList:true,subtree:true});later();}})();
 </script>
 </body>
 </html>
