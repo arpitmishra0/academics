@@ -220,7 +220,11 @@ p.helptext{background:var(--surface-2);border-radius:10px;padding:10px 12px;font
 .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .log{font:12px/1.6 "JetBrains Mono",Consolas,monospace;max-height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px 10px}
-.card-tt{width:100%;font-size:13px}
+.card-tt{width:100%;font-size:13px;table-layout:fixed}
+.card-tt col.dcol{width:46px}
+.card-tt td{overflow-wrap:break-word;hyphens:auto}
+.card-tt .tm{font-weight:400}
+@media (max-width:600px){.card-tt{font-size:11.5px}.card-tt th,.card-tt td{padding:4px 3px}.card-tt col.dcol{width:36px}.card-tt .tm{font-size:10px;display:block;line-height:1.2}.card-tt .tt-topic{font-size:10px}.card-tt.many{font-size:10px}.card-tt.many th,.card-tt.many td{padding:3px 2px}.card-tt.many .tm{font-size:9px}}
 .card-tt th,.card-tt td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
 .card-tt th{background:var(--chip);color:var(--muted)}
 .card-tt td.les{color:#fff}
@@ -1012,16 +1016,23 @@ function renderCard(){
   if(!SOL||!SOL.ok){$('#cardView').innerHTML='';return;}
   const {M,st}=SOL,sel=$('#cardSel').value||'b0',[kind,ix]=[sel[0],+sel.slice(1)];
   const topic=(b,s,J)=>{const tp=DATA.topics[`${M.B[b].id}|${M.key(s)}|${jKey(J)}`];return tp?`<span class="tt-topic">Topic: ${esc(tp.ch)} – ${esc(tp.topic)}</span>`:'';};
-  let h=`<table class="card-tt"><tr><th></th>${DATA.periods.map(p=>`<th>${p.n}<br><span style="font-weight:400">${p.s}–${p.e}</span></th>`).join('')}</tr>`;
+  /* only the periods from the week's first lecture to its last (P4–P6 for an evening batch), so the card fits a phone; "Show all periods" for the rest */
+  const used=p=>{for(let d=0;d<M.D;d++){const s=d*M.P+p;if(kind==='b'?lessonAt(M,st,ix,s):st.tBusy[ix*M.S+s]>=0)return true;}return false;};
+  let p0=0,p1=M.P-1;if(!CARD_ALL){while(p0<M.P&&!used(p0))p0++;while(p1>p0&&!used(p1))p1--;if(p0>=M.P){p0=0;p1=M.P-1;}}
+  const trimmed=p0>0||p1<M.P-1||CARD_ALL,PS=DATA.periods.slice(p0,p1+1);
+  let h=(trimmed?`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="note">${CARD_ALL?'All periods':`Classes from <b>${DATA.periods[p0].s}</b> to <b>${DATA.periods[p1].e}</b> (${DATA.periods[p0].n}–${DATA.periods[p1].n})`}</span><button class="btn ghost sm" id="cardAll">${CARD_ALL?'Only my class times':'Show all periods'}</button></div>`:'')+
+    `<table class="card-tt${PS.length>=5?' many':''}" lang="en"><colgroup><col class="dcol">${PS.map(()=>'<col>').join('')}</colgroup><tr><th></th>${PS.map(p=>`<th>${p.n}<br><span class="tm">${p.s}–${p.e}</span></th>`).join('')}</tr>`;
   for(let d=0;d<M.D;d++){h+=`<tr><th>${DATA.days[d]}</th>`;
-    for(let p=0;p<M.P;p++){const s=d*M.P+p;
+    for(let p=p0;p<=p1;p++){const s=d*M.P+p;
       const room=(b)=>{const r=roomOf(M,st,b,s);return r?` · ${esc(r.name)}`:'';},comb=J=>J.cg?`<br><span class="tt-topic">Combined: ${esc(M.CG[J.cg].name)}</span>`:'';
       if(kind==='b'){const J=lessonAt(M,st,ix,s);h+=J?`<td class="les" style="background:${subColor(J.sub)}"><b>${J.sub}</b><br>${esc(M.T[J.t].name)}${room(ix)}${comb(J)}${topic(ix,s,J)}</td>`:`<td style="${M.B[ix].allowed[s]?'':'background:var(--na)'}"></td>`;}
       else{const b=st.tBusy[ix*M.S+s];if(b>=0){const J=M.B[b].J[st.grid[b*M.S+s]];h+=`<td class="les" style="background:${subColor(J.sub)}"><b>${J.cg?esc(M.CG[J.cg].name):esc(M.B[b].name)}</b><br>${J.sub} · ${esc(M.C[M.B[b].c].name)}${room(b)}${topic(b,s,J)}</td>`;}
         else{const k=M.key(s),off=M.T[ix].offS.has(k),why=(M.T[ix].offWhy||{})[k]||'Unavailable';h+=`<td style="${off?'background:var(--off)':''}">${off?`<span class="note">${esc(why.split(' · ')[0])}</span>`:''}</td>`;}}}
     h+='</tr>';}
   $('#cardView').innerHTML=h+'</table>';
+  if($('#cardAll'))$('#cardAll').onclick=()=>{CARD_ALL=!CARD_ALL;renderCard();};
 }
+let CARD_ALL=false;
 function renderSide(note){
   if(!SOL){$('#checks').innerHTML='<p class="muted">Not generated yet.</p>';$('#stats').innerHTML='';$('#log').innerHTML='';return;}
   if(!SOL.ok){$('#checks').innerHTML=`<p><span class="tag t-bad">No timetable</span></p><p>${esc(SOL.why)}</p>${SOL.list.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join('')}`;$('#stats').innerHTML='';$('#log').innerHTML='';return;}
