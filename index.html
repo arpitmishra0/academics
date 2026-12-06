@@ -295,6 +295,7 @@ body.out header,body.out main,body.out nav{display:none}
 <!-- ======================= DATA: the institute workbook (Excel) import ======================= -->
 <!-- the data summary, "can it work?" checks and the JSON editor are on the Timetable maker tab (dev_view.html) -->
 <section id="tab-data" hidden>
+  <div class="card" id="addCard" hidden style="margin-bottom:16px"></div>
   <div class="card" id="impCard" hidden></div>
 </section>
 
@@ -1798,7 +1799,7 @@ const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics
 const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
-function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&((t!=='ttdev'&&t!=='data')||ROLE==='sa'));}
+function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&(t!=='ttdev'||ROLE==='sa'));}
 let WARD=null;
 function myWards(){const s=myStudent(),p=myParent();if(s)return[s];if(p){const P=DATA.parents.find(x=>x.id===p);return P?P.wards.filter(w=>DATA.students.some(x=>x.id===w)):[];}return[];}
 function curWard(){const w=myWards();if(!w.includes(WARD))WARD=w[0]||null;return WARD;}
@@ -3040,6 +3041,89 @@ function renderImport(){const el=$('#impCard');if(!el)return;if(ROLE!=='sa'){el.
     if(LIVE){LV_MARKS=null;ATT_OLD={};flushNow().then(()=>SB.from('attendance').delete().lt('day',addDays(-LV_RECENT))).then(r=>{if(r&&r.error)console.warn('old attendance not cleared',r.error);});}
     IMPMSG=`Imported ${D.centres.length} centres, ${D.teachers.length} teachers, ${D.batches.length} batches, ${D.students.length} students. Next: Timetable → Upload from Excel / CSV, check it, then Publish.`;renderImport();};}
 
+/* ======================= ADD FROM EXCEL (all admins): add or update teachers, batches and students; nothing is deleted =======================
+   Same columns as the institute workbook. Any of the sheets Teachers, Batches, Weekly plan, Students may be left out.
+   Matching: teachers by Teacher ID, batches by Batch ID, students by roll number (no roll number = a new student).
+   A Centre Admin adds only to their own centre. */
+let ADD=null,ADDMSG='';
+function readAddWorkbook(wb){const err=[],warn=[],E=(sh,row,m)=>err.push(`${sh} row ${row}: ${m}`),W=(sh,row,m)=>warn.push(`${sh} row ${row}: ${m}`);
+  const mine=adminCentre(),has=k=>!!wb.Sheets[WB_SHEETS[k]],out={teachers:[],batches:[],plan:[],students:[]};
+  if(!['teachers','batches','plan','students'].some(has))err.push('No sheet named Teachers, Batches, Weekly plan or Students was found. Use "Download the blank sheet" below.');
+  const cen=new Set(DATA.centres.map(c=>c.id)),per=new Set(DATA.periods.map(p=>p.n)),tOld=new Map(DATA.teachers.map(t=>[t.id,t])),bOld=new Map(DATA.batches.map(b=>[b.id,b]));
+  const tNew=new Map(),bNew=new Map(),seen=new Set();
+  if(has('teachers'))wbRows(wb,'teachers','Teacher ID',8,err).forEach(({row,v})=>{const id=wbTxt(v[0]).toUpperCase();
+    if(!okId(id))return E('Teachers',row,`Teacher ID "${v[0]}": letters and numbers only`);if(tNew.has(id))return E('Teachers',row,`Teacher ID ${id} used twice`);
+    const subjects=wbList(v[3]),centres=wbList(v[4]).map(x=>x.toUpperCase()),mx=wbNum(v[5]),mob=wbMob(v[2]),old=tOld.get(id);
+    if(!wbTxt(v[1])&&!old)return E('Teachers',row,'name missing');if(!subjects.length&&!old)return E('Teachers',row,'no subjects');
+    const badC=centres.filter(c=>!cen.has(c));if(badC.length)return E('Teachers',row,`centre ${badC.join(', ')} is not in the app (Settings › Centres)`);
+    if(mine&&centres.length&&!centres.includes(mine))return E('Teachers',row,`you can add teachers of ${mine} only`);
+    if(mine&&old&&!(old.centres||[]).includes(mine))return E('Teachers',row,`${id} belongs to another centre`);
+    if(wbTxt(v[2])&&mob.length!==10)W('Teachers',row,'mobile is not 10 digits');
+    tNew.set(id,{id,name:wbTxt(v[1])||old.name,mobile:mob||(old&&old.mobile)||'',subjects:subjects.length?subjects:old.subjects,centres:centres.length?centres:(old?old.centres:(mine?[mine]:[])),
+      maxDay:mx>0?Math.round(mx):(old?old.maxDay:DATA.periods.length),transport:wbTxt(v[6])?(/^pub/i.test(wbTxt(v[6]))?'public':'own'):(old?old.transport:'own'),_old:!!old});
+    if(!tNew.get(id).centres.length)E('Teachers',row,'no centres');});
+  const tch=id=>tNew.get(id)||tOld.get(id);
+  if(has('batches'))wbRows(wb,'batches','Batch ID',7,err).forEach(({row,v})=>{const id=wbTxt(v[0]).toUpperCase(),old=bOld.get(id);
+    if(!okId(id))return E('Batches',row,`Batch ID "${v[0]}": letters, numbers and - only`);if(bNew.has(id))return E('Batches',row,`Batch ID ${id} used twice`);
+    const c=wbTxt(v[4]).toUpperCase()||(old&&old.centre)||mine||'';if(!cen.has(c))return E('Batches',row,`centre "${v[4]}" is not in the app (Settings › Centres)`);
+    if(mine&&c!==mine)return E('Batches',row,`you can add batches of ${mine} only`);if(mine&&old&&old.centre!==mine)return E('Batches',row,`${id} belongs to another centre`);
+    const ps=wbList(v[5]).map(x=>(/^p/i.test(x)?x:'P'+x).toUpperCase()),bad=ps.filter(p=>!per.has(p));if(bad.length)return E('Batches',row,`periods ${bad.join(', ')} are not in the app's day plan`);
+    const cls=wbTxt(v[2]);if(cls&&!CLASSES.includes(cls))W('Batches',row,`class "${cls}" is not in the list`);
+    bNew.set(id,{id,name:wbTxt(v[1])||(old?old.name:id),cls:cls||(old?old.cls:'11'),course:wbTxt(v[3])||(old?old.course:'JEE'),centre:c,
+      periods:ps.length?ps:(old?old.periods:DATA.periods.map(p=>p.n)),strength:Math.max(1,Math.round(wbNum(v[6])||(old?old.strength:35))),needs:old?old.needs.map(x=>[...x]):[],_old:!!old});});
+  const bat=id=>bNew.get(id)||bOld.get(id);
+  if(has('plan'))wbRows(wb,'plan','Batch ID',4,err).forEach(({row,v})=>{const bid=wbTxt(v[0]).toUpperCase(),b=bat(bid),sub=wbTxt(v[1]),n=wbNum(v[2]),t=tch(wbTxt(v[3]).toUpperCase());
+    if(!b)return E('Weekly plan',row,`batch "${v[0]}" is not in the app or on the Batches sheet`);if(mine&&b.centre!==mine)return E('Weekly plan',row,`${bid} belongs to another centre`);
+    if(!sub)return E('Weekly plan',row,'subject missing');if(!(n>0))return E('Weekly plan',row,'lectures a week must be a number');
+    if(!t)return E('Weekly plan',row,`teacher "${v[3]}" is not in the app or on the Teachers sheet`);
+    const s=t.subjects.find(x=>x.toLowerCase()===sub.toLowerCase());if(!s)return E('Weekly plan',row,`${t.name} does not teach ${sub}`);
+    if(!t.centres.includes(b.centre))return E('Weekly plan',row,`${t.name} does not go to ${b.centre}`);out.plan.push([bid,s,Math.round(n),t.id]);});
+  const byRoll=new Map(DATA.students.filter(s=>s.roll).map(s=>[String(s.roll).toUpperCase(),s]));
+  if(has('students'))wbRows(wb,'students','Roll number',12,err).forEach(({row,v})=>{const name=wbTxt(v[1]),roll=wbTxt(v[0]).toUpperCase(),old=roll?byRoll.get(roll):null;
+    if(!name&&!old)return E('Students',row,'student name missing');if(roll&&seen.has(roll))return E('Students',row,`roll number ${roll} used twice`);if(roll)seen.add(roll);
+    const bid=wbTxt(v[2]).toUpperCase()||(old&&old.batch)||'',b=bat(bid);if(!b)return E('Students',row,`batch "${v[2]}" is not in the app or on the Batches sheet`);
+    if(mine&&b.centre!==mine)return E('Students',row,`batch ${bid} is not at ${mine}`);if(mine&&old&&(bat(old.batch)||{}).centre!==mine)return E('Students',row,`${roll} is a student of another centre`);
+    const dob=wbDate(v[3]);if(wbTxt(v[3])&&!dob)return E('Students',row,`${name}: date of birth must be DD-MM-YYYY`);if(!dob&&!(old&&old.dob))W('Students',row,`${name||roll}: no date of birth (the first password is the date of birth)`);
+    const m1=wbMob(v[8]),m2=wbMob(v[11]);if(wbTxt(v[8])&&m1.length!==10)return E('Students',row,`${name}: parent 1 mobile must be 10 digits`);if(wbTxt(v[11])&&m2.length!==10)return E('Students',row,`${name}: parent 2 mobile must be 10 digits`);
+    if(!m1&&!old)W('Students',row,`${name}: no parent mobile, so no parent login`);
+    out.students.push({old,roll,name:name||old.name,batch:bid,dob:dob||(old&&old.dob)||'',school:wbTxt(v[4])||(old&&old.school)||'',mobile:wbMob(v[5])||(old&&old.mobile)||'',
+      parents:[[wbTxt(v[6]),wbTxt(v[7]),m1],[wbTxt(v[9]),wbTxt(v[10]),m2]].filter(p=>p[2])});});
+  out.teachers=[...tNew.values()];out.batches=[...bNew.values()];
+  return{out,err,warn};}
+function applyAdd(o){const n={t:0,tu:0,b:0,bu:0,s:0,su:0};
+  o.teachers.forEach(t=>{const {_old,...rec}=t,x=DATA.teachers.find(y=>y.id===t.id);if(x){Object.assign(x,rec);n.tu++;}else{DATA.teachers.push({...rec,off:[],offWhy:{}});n.t++;}});
+  o.batches.forEach(b=>{const {_old,...rec}=b,x=DATA.batches.find(y=>y.id===b.id);if(x){Object.assign(x,rec);n.bu++;}else{DATA.batches.push(rec);n.b++;}});
+  o.plan.forEach(([bid,s,c,t])=>{const b=DATA.batches.find(y=>y.id===bid),i=b.needs.findIndex(x=>x[0]===s);if(i>=0)b.needs[i]=[s,c,t];else b.needs.push([s,c,t]);});
+  let sn=Math.max(0,...DATA.students.map(x=>String(x.id).startsWith('S')?+String(x.id).slice(1)||0:0)),gn=Math.max(0,...DATA.parents.map(x=>String(x.id).startsWith('G')?+String(x.id).slice(1)||0:0));
+  const pBy=new Map(DATA.parents.map(p=>[p.mobile,p]));
+  o.students.forEach(r=>{let s=r.old;const rec={name:r.name,batch:r.batch,dob:r.dob,school:r.school,mobile:r.mobile};
+    if(s){Object.assign(s,rec);n.su++;}else{s={id:'S'+(++sn),...rec,roll:r.roll||nextRoll(r.batch),status:'active',joined:nowStr()};DATA.students.push(s);n.s++;}
+    r.parents.forEach(([pn,rel,mob])=>{let p=pBy.get(mob);rel=['Mother','Father','Guardian'].find(x=>x.toLowerCase()===rel.toLowerCase())||'Guardian';
+      if(!p){p={id:'G'+(++gn),name:pn||'Parent',rel,mobile:mob,wards:[]};DATA.parents.push(p);pBy.set(mob,p);}else if(pn&&(!p.name||p.name==='Parent'))p.name=pn;
+      if(!p.wards.includes(s.id))p.wards.push(s.id);});});
+  SOL=null;save();renderRoles();renderAll();return n;}
+async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine=adminCentre()||(DATA.centres[0]||{}).id||'ALK',P=DATA.periods.slice(-3).map(p=>p.n).join(', ');
+  const add=(k,note,rows)=>X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([[note],WB_HEAD[k],...rows]),WB_SHEETS[k]);
+  add('teachers','One row per teacher. Same Teacher ID as one already in the app = update it. Subjects and centres: separate with commas. Delete the example rows.',[['T101','A. Sharma','9800000001','Physics',mine,4,'Own','']]);
+  add('batches',`One row per batch. Centre IDs in the app: ${DATA.centres.map(c=>c.id).join(', ')}. Periods: ${DATA.periods.map(p=>p.n).join(', ')}. Delete the example rows.`,[['XI-NEW','XI JEE New','11','JEE',mine,P,40]]);
+  add('plan','One row per batch and subject: who teaches it and how many lectures a week. Delete the example rows.',[['XI-NEW','Physics',4,'T101']]);
+  add('students','One row per student. Leave Roll number empty for a new student (the app gives one); an existing roll number = update that student. Date of birth DD-MM-YYYY. Delete the example rows.',
+    [['','Aditi Rao','XI-NEW','14-05-2010','Navrachana School','','Sunita Rao','Mother','9812345601','','','']]);
+  X.writeFile(wb,'add_to_app.xlsx');}
+function renderAdd(){const el=$('#addCard');if(!el)return;if(!canEdit()){el.hidden=true;return;}el.hidden=false;
+  let box='';if(ADD){const {out:o,err,warn}=ADD,k=(a,l)=>`<div><b>${a}</b><span>${l}</span></div>`,nw=a=>a.filter(x=>!x._old&&!x.old).length;
+    box=`<div style="margin-top:10px"><b>${esc(ADD.name)}</b><div class="kpi">${k(nw(o.teachers),'new teachers')}${k(o.teachers.length-nw(o.teachers),'teachers updated')}${k(nw(o.batches),'new batches')}${k(o.batches.length-nw(o.batches),'batches updated')}${k(o.plan.length,'weekly plan rows')}${k(nw(o.students),'new students')}${k(o.students.length-nw(o.students),'students updated')}</div>
+      ${err.length?`<div class="bar bad" style="margin-top:8px"><b>${err.length} problem(s) to fix in the sheet first:</b><ul>${err.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${err.length>60?`<li>… and ${err.length-60} more</li>`:''}</ul></div>`:''}
+      ${warn.length?`<div class="bar warn" style="margin-top:8px"><b>${warn.length} warning(s):</b><ul>${warn.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${warn.length>40?`<li>… and ${warn.length-40} more</li>`:''}</ul></div>`:''}
+      <div class="row" style="margin-top:8px">${err.length?'':'<button class="btn" id="addGo">Add to the app</button>'}<button class="btn ghost" id="addNo">${err.length?'Close':'Cancel'}</button></div></div>`;}
+  el.innerHTML=`<h2>Add from Excel</h2><p class="muted">Add or update <b>teachers, batches and students</b> from an Excel sheet. Nothing already in the app is deleted.${adminCentre()?` You add to <b>${esc(adminCentre())}</b> only.`:''} You see every problem by row before anything changes.${LIVE?' New logins are made on the office PC (sync-logins).':''}</p>
+    <div class="row"><input type="file" id="addFile" accept=".xlsx,.xls,.ods"><button class="btn ghost" id="addTpl">Download the blank sheet</button><span class="note">${esc(ADDMSG)}</span></div>${box}`;
+  $('#addFile').onchange=async()=>{const f=$('#addFile').files[0];if(!f)return;ADDMSG='Reading…';renderAdd();
+    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});ADD={name:f.name,...readAddWorkbook(wb)};ADDMSG='';}catch(e){ADD=null;ADDMSG='Could not read it: '+e.message;}renderAdd();};
+  $('#addTpl').onclick=async()=>{try{await addTemplate();ADDMSG='Downloaded add_to_app.xlsx.';}catch(e){ADDMSG='Could not make it: '+e.message;}renderAdd();};
+  if($('#addNo'))$('#addNo').onclick=()=>{ADD=null;renderAdd();};
+  if($('#addGo'))$('#addGo').onclick=()=>{const n=applyAdd(ADD.out);ADD=null;
+    ADDMSG=`Added ${n.t} teachers, ${n.b} batches, ${n.s} students; updated ${n.tu} teachers, ${n.bu} batches, ${n.su} students.${n.b?' New batches need lectures: Timetable › upload the timetable again.':''}`;renderAdd();};}
 /* the current data in the template's layout (no checks or dropdowns: for a backup, or to edit and import again) */
 async function exportInstituteWorkbook(){const X=await loadXlsx(),wb=X.utils.book_new(),add=(key,note,rows)=>{const ws=X.utils.aoa_to_sheet([[note],WB_HEAD[key],...rows]);X.utils.book_append_sheet(wb,ws,WB_SHEETS[key]);};
   const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],dp=[['Teaching days and periods'],['Day','Teaching day?','','Period','Start (HH:MM)','End (HH:MM)']];
@@ -3281,7 +3365,7 @@ function demoSeed2(){if(LIVE||DATA.demo4||!SOL||!SOL.ok)return;DATA.demo4=true;l
   save();}
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
-const TAB_RENDER={data:()=>renderImport(),ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
+const TAB_RENDER={data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
   home:()=>renderHome(),exams:()=>renderExams(),today:()=>renderToday(),cal:()=>renderCal(),att:()=>renderAtt(),notices:()=>renderNotices(),
   attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
 function showTab(t){CURTAB=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
