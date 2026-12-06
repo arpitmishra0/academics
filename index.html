@@ -3407,14 +3407,14 @@ else if(!DATA.tt){applyRole(true);generate(SEED,null,'First timetable generated 
 else applyRole(true);
 if(SESSION)renderWho();else showLogin();
 }
-</script>
-<script>
-if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 /* phones: every table that is not already in a scrolling box gets one, also tables drawn later (watched) */
 (()=>{const scrolls=e=>{for(;e&&e.tagName!=='MAIN'&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o!=='visible')return true;}return false;};
   const wrap=()=>{document.querySelectorAll('main table').forEach(t=>{const p=t.parentElement;if(!p||scrolls(p))return;const w=document.createElement('div');w.className='twAuto';p.insertBefore(w,t);w.appendChild(t);});};
   let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;wrap();});};
   const m=document.querySelector('main');if(m){new MutationObserver(later).observe(m,{childList:true,subtree:true});later();}})();
+</script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>
