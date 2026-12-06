@@ -304,7 +304,7 @@ body.out header,body.out main,body.out nav{display:none}
   <!-- the timetable is uploaded from Excel / CSV; making it automatically (Generate, rules, solver) is on the
        Super Admin's "Timetable maker" tab, under development (timetable/dev_view.html) -->
   <div class="card row" id="ttTools">
-    <span class="row" style="gap:6px" id="ttUpWrap"><button class="btn" id="ttUpBtn" title="Excel (.xlsx, .xls) or CSV: a list (Batch, Day, Period, Subject, Teacher) or a grid (one row per batch, columns Mon P1, Mon P2 …)">Upload from Excel / CSV</button><input type="file" id="ttFile" accept=".xlsx,.xls,.ods,.csv,.txt" hidden><button class="btn ghost" id="ttTpl">Excel template</button><label class="row note" style="gap:4px" hidden><input type="checkbox" id="ttLock" checked>lock uploaded lectures</label></span>
+    <span class="row" style="gap:6px" id="ttUpWrap"><button class="btn" id="ttUpBtn" title="Excel (.xlsx, .xls) or CSV: a list (Batch, Day, Period, Subject, Teacher) or a grid (one row per batch, columns Mon P1, Mon P2 …)">Upload from Excel / CSV</button><input type="file" id="ttFile" accept=".xlsx,.xls,.ods,.csv,.txt,.numbers,application/vnd.apple.numbers" hidden><button class="btn ghost" id="ttTpl">Excel template</button><label class="row note" style="gap:4px" hidden><input type="checkbox" id="ttLock" checked>lock uploaded lectures</label></span>
     <button class="btn ghost" id="csv">Export CSV</button>
     <span id="msg" class="muted"></span>
   </div>
@@ -2101,12 +2101,12 @@ function onlineImport(e,rows){rows=rows.map(r=>r.map(c=>String(c??'').trim())).f
 let XLSX_P=null;
 const loadXlsx=()=>XLSX_P||(XLSX_P=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XLSX_P=null;no(new Error('Could not load the Excel reader (needs internet). Save the sheet as CSV, or copy the rows from Excel and paste them.'));};document.head.appendChild(sc);}));
 const textRows=t=>t.includes('\t')?t.replace(/\r/g,'').split('\n').map(l=>l.split('\t')):parseCSV(t);
-async function fileRows(f){if(/\.(xlsx|xls|ods)$/i.test(f.name)){const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];return X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});}return textRows(await f.text());}
+async function fileRows(f){if(/\.(xlsx|xls|ods|numbers)$/i.test(f.name)){const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];return X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});}return textRows(await f.text());}
 let OLROWS=null,OLNAME='';
 function onlineCard(e){if(e.published||!(canEdit()||(myT()&&e.subjects.some(([s])=>e.batches.some(b=>canMark(e,b,s))))))return'';
   const subs=e.subjects.map(s=>s[0]).join(', ');
   return`<div class="card"><h2>Upload marks from Excel: ${esc(e.name)}</h2><p class="muted">${e.mode==='Online'?'Use the result file exported from the online test platform, or any sheet. ':''}Pick an Excel file (.xlsx, .xls), a CSV, or copy the rows in Excel and paste them below. The sheet needs a <b>Roll</b> (or Student ID) column, and one column per subject (${esc(subs)}); a single Score column works for a one-subject test. Write AB for absent; empty cells are left as they are. Answer columns Q1, Q2… are kept for the answer key.${myT()?' You can upload only the subjects you teach in your batches; other columns are ignored.':''}</p>
-    <div class="row" style="margin-bottom:8px"><button class="btn ghost" id="olTpl">Download the template for this exam</button><input type="file" id="olFile" accept=".xlsx,.xls,.ods,.csv,.txt"><span class="note">${OLROWS?`${esc(OLNAME)}: ${Math.max(0,OLROWS.length-1)} row(s) ready`:''}</span></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost" id="olTpl">Download the template for this exam</button><input type="file" id="olFile" accept=".xlsx,.xls,.ods,.csv,.txt,.numbers,application/vnd.apple.numbers"><span class="note">${OLROWS?`${esc(OLNAME)}: ${Math.max(0,OLROWS.length-1)} row(s) ready`:''}</span></div>
     <textarea id="olText" style="min-height:110px" placeholder="Roll	Name	${subs.replace(/, /g,'	')}  (paste from Excel)"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn" id="olGo">Upload marks</button><span class="note">${esc(OLMSG)}</span></div></div>`;}
 function bindOnline(e){if(!$('#olGo'))return;
@@ -2126,7 +2126,7 @@ function keyAdminCard(list){const past=list;if(!past.length)return'';if(!past.so
   const e=DATA.exams.find(x=>x.id===KEYEX),K=(DATA.keys||{})[e.id]||[];
   return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Answer key &amp; solutions</h2><select id="keyEx">${past.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>${esc(x.name)} · ${fmtD(x.date)}${((DATA.keys||{})[x.id]||[]).length?' · key added':''}</option>`).join('')}</select></div>
     <p class="muted">Paste or pick a file in the answer key template (subject, question, options A–D, answer, solution; steps separated by |). Students and parents see it only after the result is published, next to the student's own answers when the sheet or online test recorded them.</p>
-    <div class="row" style="margin-bottom:8px"><input type="file" id="keyFile" accept=".xlsx,.xls,.ods,.csv"><span class="note">${K.length?`${K.length} question(s) saved for this exam.`:'No key yet for this exam.'}</span></div>
+    <div class="row" style="margin-bottom:8px"><input type="file" id="keyFile" accept=".xlsx,.xls,.ods,.csv,.numbers,application/vnd.apple.numbers"><span class="note">${K.length?`${K.length} question(s) saved for this exam.`:'No key yet for this exam.'}</span></div>
     <textarea id="keyText" style="min-height:110px" placeholder="subject,question,option_a,option_b,option_c,option_d,answer,solution"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn" id="keySave">Save key</button>${K.length?'<button class="btn ghost" id="keyDel">Remove key</button>':''}<span class="note">${esc(KEYMSG)}</span></div></div>`;}
 function bindKeyAdmin(){if(!$('#keySave'))return;$('#keyEx').onchange=()=>{KEYEX=$('#keyEx').value;KEYMSG='';renderExams();};
@@ -2932,6 +2932,16 @@ function wbRows(wb,key,first,n,err){const ws=wb.Sheets[WB_SHEETS[key]];if(!ws){e
   const hi=aoa.findIndex(r=>wbTxt(r[0]).toLowerCase()===first.toLowerCase());if(hi<0){err.push(`${WB_SHEETS[key]}: heading row "${first}" not found.`);return[];}
   return aoa.slice(hi+1).map((r,i)=>({row:start+hi+2+i,v:Array.from({length:n},(_,k)=>r[k]===undefined?'':r[k])})).filter(x=>x.v.some(c=>wbTxt(c)!==''));}
 
+/* Apple Numbers, Google Sheets and hand-made files may name sheets differently ("students", "Sheet 1", "Students - Table 1"):
+   a sheet the app needs is found by its name first, then by its heading row */
+function wbNorm(wb){const low=n=>n.toLowerCase().replace(/\s*-\s*table\s*\d+$/,'').trim(),used=new Set();
+  const sig={teachers:['teacher id'],students:['roll number'],batches:['batch id','batch name'],plan:['batch id','subject'],centres:['centre id','centre name'],rooms:['centre id','room name'],travel:['from centre'],combos:['id','name','batch ids']};
+  Object.entries(WB_SHEETS).forEach(([k,name])=>{if(wb.Sheets[name]){used.add(name);return;}const hit=wb.SheetNames.find(n=>!used.has(n)&&low(n)===name.toLowerCase());if(hit){wb.Sheets[name]=wb.Sheets[hit];used.add(hit);}});
+  Object.entries(WB_SHEETS).forEach(([k,name])=>{if(wb.Sheets[name]||!sig[k])return;
+    const hit=wb.SheetNames.find(n=>{if(used.has(n))return false;const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}).slice(0,6);
+      return aoa.some(row=>sig[k].every((h,i)=>wbTxt(row[i]).toLowerCase()===h));});
+    if(hit){wb.Sheets[name]=wb.Sheets[hit];used.add(hit);}});
+  return wb;}
 function readInstituteWorkbook(wb){const err=[],warn=[],E=(sheet,row,m)=>err.push(`${sheet} row ${row}: ${m}`),W=(sheet,row,m)=>warn.push(`${sheet} row ${row}: ${m}`);
   const D={centres:[],teachers:[],batches:[],combos:[],students:[],parents:[],travel:{},days:[],periods:[]};
   /* days and periods */
@@ -3030,9 +3040,9 @@ function renderImport(){const el=$('#impCard');if(!el)return;if(ROLE!=='sa'){el.
         <div class="row"><label class="row" style="gap:6px"><input type="checkbox" id="impSure"> I understand, replace the data</label><button class="btn" id="impGo" disabled>Replace the data with this workbook</button><button class="btn ghost" id="impNo">Cancel</button></div>`}
       ${err.length?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="impNo">Close</button></div>':''}</div>`;}
   el.innerHTML=`<h2>Institute workbook</h2><p class="muted">Fill <b>Institute_Data_Templates.xlsx</b> (from the office) with the institute's centres, rooms, travel, teachers, batches, weekly plan and students, then pick it here. You see every problem by sheet and row before anything changes. Needs internet once to load the Excel reader.</p>
-    <div class="row"><input type="file" id="impFile" accept=".xlsx,.xls"><button class="btn ghost" id="impExp">Download the current data as a workbook</button><span class="note">${esc(IMPMSG)}</span></div>${box}`;
+    <div class="row"><input type="file" id="impFile" accept=".xlsx,.xls,.ods,.numbers,application/vnd.apple.numbers"><button class="btn ghost" id="impExp">Download the current data as a workbook</button><span class="note">${esc(IMPMSG)}</span></div>${box}`;
   $('#impFile').onchange=async()=>{const f=$('#impFile').files[0];if(!f)return;IMPMSG='Reading…';renderImport();
-    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});IMP={name:f.name,...readInstituteWorkbook(wb)};IMPMSG='';}catch(e){IMP=null;IMPMSG='Could not read it: '+e.message;}renderImport();};
+    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});IMP={name:f.name,...readInstituteWorkbook(wbNorm(wb))};IMPMSG='';}catch(e){IMP=null;IMPMSG='Could not read it: '+e.message;}renderImport();};
   $('#impExp').onclick=async()=>{try{await exportInstituteWorkbook();IMPMSG='Downloaded.';}catch(e){IMPMSG='Could not make it: '+e.message;}renderImport();};
   if($('#impNo'))$('#impNo').onclick=()=>{IMP=null;renderImport();};
   if($('#impSure'))$('#impSure').onchange=()=>{$('#impGo').disabled=!$('#impSure').checked;};
@@ -3116,10 +3126,10 @@ function renderAdd(){const el=$('#addCard');if(!el)return;if(!canEdit()){el.hidd
       ${err.length?`<div class="bar bad" style="margin-top:8px"><b>${err.length} problem(s) to fix in the sheet first:</b><ul>${err.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${err.length>60?`<li>… and ${err.length-60} more</li>`:''}</ul></div>`:''}
       ${warn.length?`<div class="bar warn" style="margin-top:8px"><b>${warn.length} warning(s):</b><ul>${warn.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${warn.length>40?`<li>… and ${warn.length-40} more</li>`:''}</ul></div>`:''}
       <div class="row" style="margin-top:8px">${err.length?'':'<button class="btn" id="addGo">Add to the app</button>'}<button class="btn ghost" id="addNo">${err.length?'Close':'Cancel'}</button></div></div>`;}
-  el.innerHTML=`<h2>Add from Excel</h2><p class="muted">Add or update <b>teachers, batches and students</b> from an Excel sheet. Nothing already in the app is deleted.${adminCentre()?` You add to <b>${esc(adminCentre())}</b> only.`:''} You see every problem by row before anything changes.${LIVE?' New logins are made on the office PC (sync-logins).':''}</p>
-    <div class="row"><input type="file" id="addFile" accept=".xlsx,.xls,.ods"><button class="btn ghost" id="addTpl">Download the blank sheet</button><span class="note">${esc(ADDMSG)}</span></div>${box}`;
+  el.innerHTML=`<h2>Add from Excel</h2><p class="muted">Add or update <b>teachers, batches and students</b> from an Excel, Numbers (iPad / Mac) or Google Sheets file. Nothing already in the app is deleted.${adminCentre()?` You add to <b>${esc(adminCentre())}</b> only.`:''} You see every problem by row before anything changes.${LIVE?' New logins are made on the office PC (sync-logins).':''}</p>
+    <div class="row"><input type="file" id="addFile" accept=".xlsx,.xls,.ods,.numbers,application/vnd.apple.numbers"><button class="btn ghost" id="addTpl">Download the blank sheet</button><span class="note">${esc(ADDMSG)}</span></div>${box}`;
   $('#addFile').onchange=async()=>{const f=$('#addFile').files[0];if(!f)return;ADDMSG='Reading…';renderAdd();
-    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});ADD={name:f.name,...readAddWorkbook(wb)};ADDMSG='';}catch(e){ADD=null;ADDMSG='Could not read it: '+e.message;}renderAdd();};
+    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});ADD={name:f.name,...readAddWorkbook(wbNorm(wb))};ADDMSG='';}catch(e){ADD=null;ADDMSG='Could not read it: '+e.message;}renderAdd();};
   $('#addTpl').onclick=async()=>{try{await addTemplate();ADDMSG='Downloaded add_to_app.xlsx.';}catch(e){ADDMSG='Could not make it: '+e.message;}renderAdd();};
   if($('#addNo'))$('#addNo').onclick=()=>{ADD=null;renderAdd();};
   if($('#addGo'))$('#addGo').onclick=()=>{const n=applyAdd(ADD.out);ADD=null;
