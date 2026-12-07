@@ -2100,6 +2100,27 @@ function sciCard(){const x=sciOfDay();if(!x)return'';const [md,yr,name,wiki,fiel
     ${q?`<blockquote>“${esc(q)}”</blockquote>`:`<p style="margin:8px 0 0"><b>Known for:</b> ${esc(known)}</p>`}
     ${(x.also||[]).length?`<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Also born today: ${x.also.map(a=>`<b>${esc(a[2])}</b> (${esc(a[4]).toLowerCase()}, ${a[1]}): ${esc(a[6]||a[5])}`).join(' · ')}</p>`:''}
     <div class="note sciCred" hidden>Photo: <a href="https://en.wikipedia.org/wiki/${esc(wiki)}" target="_blank" rel="noopener">Wikipedia</a></div></div>`;}
+/* a day with no scientist in our list: Wikipedia's "On this day" births for today, the most notable scientist among them
+   (fetched by the person's browser, kept for the day; offline = the card keeps the next birthday from our list) */
+const SCI_RX=/\b(physicist|chemist|mathematician|biologist|astronomer|astrophysicist|scientist|engineer|inventor|botanist|zoologist|geologist|naturalist|microbiologist|biochemist|geneticist|neuroscientist|statistician|physiologist|pharmacologist|astronaut|meteorologist|paleontologist|virologist|immunologist|bacteriologist|crystallographer|cosmologist|anatomist|entomologist|ornithologist|oceanographer|seismologist|metallurgist)\b/i;
+function sciFromWiki(root){const card=root.querySelector('.sci');if(!card||sciOfDay().n===0)return;
+  const t=addDays(0),k='sciDay|'+t,mm=t.slice(5,7),dd=t.slice(8,10);
+  const use=list=>{if(!list||!list.length)return;const [a,...rest]=list,date=new Date(t+'T12:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'});
+    const ini=a.name.split(/\s+/).filter(w=>/^[A-Z][a-z]/.test(w)).map(w=>w[0]).slice(0,2).join('');
+    card.innerHTML=`<div class="row" style="justify-content:space-between;gap:6px"><span class="note" style="font-weight:650">🎂 Born on this day</span><span class="tag t-ok">Happy birthday!</span></div>
+      <div class="sciRow"><div class="sciPic" aria-hidden="true">${esc(ini)}</div><div><b>${esc(a.name)}</b><br><span class="note">${esc(a.desc)} · born ${date} ${a.year}</span></div></div>
+      ${a.fact?`<p style="margin:8px 0 0"><b>Known for:</b> ${esc(a.fact)}</p>`:''}
+      ${rest.length?`<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Also born today: ${rest.map(x=>`<b>${esc(x.name)}</b> (${esc(x.desc)}, ${x.year})`).join(' · ')}</p>`:''}
+      <div class="sciCred" style="margin-top:6px;font-size:11px;color:var(--muted)">From <a href="${esc(a.url)}" target="_blank" rel="noopener">Wikipedia</a></div>`;
+    if(a.img){const box=card.querySelector('.sciPic'),im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{box.textContent='';box.appendChild(im);};im.src=a.img;}};
+  const have=store.get(k);if(have)return use(have);
+  fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/births/${mm}/${dd}`,{credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{
+    const list=((j&&j.births)||[]).map(b=>{const pg=(b.pages||[])[0]||{};const desc=pg.description||'';if(!SCI_RX.test(desc)||/\b(footballer|cricketer|actor|actress|singer|politician|rapper|musician)\b/i.test(desc))return null;
+      const ex=String(pg.extract||''),first=(ex.match(/^.*?[.!?](\s|$)/)||[ex])[0].trim();
+      const score=(pg.thumbnail?3:0)+(/Nobel/i.test(ex)?6:0)+(/Indian/i.test(desc)?3:0)+Math.min(ex.length/300,4)+(b.year<1990?1:0);
+      return{name:(pg.titles&&pg.titles.normalized)||String(pg.title||'').replace(/_/g,' '),desc,year:b.year,fact:first,img:pg.thumbnail&&pg.thumbnail.source,url:(pg.content_urls&&pg.content_urls.desktop&&pg.content_urls.desktop.page)||'',score};})
+      .filter(x=>x&&x.name).sort((a,b)=>b.score-a.score).slice(0,3);
+    if(list.length){store.set(k,list);use(list);}}).catch(()=>{});}
 /* the photo comes from Wikipedia's page summary, fetched by the person's own browser and remembered; offline or blocked = the initials stay */
 function sciPhoto(root){const box=root.querySelector('.sciPic[data-wiki]');if(!box)return;const w=box.dataset.wiki,k='sciImg|'+w;
   const show=u=>{if(!u)return;const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{box.textContent='';box.appendChild(im);const c=box.closest('.sci').querySelector('.sciCred');if(c)c.hidden=false;};im.src=u;};
@@ -2141,7 +2162,7 @@ function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.in
       ${[...over,...dueT].length?`<table class="list">${[...over,...dueT].map(i=>`<tr><td><span class="chip" style="background:${subColor(i.sub)}"></span>${esc(i.sub)}</td><td>${esc(i.title)}</td><td>${i.due<t?'<span class="tag t-bad">overdue</span>':'<span class="tag t-warn">today</span>'}</td></tr>`).join('')}</table>`:'<p class="muted">Nothing due today.</p>'}
       <p class="note">${open.length} item(s) to do in all.</p></div>`:''}
   </div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);sciFromWiki(el);
   bindWard(renderHome);}
 
 function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),mine=L=>L.t===me&&liveLesson(L),today=teacherDay(me,addDays(0)).filter(mine),{M,st}=SOL;
@@ -2173,7 +2194,7 @@ function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),mine=
     <div class="card"><h2>My batches</h2><table class="list"><tr><th>Batch</th><th>Subject</th><th>Students</th></tr>${bl.map(x=>`<tr><td>${esc(bName(x.b))}<br><span class="note">${esc(cName((DATA.batches.find(b=>b.id===x.b)||{}).centre))}</span></td><td><span class="chip" style="background:${subColor(x.sub)}"></span>${x.sub}</td><td>${(DATA.batches.find(b=>b.id===x.b)||{}).strength||'–'}</td></tr>`).join('')}</table></div>
     ${comingUpHtml()}
   </div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);sciFromWiki(el);
   bindWard(renderHome);bindSubAnswers(renderHome);if($('#hmAtt'))$('#hmAtt').onclick=()=>{ATSEL=cur.id;ATDRAFT=null;showTab('att');};}
 
 /* ======================= CSV reading (quotes, commas inside quotes) ======================= */
@@ -2839,7 +2860,7 @@ function renderToday(){const el=$('#todayView');if(!canEdit()){el.innerHTML='';r
       <td>${!liveLesson(L)?'–':A?`<span class="tag ${A.absent.length?'t-warn':'t-ok'}">${A.absent.length} absent</span>`:(past||(isToday&&L.b<=now))?'<span class="tag t-bad">not taken</span>':'<span class="note">later</span>'}</td>
       ${past?'':`<td>${L.st==='off'?'<span class="note">calendar</span>':canRunCentre(L.centre)?opts(L):'<span class="note">other centre</span>'}</td>`}</tr>`;}).join('')}</table></div>`:'<p class="muted">No lectures on this day.</p>'}
     <p class="note">A substitute must teach the subject at that centre, be free then, be under the daily limit and have time to travel. They get a request on their phone and accept or decline it. Students and parents see the change; they never see a leave reason. Holidays, closures, tests and extra lectures are set in the Calendar.</p></div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);sciFromWiki(el);
   $('#tdDate').onchange=()=>{TDATE=$('#tdDate').value||addDays(0);TMSG='';renderToday();};
   $('#tdPrev').onclick=()=>{TDATE=isoAdd(TDATE,-1);TMSG='';renderToday();};$('#tdNext').onclick=()=>{TDATE=isoAdd(TDATE,1);TMSG='';renderToday();};
   if($('#tdNow'))$('#tdNow').onclick=()=>{TDATE=addDays(0);TMSG='';renderToday();};
