@@ -2060,14 +2060,46 @@ const SCI=[
  ['12-10',1815,'Ada Lovelace','Ada_Lovelace','Mathematician','The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.'],
  ['12-22',1887,'Srinivasa Ramanujan','Srinivasa_Ramanujan','Mathematician','An equation for me has no meaning unless it expresses a thought of God.'],
  ['12-25',1642,'Isaac Newton','Isaac_Newton','Physicist and mathematician','If I have seen further it is by standing on the shoulders of giants.'],
- ['12-27',1822,'Louis Pasteur','Louis_Pasteur','Chemist and microbiologist','In the fields of observation, chance favours only the prepared mind.']];
+ ['12-27',1822,'Louis Pasteur','Louis_Pasteur','Chemist and microbiologist','In the fields of observation, chance favours only the prepared mind.'],
+ ['01-01',1894,'Satyendra Nath Bose','Satyendra_Nath_Bose','Physicist','','Bose–Einstein statistics; the particles called bosons are named after him.'],
+ ['01-09',1922,'Har Gobind Khorana','Har_Gobind_Khorana','Biochemist','','Shared the 1968 Nobel Prize in Medicine for showing how the genetic code works.'],
+ ['02-08',1834,'Dmitri Mendeleev','Dmitri_Mendeleev','Chemist','','Made the periodic table and predicted elements that were not yet discovered.'],
+ ['02-19',1473,'Nicolaus Copernicus','Nicolaus_Copernicus','Astronomer','','Showed that the Earth and the planets move around the Sun.'],
+ ['03-03',1847,'Alexander Graham Bell','Alexander_Graham_Bell','Inventor','','Patented the first practical telephone in 1876.'],
+ ['03-17',1962,'Kalpana Chawla','Kalpana_Chawla','Aerospace engineer and astronaut','','The first woman of Indian origin to go to space (1997).'],
+ ['03-23',1882,'Emmy Noether','Emmy_Noether','Mathematician','','Noether\'s theorem: every symmetry in physics goes with a conservation law.'],
+ ['04-15',1707,'Leonhard Euler','Leonhard_Euler','Mathematician','','Gave us the notations f(x), e and i, and Euler\'s formula.'],
+ ['04-23',1858,'Max Planck','Max_Planck','Physicist','','Founded quantum theory; Planck\'s constant; Nobel Prize 1918.'],
+ ['05-12',1820,'Florence Nightingale','Florence_Nightingale','Nurse and statistician','','Founder of modern nursing and a pioneer of statistical charts.'],
+ ['05-15',1859,'Pierre Curie','Pierre_Curie','Physicist','','Piezoelectricity and Curie\'s law; Nobel Prize 1903 with Marie Curie.'],
+ ['06-29',1893,'P. C. Mahalanobis','Prasanta_Chandra_Mahalanobis','Statistician','','Founded the Indian Statistical Institute; India\'s National Statistics Day is his birthday.'],
+ ['07-10',1856,'Nikola Tesla','Nikola_Tesla','Inventor and engineer','','Alternating current (AC) motors and power systems.'],
+ ['07-20',1822,'Gregor Mendel','Gregor_Mendel','Biologist','','The father of genetics, from his experiments with pea plants.'],
+ ['08-30',1871,'Ernest Rutherford','Ernest_Rutherford','Physicist','','Discovered the atomic nucleus; Nobel Prize in Chemistry 1908.'],
+ ['09-06',1766,'John Dalton','John_Dalton','Chemist','','Atomic theory; also the first to study colour blindness.'],
+ ['09-29',1901,'Enrico Fermi','Enrico_Fermi','Physicist','','Built the first nuclear reactor (1942); Nobel Prize 1938.'],
+ ['10-06',1893,'Meghnad Saha','Meghnad_Saha','Astrophysicist','','The Saha ionisation equation, used to study the stars.'],
+ ['10-19',1910,'Subrahmanyan Chandrasekhar','Subrahmanyan_Chandrasekhar','Astrophysicist','','The Chandrasekhar limit for white dwarf stars; Nobel Prize 1983.'],
+ ['10-21',1833,'Alfred Nobel','Alfred_Nobel','Chemist and inventor','','Invented dynamite and founded the Nobel Prizes.'],
+ ['10-30',1909,'Homi J. Bhabha','Homi_J._Bhabha','Physicist','','Father of India\'s nuclear programme; founded TIFR.'],
+ ['11-04',1897,'E. K. Janaki Ammal','E._K._Janaki_Ammal','Botanist','','Bred high-yield sugarcane varieties; Padma Shri 1977.'],
+ ['11-07',1888,'C. V. Raman','C._V._Raman','Physicist','','The Raman effect; Nobel Prize 1930. National Science Day (28 Feb) marks his discovery.'],
+ ['11-30',1858,'Jagadish Chandra Bose','Jagadish_Chandra_Bose','Physicist and biologist','','Pioneer of radio and microwave research; showed that plants respond to stimuli.'],
+ ['12-07',1810,'Theodor Schwann','Theodor_Schwann','Physiologist','','Co-founder of cell theory; Schwann cells are named after him.'],
+ ['12-07',1905,'Gerard Kuiper','Gerard_Kuiper','Astronomer','','The Kuiper belt is named after him; discovered Miranda (Uranus) and Nereid (Neptune).'],
+ ['12-11',1843,'Robert Koch','Robert_Koch','Microbiologist','','Found the bacteria that cause tuberculosis and cholera; Nobel Prize 1905.'],
+ ['12-26',1791,'Charles Babbage','Charles_Babbage','Mathematician','','Designed the Difference and Analytical Engines, the first computer designs.'],
+ ['12-27',1571,'Johannes Kepler','Johannes_Kepler','Astronomer','','Kepler\'s laws of planetary motion.']].sort((a,b)=>a[0].localeCompare(b[0]));
 /* today's birthday, else the next one (and how many days away) */
 function sciOfDay(){const t=new Date(addDays(0)+'T12:00'),y=t.getFullYear();
+  const md=addDays(0).slice(5),today=SCI.filter(s=>s[0]===md);if(today.length)return{s:today[0],also:today.slice(1),n:0,d:t};
   let best=null;SCI.forEach(s=>{let d=new Date(`${y}-${s[0]}T12:00`);if(d<t&&s[0]!==addDays(0).slice(5))d=new Date(`${y+1}-${s[0]}T12:00`);const n=Math.round((d-t)/864e5);if(!best||n<best.n)best={s,n,d};});return best;}
-function sciCard(){const x=sciOfDay();if(!x)return'';const [md,yr,name,wiki,field,q]=x.s,ini=name.split(/\s+/).filter(w=>/^[A-Z][a-z]/.test(w)).map(w=>w[0]).slice(0,2).join(''),date=x.d.toLocaleDateString('en-IN',{day:'numeric',month:'long'});
+function sciCard(){const x=sciOfDay();if(!x)return'';const [md,yr,name,wiki,field,q,known]=x.s,ini=name.split(/\s+/).filter(w=>/^[A-Z][a-z]/.test(w)).map(w=>w[0]).slice(0,2).join(''),date=x.d.toLocaleDateString('en-IN',{day:'numeric',month:'long'});
   return`<div class="card sci"><div class="row" style="justify-content:space-between;gap:6px"><span class="note" style="font-weight:650">${x.n===0?'🎂 Born on this day':'🔬 Scientist birthday'}</span><span class="tag ${x.n===0?'t-ok':''}">${x.n===0?'Happy birthday!':x.n===1?'Tomorrow':date+' · in '+x.n+' days'}</span></div>
     <div class="sciRow"><div class="sciPic" data-wiki="${esc(wiki)}" aria-hidden="true">${esc(ini)}</div><div><b>${esc(name)}</b><br><span class="note">${esc(field)} · born ${date} ${yr}</span></div></div>
-    <blockquote>“${esc(q)}”</blockquote><div class="note sciCred" hidden>Photo: <a href="https://en.wikipedia.org/wiki/${esc(wiki)}" target="_blank" rel="noopener">Wikipedia</a></div></div>`;}
+    ${q?`<blockquote>“${esc(q)}”</blockquote>`:`<p style="margin:8px 0 0"><b>Known for:</b> ${esc(known)}</p>`}
+    ${(x.also||[]).length?`<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Also born today: ${x.also.map(a=>`<b>${esc(a[2])}</b> (${esc(a[4]).toLowerCase()}, ${a[1]}): ${esc(a[6]||a[5])}`).join(' · ')}</p>`:''}
+    <div class="note sciCred" hidden>Photo: <a href="https://en.wikipedia.org/wiki/${esc(wiki)}" target="_blank" rel="noopener">Wikipedia</a></div></div>`;}
 /* the photo comes from Wikipedia's page summary, fetched by the person's own browser and remembered; offline or blocked = the initials stay */
 function sciPhoto(root){const box=root.querySelector('.sciPic[data-wiki]');if(!box)return;const w=box.dataset.wiki,k='sciImg|'+w;
   const show=u=>{if(!u)return;const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{box.textContent='';box.appendChild(im);const c=box.closest('.sci').querySelector('.sciCred');if(c)c.hidden=false;};im.src=u;};
