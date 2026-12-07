@@ -289,6 +289,10 @@ select,input,textarea{max-width:100%}
 .perfChip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .perfLeg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-bottom:4px}
 .perfTip{min-height:18px;margin-top:4px}
+.sciRow{display:flex;align-items:center;gap:12px;margin-top:8px}
+.sciPic{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--surface-2);color:var(--primary);font-weight:700;font-size:18px;border:2px solid var(--line)}
+.sciPic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.sciCred{margin-top:4px;font-size:11px}
 .sci blockquote{margin:8px 0 0;padding:6px 0 2px 12px;border-left:3px solid var(--primary);font-style:italic;color:var(--ink);line-height:1.45}
 </style>
 </head>
@@ -2033,37 +2037,43 @@ const comingUpHtml=()=>{const c=comingUp();return c.length?`<div class="card"><d
    Birthdays (month-day, year) and quotes chosen from their own writing, letters, lectures or well-documented sayings;
    the often-misattributed quotes are left out on purpose. Newton's date is the Julian calendar date usually given. */
 const SCI=[
- ['01-08',1942,'Stephen Hawking','Physicist','Remember to look up at the stars and not down at your feet.'],
- ['02-11',1847,'Thomas Edison','Inventor','Genius is one per cent inspiration and ninety-nine per cent perspiration.'],
- ['02-12',1809,'Charles Darwin','Naturalist','A man who dares to waste one hour of time has not discovered the value of life.'],
- ['02-15',1564,'Galileo Galilei','Astronomer and physicist','The book of the universe is written in the language of mathematics.'],
- ['02-28',1901,'Linus Pauling','Chemist','The best way to have a good idea is to have lots of ideas.'],
- ['03-14',1879,'Albert Einstein','Physicist','The important thing is not to stop questioning. Curiosity has its own reason for existing.'],
- ['04-03',1934,'Jane Goodall','Primatologist','What you do makes a difference, and you have to decide what kind of difference you want to make.'],
- ['04-30',1777,'Carl Friedrich Gauss','Mathematician','It is not knowledge, but the act of learning, which grants the greatest enjoyment.'],
- ['05-11',1918,'Richard Feynman','Physicist','The first principle is that you must not fool yourself, and you are the easiest person to fool.'],
- ['06-23',1912,'Alan Turing','Mathematician and computer scientist','We can only see a short distance ahead, but we can see plenty there that needs to be done.'],
- ['07-25',1920,'Rosalind Franklin','Chemist','Science and everyday life cannot and should not be separated.'],
- ['08-06',1881,'Alexander Fleming','Biologist','One sometimes finds what one is not looking for.'],
- ['08-12',1919,'Vikram Sarabhai','Physicist, founder of ISRO','There are some who question the relevance of space activities in a developing nation. To us, there is no ambiguity of purpose.'],
- ['08-26',1918,'Katherine Johnson','Mathematician (NASA)','Like what you do, and then you will do your best.'],
- ['09-22',1791,'Michael Faraday','Physicist and chemist','Nothing is too wonderful to be true, if it be consistent with the laws of nature.'],
- ['10-07',1885,'Niels Bohr','Physicist','An expert is a person who has made all the mistakes that can be made in a very narrow field.'],
- ['10-15',1931,'A. P. J. Abdul Kalam','Aerospace scientist','Dream, dream, dream. Dreams transform into thoughts and thoughts result in action.'],
- ['11-07',1867,'Marie Curie','Physicist and chemist','One never notices what has been done; one can only see what remains to be done.'],
- ['11-09',1934,'Carl Sagan','Astronomer','Science is a way of thinking much more than it is a body of knowledge.'],
- ['11-20',1889,'Edwin Hubble','Astronomer','Equipped with his five senses, man explores the universe around him and calls the adventure Science.'],
- ['12-10',1815,'Ada Lovelace','Mathematician','The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.'],
- ['12-22',1887,'Srinivasa Ramanujan','Mathematician','An equation for me has no meaning unless it expresses a thought of God.'],
- ['12-25',1642,'Isaac Newton','Physicist and mathematician','If I have seen further it is by standing on the shoulders of giants.'],
- ['12-27',1822,'Louis Pasteur','Chemist and microbiologist','In the fields of observation, chance favours only the prepared mind.']];
+ ['01-08',1942,'Stephen Hawking','Stephen_Hawking','Physicist','Remember to look up at the stars and not down at your feet.'],
+ ['02-11',1847,'Thomas Edison','Thomas_Edison','Inventor','Genius is one per cent inspiration and ninety-nine per cent perspiration.'],
+ ['02-12',1809,'Charles Darwin','Charles_Darwin','Naturalist','A man who dares to waste one hour of time has not discovered the value of life.'],
+ ['02-15',1564,'Galileo Galilei','Galileo_Galilei','Astronomer and physicist','The book of the universe is written in the language of mathematics.'],
+ ['02-28',1901,'Linus Pauling','Linus_Pauling','Chemist','The best way to have a good idea is to have lots of ideas.'],
+ ['03-14',1879,'Albert Einstein','Albert_Einstein','Physicist','The important thing is not to stop questioning. Curiosity has its own reason for existing.'],
+ ['04-03',1934,'Jane Goodall','Jane_Goodall','Primatologist','What you do makes a difference, and you have to decide what kind of difference you want to make.'],
+ ['04-30',1777,'Carl Friedrich Gauss','Carl_Friedrich_Gauss','Mathematician','It is not knowledge, but the act of learning, which grants the greatest enjoyment.'],
+ ['05-11',1918,'Richard Feynman','Richard_Feynman','Physicist','The first principle is that you must not fool yourself, and you are the easiest person to fool.'],
+ ['06-23',1912,'Alan Turing','Alan_Turing','Mathematician and computer scientist','We can only see a short distance ahead, but we can see plenty there that needs to be done.'],
+ ['07-25',1920,'Rosalind Franklin','Rosalind_Franklin','Chemist','Science and everyday life cannot and should not be separated.'],
+ ['08-06',1881,'Alexander Fleming','Alexander_Fleming','Biologist','One sometimes finds what one is not looking for.'],
+ ['08-12',1919,'Vikram Sarabhai','Vikram_Sarabhai','Physicist, founder of ISRO','There are some who question the relevance of space activities in a developing nation. To us, there is no ambiguity of purpose.'],
+ ['08-26',1918,'Katherine Johnson','Katherine_Johnson','Mathematician (NASA)','Like what you do, and then you will do your best.'],
+ ['09-22',1791,'Michael Faraday','Michael_Faraday','Physicist and chemist','Nothing is too wonderful to be true, if it be consistent with the laws of nature.'],
+ ['10-07',1885,'Niels Bohr','Niels_Bohr','Physicist','An expert is a person who has made all the mistakes that can be made in a very narrow field.'],
+ ['10-15',1931,'A. P. J. Abdul Kalam','A._P._J._Abdul_Kalam','Aerospace scientist','Dream, dream, dream. Dreams transform into thoughts and thoughts result in action.'],
+ ['11-07',1867,'Marie Curie','Marie_Curie','Physicist and chemist','One never notices what has been done; one can only see what remains to be done.'],
+ ['11-09',1934,'Carl Sagan','Carl_Sagan','Astronomer','Science is a way of thinking much more than it is a body of knowledge.'],
+ ['11-20',1889,'Edwin Hubble','Edwin_Hubble','Astronomer','Equipped with his five senses, man explores the universe around him and calls the adventure Science.'],
+ ['12-10',1815,'Ada Lovelace','Ada_Lovelace','Mathematician','The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.'],
+ ['12-22',1887,'Srinivasa Ramanujan','Srinivasa_Ramanujan','Mathematician','An equation for me has no meaning unless it expresses a thought of God.'],
+ ['12-25',1642,'Isaac Newton','Isaac_Newton','Physicist and mathematician','If I have seen further it is by standing on the shoulders of giants.'],
+ ['12-27',1822,'Louis Pasteur','Louis_Pasteur','Chemist and microbiologist','In the fields of observation, chance favours only the prepared mind.']];
 /* today's birthday, else the next one (and how many days away) */
 function sciOfDay(){const t=new Date(addDays(0)+'T12:00'),y=t.getFullYear();
   let best=null;SCI.forEach(s=>{let d=new Date(`${y}-${s[0]}T12:00`);if(d<t&&s[0]!==addDays(0).slice(5))d=new Date(`${y+1}-${s[0]}T12:00`);const n=Math.round((d-t)/864e5);if(!best||n<best.n)best={s,n,d};});return best;}
-function sciCard(){const x=sciOfDay();if(!x)return'';const [md,yr,name,field,q]=x.s,date=x.d.toLocaleDateString('en-IN',{day:'numeric',month:'long'});
+function sciCard(){const x=sciOfDay();if(!x)return'';const [md,yr,name,wiki,field,q]=x.s,ini=name.split(/\s+/).filter(w=>/^[A-Z][a-z]/.test(w)).map(w=>w[0]).slice(0,2).join(''),date=x.d.toLocaleDateString('en-IN',{day:'numeric',month:'long'});
   return`<div class="card sci"><div class="row" style="justify-content:space-between;gap:6px"><span class="note" style="font-weight:650">${x.n===0?'🎂 Born on this day':'🔬 Scientist birthday'}</span><span class="tag ${x.n===0?'t-ok':''}">${x.n===0?'Happy birthday!':x.n===1?'Tomorrow':date+' · in '+x.n+' days'}</span></div>
-    <div style="margin-top:6px"><b>${esc(name)}</b> <span class="note">· ${esc(field)} · born ${date} ${yr}</span></div>
-    <blockquote>“${esc(q)}”</blockquote></div>`;}
+    <div class="sciRow"><div class="sciPic" data-wiki="${esc(wiki)}" aria-hidden="true">${esc(ini)}</div><div><b>${esc(name)}</b><br><span class="note">${esc(field)} · born ${date} ${yr}</span></div></div>
+    <blockquote>“${esc(q)}”</blockquote><div class="note sciCred" hidden>Photo: <a href="https://en.wikipedia.org/wiki/${esc(wiki)}" target="_blank" rel="noopener">Wikipedia</a></div></div>`;}
+/* the photo comes from Wikipedia's page summary, fetched by the person's own browser and remembered; offline or blocked = the initials stay */
+function sciPhoto(root){const box=root.querySelector('.sciPic[data-wiki]');if(!box)return;const w=box.dataset.wiki,k='sciImg|'+w;
+  const show=u=>{if(!u)return;const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{box.textContent='';box.appendChild(im);const c=box.closest('.sci').querySelector('.sciCred');if(c)c.hidden=false;};im.src=u;};
+  const have=store.get(k);if(have)return show(have);
+  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(w),{credentials:'omit'}).then(r=>r.ok?r.json():null)
+    .then(j=>{const u=j&&j.thumbnail&&j.thumbnail.source;if(u){store.set(k,u);show(u);}}).catch(()=>{});}
 function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.innerHTML='';return;}
   if(!SOL||!SOL.ok){el.innerHTML='<div class="card"><p class="muted">The timetable is not ready yet.</p></div>';return;}
   if(k==='teacher')return teacherHome(el);
@@ -2099,7 +2109,7 @@ function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.in
       ${[...over,...dueT].length?`<table class="list">${[...over,...dueT].map(i=>`<tr><td><span class="chip" style="background:${subColor(i.sub)}"></span>${esc(i.sub)}</td><td>${esc(i.title)}</td><td>${i.due<t?'<span class="tag t-bad">overdue</span>':'<span class="tag t-warn">today</span>'}</td></tr>`).join('')}</table>`:'<p class="muted">Nothing due today.</p>'}
       <p class="note">${open.length} item(s) to do in all.</p></div>`:''}
   </div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
   bindWard(renderHome);}
 
 function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),mine=L=>L.t===me&&liveLesson(L),today=teacherDay(me,addDays(0)).filter(mine),{M,st}=SOL;
@@ -2131,7 +2141,7 @@ function teacherHome(el){const me=myT(),T=DATA.teachers.find(x=>x.id===me),mine=
     <div class="card"><h2>My batches</h2><table class="list"><tr><th>Batch</th><th>Subject</th><th>Students</th></tr>${bl.map(x=>`<tr><td>${esc(bName(x.b))}<br><span class="note">${esc(cName((DATA.batches.find(b=>b.id===x.b)||{}).centre))}</span></td><td><span class="chip" style="background:${subColor(x.sub)}"></span>${x.sub}</td><td>${(DATA.batches.find(b=>b.id===x.b)||{}).strength||'–'}</td></tr>`).join('')}</table></div>
     ${comingUpHtml()}
   </div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
   bindWard(renderHome);bindSubAnswers(renderHome);if($('#hmAtt'))$('#hmAtt').onclick=()=>{ATSEL=cur.id;ATDRAFT=null;showTab('att');};}
 
 /* ======================= CSV reading (quotes, commas inside quotes) ======================= */
@@ -2797,7 +2807,7 @@ function renderToday(){const el=$('#todayView');if(!canEdit()){el.innerHTML='';r
       <td>${!liveLesson(L)?'–':A?`<span class="tag ${A.absent.length?'t-warn':'t-ok'}">${A.absent.length} absent</span>`:(past||(isToday&&L.b<=now))?'<span class="tag t-bad">not taken</span>':'<span class="note">later</span>'}</td>
       ${past?'':`<td>${L.st==='off'?'<span class="note">calendar</span>':canRunCentre(L.centre)?opts(L):'<span class="note">other centre</span>'}</td>`}</tr>`;}).join('')}</table></div>`:'<p class="muted">No lectures on this day.</p>'}
     <p class="note">A substitute must teach the subject at that centre, be free then, be under the daily limit and have time to travel. They get a request on their phone and accept or decline it. Students and parents see the change; they never see a leave reason. Holidays, closures, tests and extra lectures are set in the Calendar.</p></div>`;
-  el.insertAdjacentHTML('beforeend',sciCard());
+  el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);
   $('#tdDate').onchange=()=>{TDATE=$('#tdDate').value||addDays(0);TMSG='';renderToday();};
   $('#tdPrev').onclick=()=>{TDATE=isoAdd(TDATE,-1);TMSG='';renderToday();};$('#tdNext').onclick=()=>{TDATE=isoAdd(TDATE,1);TMSG='';renderToday();};
   if($('#tdNow'))$('#tdNow').onclick=()=>{TDATE=addDays(0);TMSG='';renderToday();};
