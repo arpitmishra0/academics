@@ -3254,7 +3254,7 @@ function renderImport(){const el=$('#impCard');if(!el)return;if(ROLE!=='sa'){el.
 let ADD=null,ADDMSG='';
 function readAddWorkbook(wb){const err=[],warn=[],E=(sh,row,m)=>err.push(`${sh} row ${row}: ${m}`),W=(sh,row,m)=>warn.push(`${sh} row ${row}: ${m}`);
   const mine=adminCentre(),has=k=>!!wb.Sheets[WB_SHEETS[k]],out={teachers:[],batches:[],plan:[],students:[]};
-  if(!['teachers','batches','plan','students'].some(has))err.push('No sheet named Teachers, Batches, Weekly plan or Students was found. Use "Download the blank sheet" below.');
+  if(!['teachers','batches','plan','students'].some(has))err.push('No sheet named Teachers, Batches, Weekly plan or Students was found. Use "Download the simple template" below.');
   const cen=new Set(DATA.centres.map(c=>c.id)),per=new Set(DATA.periods.map(p=>p.n)),tOld=new Map(DATA.teachers.map(t=>[t.id,t])),bOld=new Map(DATA.batches.map(b=>[b.id,b]));
   const tNew=new Map(),bNew=new Map(),seen=new Set();
   if(has('teachers'))wbRows(wb,'teachers','Teacher ID',8,err).forEach(({row,v})=>{const id=wbTxt(v[0]).toUpperCase();
@@ -3296,6 +3296,66 @@ function readAddWorkbook(wb){const err=[],warn=[],E=(sh,row,m)=>err.push(`${sh} 
       parents:[[wbTxt(v[6]),wbTxt(v[7]),m1],[wbTxt(v[9]),wbTxt(v[10]),m2]].filter(p=>p[2])});});
   out.teachers=[...tNew.values()];out.batches=[...bNew.values()];
   return{out,err,warn};}
+/* ======================= easy upload format: headings by name, any order, extra columns ignored =======================
+   easyCanon(wb) turns a simple sheet ("Student name | Batch | DOB | Parent mobile …", one list or several) into the app's
+   own layout (WB_HEAD order) so readAddWorkbook checks it as before. Missing IDs are found by name or made up. */
+const EZ_KEY=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const EZ={
+  students:{roll:['rollnumber','rollnumberoptional','rollno','roll','rollnum','grno','admissionno'],name:['studentname','name','student','studentsname','fullname','nameofstudent'],batch:['batchid','batch','batchname','class','classbatch','section'],
+    dob:['dateofbirth','dob','birthdate','birthday','dateofbirthddmmyyyy'],school:['school','schoolname'],smob:['studentmobile','studentphone','studentcontact','studentmobileno'],
+    p1n:['parent1name','parentname','fathername','mothername','guardianname','parent','parentsname'],p1r:['parent1relation','relation','relationship'],
+    p1m:['parent1mobile','parentmobile','mobile','phone','mobileno','mobilenumber','contact','contactno','parentphone','whatsapp','whatsappno','fathermobile','mothermobile','parentmobileno','parentcontact'],
+    p2n:['parent2name'],p2r:['parent2relation'],p2m:['parent2mobile','parent2phone']},
+  teachers:{id:['teacherid','teacheridoptional','teachercode','code','id'],name:['teachername','name','teacher','fullname'],mobile:['mobile','phone','mobileno','mobilenumber','contact','contactno'],subjects:['subjects','subject'],
+    centres:['centres','centre','centers','center','centreid','centres(ids)','branch'],max:['maxlecturesaday','maxperday','maxlectures','max','lecturesaday'],transport:['transport'],off:['unavailabletimes','unavailable','notavailable']},
+  batches:{id:['batchid','batchidoptional','id','code','batchcode'],name:['batchname','name','batch'],cls:['class','standard','std','grade'],course:['course','stream','board'],centre:['centreid','centre','center','centrename','centername','branch'],
+    periods:['periodsallowed','periods','timing','timings'],strength:['students','studentsabout','strength','size','noofstudents']},
+  plan:{batch:['batchid','batch','batchname'],subject:['subject'],n:['lecturesaweek','lectures','lecturesperweek','perweek','lectureperweek'],teacher:['teacherid','teacher','teachername']}};
+const EZ_ORDER={students:['roll','name','batch','dob','school','smob','p1n','p1r','p1m','p2n','p2r','p2m'],teachers:['id','name','mobile','subjects','centres','max','transport','off'],
+  batches:['id','name','cls','course','centre','periods','strength'],plan:['batch','subject','n','teacher']};
+const EZ_NEED={students:['name'],teachers:['name','subjects'],batches:['name'],plan:['batch','subject','teacher']};
+function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students:[]},where={teachers:[],batches:[],plan:[],students:[]},notes=[];
+  wb.SheetNames.forEach(sn=>{const aoa=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true,blankrows:true});if(!aoa.length)return;
+    const lsn=EZ_KEY(sn);let best=null;
+    for(let hi=0;hi<Math.min(10,aoa.length);hi++){const hk=aoa[hi].map(EZ_KEY);
+      Object.entries(EZ).forEach(([kind,F])=>{const col={},used=new Set();
+        Object.entries(F).forEach(([f,syn])=>{for(const s of syn){const i=hk.findIndex((h,j)=>h===s&&!used.has(j));if(i>=0){col[f]=i;used.add(i);break;}}});
+        const ok=EZ_NEED[kind].every(f=>col[f]!=null)&&(kind!=='students'||col.batch!=null||col.roll!=null||true);
+        if(!ok)return;let sc=Object.keys(col).length+(lsn.includes(kind.replace(/s$/,''))||(kind==='plan'&&lsn.includes('plan'))?5:0);
+        if(kind==='batches'&&col.subject!=null)sc-=5;if(kind==='students'&&col.subjects!=null)sc-=5;
+        if(kind==='teachers'&&(col.subjects==null))sc-=9;if(kind==='batches'&&col.centre==null&&col.cls==null&&col.course==null)sc-=9;
+        if(!best||sc>best.sc)best={kind,col,hi,sc,hk};});}
+    if(!best){if(!/^read ?me|lists?$/i.test(sn))notes.push(`Sheet "${sn}" skipped: no heading row found (e.g. Student name, Batch).`);return;}
+    const {kind,col,hi,hk}=best;
+    /* father / mother in the heading gives the relation */
+    const relHint=col.p1n!=null?(/father/.test(hk[col.p1n])?'Father':/mother/.test(hk[col.p1n])?'Mother':''):'';
+    aoa.slice(hi+1).forEach((r,i)=>{const v=EZ_ORDER[kind].map(f=>col[f]!=null?r[col[f]]:'');if(!v.some(c=>wbTxt(c)!==''))return;
+      if(kind==='students'){if(col.batch==null)v[2]=sn.trim();if(!wbTxt(v[7])&&relHint&&wbTxt(v[8]))v[7]=relHint;}
+      out[kind].push(v);where[kind].push(`${sn} row ${hi+2+i}`);});});
+  /* names → IDs */
+  const cByAny=new Map();DATA.centres.forEach(c=>{cByAny.set(EZ_KEY(c.id),c.id);cByAny.set(EZ_KEY(c.name),c.id);});
+  const cen=v=>wbList(v).map(x=>cByAny.get(EZ_KEY(x))||x.toUpperCase()).join(', ');
+  const tBy=new Map();DATA.teachers.forEach(t=>{tBy.set(EZ_KEY(t.id),t.id);tBy.set(EZ_KEY(t.name),t.id);});
+  let tn=Math.max(100,...DATA.teachers.map(t=>/^T\d+$/.test(t.id)?+t.id.slice(1):0));
+  out.teachers.forEach(v=>{let id=wbTxt(v[0]).toUpperCase();if(!id)id=tBy.get(EZ_KEY(v[1]))||('T'+(++tn));v[0]=id;tBy.set(EZ_KEY(id),id);tBy.set(EZ_KEY(v[1]),id);v[4]=cen(v[4]);});
+  const bBy=new Map();DATA.batches.forEach(b=>{bBy.set(EZ_KEY(b.id),b.id);bBy.set(EZ_KEY(b.name),b.id);});
+  const taken=new Set(DATA.batches.map(b=>b.id));
+  out.batches.forEach(v=>{v[4]=cen(v[4])||adminCentre()||'';let id=wbTxt(v[0]).toUpperCase();
+    if(!id)id=bBy.get(EZ_KEY(v[1]))||'';
+    if(!id){const base=((v[4]?v[4]+'-':'')+String(v[1]).toUpperCase().replace(/[^A-Z0-9]/g,'')).slice(0,18);id=base;let k=2;while(taken.has(id))id=base.slice(0,17)+(k++);}
+    v[0]=id;taken.add(id);bBy.set(EZ_KEY(id),id);bBy.set(EZ_KEY(v[1]),id);
+    if(v[2]!==''){const c=String(v[2]).replace(/^(class|std|standard)\s*/i,'').replace(/(st|nd|rd|th)$/i,'').trim();v[2]=/^drop/i.test(c)?'Dropper':c;}});
+  const bid=x=>bBy.get(EZ_KEY(x))||wbTxt(x).toUpperCase();
+  out.plan.forEach(v=>{v[0]=bid(v[0]);v[3]=tBy.get(EZ_KEY(v[3]))||wbTxt(v[3]).toUpperCase();});
+  /* students: batch by name or ID; no roll number = the same name in the same batch is updated, not added twice */
+  const byNB=new Map(DATA.students.map(s=>[EZ_KEY(s.name)+'|'+s.batch,s]));
+  out.students.forEach(v=>{v[2]=wbTxt(v[2])?bid(v[2]):'';if(!wbTxt(v[0])){const s=byNB.get(EZ_KEY(v[1])+'|'+v[2]);if(s&&s.roll)v[0]=s.roll;}});
+  const nwb=X.utils.book_new();
+  Object.entries(out).forEach(([k,rows])=>{if(!rows.length)return;X.utils.book_append_sheet(nwb,X.utils.aoa_to_sheet([['(easy format)'],WB_HEAD[k],...rows]),WB_SHEETS[k]);});
+  return{wb:nwb,where,notes};}
+/* problems point at the person's own sheet and row */
+function easyRead(wb){const c=easyCanon(wb),res=readAddWorkbook(c.wb),fix=m=>m.replace(/^(Teachers|Batches|Weekly plan|Students) row (\d+):/,(a,sh,n)=>{const k={Teachers:'teachers',Batches:'batches','Weekly plan':'plan',Students:'students'}[sh],w=c.where[k][+n-3];return w?w+':':a;});
+  res.err=res.err.map(fix);res.warn=[...c.notes,...res.warn.map(fix)];return res;}
 function applyAdd(o){const n={t:0,tu:0,b:0,bu:0,s:0,su:0};
   o.teachers.forEach(t=>{const {_old,...rec}=t,x=DATA.teachers.find(y=>y.id===t.id);if(x){Object.assign(x,rec);n.tu++;}else{DATA.teachers.push({...rec,off:[],offWhy:{}});n.t++;}});
   o.batches.forEach(b=>{const {_old,...rec}=b,x=DATA.batches.find(y=>y.id===b.id);if(x){Object.assign(x,rec);n.bu++;}else{DATA.batches.push(rec);n.b++;}});
@@ -3308,14 +3368,25 @@ function applyAdd(o){const n={t:0,tu:0,b:0,bu:0,s:0,su:0};
       if(!p){p={id:'G'+(++gn),name:pn||'Parent',rel,mobile:mob,wards:[]};DATA.parents.push(p);pBy.set(mob,p);}else if(pn&&(!p.name||p.name==='Parent'))p.name=pn;
       if(!p.wards.includes(s.id))p.wards.push(s.id);});});
   SOL=null;save();renderRoles();renderAll();return n;}
-async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine=adminCentre()||(DATA.centres[0]||{}).id||'ALK',P=DATA.periods.slice(-3).map(p=>p.n).join(', ');
-  const add=(k,note,rows)=>X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([[note],WB_HEAD[k],...rows]),WB_SHEETS[k]);
-  add('teachers','One row per teacher. Same Teacher ID as one already in the app = update it. Subjects and centres: separate with commas. Delete the example rows.',[['T101','A. Sharma','9800000001','Physics',mine,4,'Own','']]);
-  add('batches',`One row per batch. Centre IDs in the app: ${DATA.centres.map(c=>c.id).join(', ')}. Periods: ${DATA.periods.map(p=>p.n).join(', ')}. Delete the example rows.`,[['XI-NEW','XI JEE New','11','JEE',mine,P,40]]);
-  add('plan','One row per batch and subject: who teaches it and how many lectures a week. Delete the example rows.',[['XI-NEW','Physics',4,'T101']]);
-  add('students','One row per student. Leave Roll number empty for a new student (the app gives one); an existing roll number = update that student. Date of birth DD-MM-YYYY. Delete the example rows.',
-    [['','Aditi Rao','XI-NEW','14-05-2010','Navrachana School','','Sunita Rao','Mother','9812345601','','','']]);
-  X.writeFile(wb,'add_to_app.xlsx');}
+async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine=adminCentre()||(DATA.centres[0]||{}).id||'ALK';
+  const bs=DATA.batches.filter(b=>!mine||!adminCentre()||b.centre===mine&&!b.test),eb=(bs[0]||{}).name||'Class 8 Foundation';
+  const sh=(n,rows,w)=>{const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,n);};
+  sh('Read me',[['HOW TO FILL THIS FILE'],[''],['1. Fill only the sheets you need. Delete the grey example row. Empty sheets are skipped.'],
+    ['2. Keep the heading row. Columns can be in any order; extra columns are ignored.'],
+    ['3. Students: Name and Batch are enough. Batch = batch name or batch ID from the list below.'],
+    ['4. Uploading the same student again (same name + batch) UPDATES them - use this to add DOB or parent mobile later.'],
+    ['5. Dates as DD-MM-YYYY. Mobile = 10 digits. Several subjects or centres: separate with commas.'],
+    ['6. New batch? Add it in the Batches sheet in the same file. IDs are made for you if left empty.'],
+    ['7. In the app: Data tab > Add from Excel > choose this file > check the preview > Add to the app.'],[''],
+    ['CENTRES (use the ID or name)'],...DATA.centres.map(c=>[c.id+'  =  '+c.name]),[''],
+    ['BATCHES ALREADY IN THE APP (ID  =  name)'],...bs.slice(0,300).map(b=>[b.id+'  =  '+b.name+'  ('+b.centre+')']),[''],
+    ['CLASSES: '+CLASSES.join(', ')],['COURSES: '+COURSES.join(', ')]],[90]);
+  sh('Students',[['Student name','Batch','Date of birth','School','Parent name','Relation','Parent mobile','Roll number (optional)'],
+    ['Aditi Rao',eb,'14-05-2012','Navrachana School','Sunita Rao','Mother','9812345601','']],[24,22,14,22,22,10,14,20]);
+  sh('Teachers',[['Name','Mobile','Subjects','Centres','Teacher ID (optional)'],['A. Sharma','9800000001','Physics, Maths',mine,'']],[22,14,22,14,20]);
+  sh('Batches',[['Batch name','Class','Course','Centre','Batch ID (optional)'],['Class 8 Foundation A','8','Foundation',mine,'']],[24,8,12,10,20]);
+  sh('Weekly plan',[['Batch','Subject','Lectures a week','Teacher'],['Class 8 Foundation A','Physics',3,'A. Sharma']],[24,14,16,20]);
+  X.writeFile(wb,'upload_template.xlsx');}
 function renderAdd(){const el=$('#addCard');if(!el)return;if(!canEdit()){el.hidden=true;return;}el.hidden=false;
   let box='';if(ADD){const {out:o,err,warn}=ADD,k=(a,l)=>`<div><b>${a}</b><span>${l}</span></div>`,nw=a=>a.filter(x=>!x._old&&!x.old).length;
     box=`<div style="margin-top:10px"><b>${esc(ADD.name)}</b><div class="kpi">${k(nw(o.teachers),'new teachers')}${k(o.teachers.length-nw(o.teachers),'teachers updated')}${k(nw(o.batches),'new batches')}${k(o.batches.length-nw(o.batches),'batches updated')}${k(o.plan.length,'weekly plan rows')}${k(nw(o.students),'new students')}${k(o.students.length-nw(o.students),'students updated')}</div>
@@ -3323,9 +3394,9 @@ function renderAdd(){const el=$('#addCard');if(!el)return;if(!canEdit()){el.hidd
       ${warn.length?`<div class="bar warn" style="margin-top:8px"><b>${warn.length} warning(s):</b><ul>${warn.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${warn.length>40?`<li>… and ${warn.length-40} more</li>`:''}</ul></div>`:''}
       <div class="row" style="margin-top:8px">${err.length?'':'<button class="btn" id="addGo">Add to the app</button>'}<button class="btn ghost" id="addNo">${err.length?'Close':'Cancel'}</button></div></div>`;}
   el.innerHTML=`<h2>Add from Excel</h2><p class="muted">Add or update <b>teachers, batches and students</b> from an Excel, Numbers (iPad / Mac) or Google Sheets file. Nothing already in the app is deleted.${adminCentre()?` You add to <b>${esc(adminCentre())}</b> only.`:''} You see every problem by row before anything changes.${LIVE?' New logins are made on the office PC (sync-logins).':''}</p>
-    <div class="row"><input type="file" id="addFile" accept=".xlsx,.xls,.ods,.numbers,application/vnd.apple.numbers"><button class="btn ghost" id="addTpl">Download the blank sheet</button><span class="note">${esc(ADDMSG)}</span></div>${box}`;
+    <div class="row"><input type="file" id="addFile" accept=".xlsx,.xls,.ods,.numbers,application/vnd.apple.numbers"><button class="btn ghost" id="addTpl">Download the simple template</button><span class="note">${esc(ADDMSG)}</span></div>${box}`;
   $('#addFile').onchange=async()=>{const f=$('#addFile').files[0];if(!f)return;ADDMSG='Reading…';renderAdd();
-    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});ADD={name:f.name,...readAddWorkbook(wbNorm(wb))};ADDMSG='';}catch(e){ADD=null;ADDMSG='Could not read it: '+e.message;}renderAdd();};
+    try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});ADD={name:f.name,...easyRead(wb)};ADDMSG='';}catch(e){ADD=null;ADDMSG='Could not read it: '+e.message;}renderAdd();};
   $('#addTpl').onclick=async()=>{try{await addTemplate();ADDMSG='Downloaded add_to_app.xlsx.';}catch(e){ADDMSG='Could not make it: '+e.message;}renderAdd();};
   if($('#addNo'))$('#addNo').onclick=()=>{ADD=null;renderAdd();};
   if($('#addGo'))$('#addGo').onclick=()=>{const n=applyAdd(ADD.out);ADD=null;
