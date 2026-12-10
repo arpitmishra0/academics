@@ -3301,7 +3301,7 @@ function readAddWorkbook(wb){const err=[],warn=[],E=(sh,row,m)=>err.push(`${sh} 
    own layout (WB_HEAD order) so readAddWorkbook checks it as before. Missing IDs are found by name or made up. */
 const EZ_KEY=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const EZ={
-  students:{roll:['rollnumber','rollnumberoptional','rollno','roll','rollnum','grno','admissionno'],name:['studentname','name','student','studentsname','fullname','nameofstudent'],batch:['batchid','batch','batchname','class','classbatch','section'],
+  students:{roll:['rollnumber','rollnumberoptional','rollno','roll','rollnum','grno','admissionno'],name:['studentname','name','student','studentsname','fullname','nameofstudent'],batch:['batchid','batch','batchname','classbatch','section','division','div'],cls:['class','standard','std','grade'],
     dob:['dateofbirth','dob','birthdate','birthday','dateofbirthddmmyyyy'],school:['school','schoolname'],smob:['studentmobile','studentphone','studentcontact','studentmobileno'],
     p1n:['parent1name','parentname','fathername','mothername','guardianname','parent','parentsname'],p1r:['parent1relation','relation','relationship'],
     p1m:['parent1mobile','parentmobile','mobile','phone','mobileno','mobilenumber','contact','contactno','parentphone','whatsapp','whatsappno','fathermobile','mothermobile','parentmobileno','parentcontact'],
@@ -3331,7 +3331,7 @@ function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students
     const relHint=col.p1n!=null?(/father/.test(hk[col.p1n])?'Father':/mother/.test(hk[col.p1n])?'Mother':''):'';
     aoa.slice(hi+1).forEach((r,i)=>{const v=EZ_ORDER[kind].map(f=>col[f]!=null?r[col[f]]:'');if(!v.some(c=>wbTxt(c)!==''))return;
       if(kind==='students'){if(col.batch==null)v[2]=sn.trim();if(!wbTxt(v[7])&&relHint&&wbTxt(v[8]))v[7]=relHint;}
-      out[kind].push(v);where[kind].push(`${sn} row ${hi+2+i}`);});});
+      if(kind==='students')v.cls=col.cls!=null?r[col.cls]:'';out[kind].push(v);where[kind].push(`${sn} row ${hi+2+i}`);});});
   /* names → IDs */
   const cByAny=new Map();DATA.centres.forEach(c=>{cByAny.set(EZ_KEY(c.id),c.id);cByAny.set(EZ_KEY(c.name),c.id);});
   const cen=v=>wbList(v).map(x=>cByAny.get(EZ_KEY(x))||x.toUpperCase()).join(', ');
@@ -3349,7 +3349,13 @@ function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students
   out.plan.forEach(v=>{v[0]=bid(v[0]);v[3]=tBy.get(EZ_KEY(v[3]))||wbTxt(v[3]).toUpperCase();});
   /* students: batch by name or ID; no roll number = the same name in the same batch is updated, not added twice */
   const byNB=new Map(DATA.students.map(s=>[EZ_KEY(s.name)+'|'+s.batch,s]));
-  out.students.forEach(v=>{v[2]=wbTxt(v[2])?bid(v[2]):'';if(!wbTxt(v[0])){const s=byNB.get(EZ_KEY(v[1])+'|'+v[2]);if(s&&s.roll)v[0]=s.roll;}});
+  const clsOf=x=>{const c=wbTxt(x).replace(/^(class|std|standard)\s*/i,'').replace(/(st|nd|rd|th)$/i,'').trim();return /^drop/i.test(c)?'Dropper':c;};
+  const mineB=DATA.batches.filter(b=>!b.test&&(!adminCentre()||b.centre===adminCentre()));
+  /* Class + Batch columns: "8" + "A" finds the class-8 batch named …A; only a class = its single batch */
+  const byCls=(c,bt)=>{const k=EZ_KEY(bt),pool=mineB.filter(b=>String(b.cls)===c);if(!pool.length)return'';if(!k)return pool.length===1?pool[0].id:'';
+    for(const f of [b=>EZ_KEY(b.name)===k||EZ_KEY(b.id)===k,b=>EZ_KEY(b.name).endsWith(k)||EZ_KEY(b.id).endsWith(k),b=>k.length>2&&EZ_KEY(b.name).includes(k)]){const hit=pool.filter(f);if(hit.length===1)return hit[0].id;if(hit.length>1)return'';}return'';};
+  out.students.forEach(v=>{const c=clsOf(v.cls);if(c){const ex=bBy.get(EZ_KEY(v[2]));const b=ex&&(!DATA.batches.some(x=>x.id===ex)||mineB.some(x=>x.id===ex&&String(x.cls)===c))?ex:byCls(c,v[2]);if(b)v[2]=b;else if(!wbTxt(v[2]))v[2]='Class '+c;else v[2]=wbTxt(v[2])+' (class '+c+')';}
+    v[2]=wbTxt(v[2])?bid(v[2]):'';if(!wbTxt(v[0])){const s=byNB.get(EZ_KEY(v[1])+'|'+v[2]);if(s&&s.roll)v[0]=s.roll;}});
   const nwb=X.utils.book_new();
   Object.entries(out).forEach(([k,rows])=>{if(!rows.length)return;X.utils.book_append_sheet(nwb,X.utils.aoa_to_sheet([['(easy format)'],WB_HEAD[k],...rows]),WB_SHEETS[k]);});
   return{wb:nwb,where,notes};}
@@ -3381,8 +3387,8 @@ async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine
     ['CENTRES (use the ID or name)'],...DATA.centres.map(c=>[c.id+'  =  '+c.name]),[''],
     ['BATCHES ALREADY IN THE APP (ID  =  name)'],...bs.slice(0,300).map(b=>[b.id+'  =  '+b.name+'  ('+b.centre+')']),[''],
     ['CLASSES: '+CLASSES.join(', ')],['COURSES: '+COURSES.join(', ')]],[90]);
-  sh('Students',[['Student name','Batch','Date of birth','School','Parent name','Relation','Parent mobile','Roll number (optional)'],
-    ['Aditi Rao',eb,'14-05-2012','Navrachana School','Sunita Rao','Mother','9812345601','']],[24,22,14,22,22,10,14,20]);
+  sh('Students',[['Sr.No.','Student name','Class','Batch','Date of birth','Parent name','Parent mobile','Relation','School'],
+    [1,'Aditi Rao',(bs[0]||{}).cls||'8',eb,'14-05-2012','Sunita Rao','9812345601','Mother','Navrachana School']],[7,24,8,22,14,22,14,10,22]);
   sh('Teachers',[['Name','Mobile','Subjects','Centres','Teacher ID (optional)'],['A. Sharma','9800000001','Physics, Maths',mine,'']],[22,14,22,14,20]);
   sh('Batches',[['Batch name','Class','Course','Centre','Batch ID (optional)'],['Class 8 Foundation A','8','Foundation',mine,'']],[24,8,12,10,20]);
   sh('Weekly plan',[['Batch','Subject','Lectures a week','Teacher'],['Class 8 Foundation A','Physics',3,'A. Sharma']],[24,14,16,20]);
