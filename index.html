@@ -3389,7 +3389,7 @@ async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine
     ['CLASSES: '+CLASSES.join(', ')],['COURSES: '+COURSES.join(', ')]],[90]);
   sh('Students',[['Sr.No.','Student name','Class','Batch','Date of birth','Parent name','Parent mobile','Relation','School'],
     [1,'Aditi Rao',(bs[0]||{}).cls||'8',eb,'14-05-2012','Sunita Rao','9812345601','Mother','Navrachana School']],[7,24,8,22,14,22,14,10,22]);
-  sh('Teachers',[['Name','Mobile','Subjects','Centres','Teacher ID (optional)'],['A. Sharma','9800000001','Physics, Maths',mine,'']],[22,14,22,14,20]);
+  sh('Teachers',[['Sr.No.','Teacher name','Mobile','Subjects','Centres','Max lectures a day','Transport'],[1,'Anil Sharma','9800000001','Physics, Maths',(DATA.centres.find(c=>c.id===mine)||{}).name||mine,4,'Own']],[7,24,14,22,20,12,10]);
   sh('Batches',[['Batch name','Class','Course','Centre','Batch ID (optional)'],['Class 8 Foundation A','8','Foundation',mine,'']],[24,8,12,10,20]);
   sh('Weekly plan',[['Batch','Subject','Lectures a week','Teacher'],['Class 8 Foundation A','Physics',3,'A. Sharma']],[24,14,16,20]);
   X.writeFile(wb,'upload_template.xlsx');}
