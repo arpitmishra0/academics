@@ -2334,6 +2334,9 @@ function demoKeys(){DATA.keys={E2:[
 
 /* ======================= sign in (demo mode; the real check happens on the server, see backend/) ======================= */
 const DEMO_DOB=['2009-03-14','2008-11-02','2009-07-25','2011-05-09','2011-01-30','2008-09-18','2008-12-06'];
+/* TEMPORARY while testing (revert before launch: set to false): stay signed in by default, and the Super Admin may use
+   "View as" on the live site to see any teacher, student or parent without signing in again */
+const DEV_EASY=true;
 const ss={get(k){try{return JSON.parse(localStorage.getItem(k)||sessionStorage.getItem(k));}catch(e){return null;}},
   set(k,v,keep){try{(keep?localStorage:sessionStorage).setItem(k,JSON.stringify(v));(keep?sessionStorage:localStorage).removeItem(k);}catch(e){}},
   del(k){try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch(e){}}};
@@ -2351,7 +2354,7 @@ function startSession(role,keep,viaDob){SESSION={role,at:Date.now(),dob:!!viaDob
   document.body.classList.remove('out');$('#login').hidden=true;renderRoles();applyRole(true);renderWho();}
 function signOutNow(){if(LIVE&&SB){flushNow().finally(()=>SB.auth.signOut().finally(()=>location.reload()));return;}ss.del('acSession');SESSION=null;EFORM=null;showLogin();}
 function renderWho(){if(!SESSION)return;const sa=SESSION.role==='sa',me=SESSION.role===ROLE;
-  $('#whoName').textContent=sa&&!me?`Super Admin · viewing as ${roleName()}`:roleName();$('#viewAs').hidden=!sa||LIVE;   /* "View as" is for the demo only: in the live app everyone sees just their own role */$('#pwBtn').hidden=!LIVE&&SESSION.role.startsWith('p:');
+  $('#whoName').textContent=sa&&!me?`Super Admin · viewing as ${roleName()}`:roleName();$('#viewAs').hidden=!sa||(LIVE&&!DEV_EASY);   /* "View as" is for the demo only: in the live app everyone sees just their own role */$('#pwBtn').hidden=!LIVE&&SESSION.role.startsWith('p:');
   const s=myStudent();$('#pwBar').hidden=!(me&&SESSION.dob&&(LIVE||s));}
 function showLogin(){document.body.classList.add('out');const el=$('#login');el.hidden=false;const lk=lockState(LMODE+':'+($('#lgId')?.value||'').trim().toLowerCase());
   const tabs=[['student','Student'],['parent','Parent'],['staff','Teacher / admin']];
@@ -2677,7 +2680,7 @@ async function liveLogins(){const el=$('#loginsCard');if(!canEdit()){el.hidden=t
 function liveBoot(){
   const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   sc.onload=async()=>{
-    const pick=()=>{try{return localStorage.getItem('acKeep')==='1'?localStorage:sessionStorage;}catch(e){return sessionStorage;}};
+    const pick=()=>{try{return localStorage.getItem('acKeep')==='1'||(DEV_EASY&&localStorage.getItem('acKeep')!=='0')?localStorage:sessionStorage;}catch(e){return sessionStorage;}};
     const st={getItem:k=>{try{return pick().getItem(k);}catch(e){return null;}},setItem:(k,v)=>{try{pick().setItem(k,v);}catch(e){}},removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch(e){}}};
     SB=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{storage:st,persistSession:true,autoRefreshToken:true}});
     const {data:{session}}=await SB.auth.getSession();
