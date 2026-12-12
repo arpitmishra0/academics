@@ -294,6 +294,52 @@ select,input,textarea{max-width:100%}
 .sciPic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .sciCred{margin-top:4px;font-size:11px}
 .sci blockquote{margin:8px 0 0;padding:6px 0 2px 12px;border-left:3px solid var(--primary);font-style:italic;color:var(--ink);line-height:1.45}
+/* ---------- practice (Practice tab) and the class-wise looks ---------- */
+.lhero .lstats{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
+.lav{font-size:38px;width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--primary-tint);background:var(--surface-2);cursor:pointer;line-height:1}
+.lgo{width:100%;margin-top:12px;min-height:48px;font-size:16px;white-space:normal;text-align:center}.lgo:disabled{opacity:1;background:var(--success-tint);color:var(--ok);border-color:var(--ok)}.lnote{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.lavs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lavs button{font-size:28px;width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);position:relative;cursor:pointer}
+.lavs button:disabled{opacity:.35;cursor:default}.lavs small{position:absolute;bottom:1px;right:3px;font-size:9px;color:var(--muted)}
+.lquiz .lq{font-size:20px;margin:4px 0 12px;line-height:1.35}
+.lopts{display:grid;gap:8px}.lopt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:16px;cursor:pointer;min-height:48px}
+.lopt .lk{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-weight:700;font-size:14px}
+.lopt.sel{border-color:var(--primary);background:var(--primary-tint)}.lopt.ok{border-color:var(--ok);background:var(--success-tint)}.lopt.bad{border-color:var(--bad);background:var(--danger-tint)}.lopt:disabled{cursor:default}
+.lbar{height:6px;background:var(--surface-2);border-radius:9px;overflow:hidden;margin-top:8px}.lbar i{display:block;height:100%;background:var(--primary);transition:width .3s}
+.lclock{font-variant-numeric:tabular-nums;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--surface-2)}.lclock.low{background:var(--danger-tint);color:var(--bad)}
+.lpts{font-weight:700}
+.lmascot{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--warning-tint)}.lmascot.good{background:var(--success-tint)}.lmascot>span{font-size:30px;line-height:1}
+.lpal{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lpal button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.lpal .done{background:var(--primary-tint)}.lpal .on{border:2px solid var(--primary)}
+.lres{border:2px solid var(--ok)}.lchest{margin-top:10px;padding:12px;border-radius:12px;background:var(--warning-tint);font-size:15px}
+.lboard tr.me td{background:var(--primary-tint);font-weight:650}
+.qmap{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.qnode{display:flex;align-items:center;gap:10px;margin-left:var(--x)}.qnode span{font-size:14px}
+.qnode button{width:46px;height:46px;flex:none;border-radius:50%;border:3px solid var(--line);background:var(--surface-2);font-weight:800;font-size:17px;color:var(--text)}
+.qnode.done button{background:#F5C542;border-color:#E0A800}
+.qnode.open button{background:var(--primary);border-color:var(--primary);color:var(--on-primary);cursor:pointer;animation:qpulse 1.6s infinite}
+.qnode.lock{opacity:.55}@keyframes qpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 22%,transparent)}}
+.lform{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border:1px dashed var(--ctl);border-radius:12px}
+.lform label{display:flex;flex-direction:column;gap:3px;font-size:13px}.lform label.row{flex-direction:row;align-items:center}
+.lpace li{margin:4px 0}
+.lhomec{border:2px solid var(--primary-tint)}
+body[data-look="play"]{--primary:#7C3AED;--primary-strong:#5B21B6;--primary-tint:#EDE9FE;--radius:22px}
+body[data-look="play"] .card{border:2px solid #E9D5FF}
+body[data-look="play"] .lhero{background:linear-gradient(135deg,#FDF4FF,#EDE9FE 60%,#E0F2FE)}
+body[data-look="play"] .btn{border-radius:999px}
+body[data-look="arena"]{--primary:#0E7490;--primary-strong:#155E75;--primary-tint:#CFFAFE;--radius:10px}
+body[data-look="arena"] .card{border-left:4px solid var(--primary)}
+body[data-look="arena"] .lhero{background:linear-gradient(135deg,#0F172A,#164E63);color:#F1F5F9}body[data-look="arena"] .lhero .lstats{color:#CBD5E1}
+body[data-look="focus"]{--primary:#334155;--primary-strong:#1E293B;--primary-tint:#E2E8F0;--radius:8px;--shadow:none}
+body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
+:root[data-theme="dark"] body[data-look="play"]{--primary:#C4B5FD;--primary-strong:#DDD6FE;--primary-tint:#2E1F5E;--on-primary:#1E1035}
+:root[data-theme="dark"] body[data-look="play"] .card{border-color:#4C1D95}:root[data-theme="dark"] body[data-look="play"] .lhero{background:linear-gradient(135deg,#2E1F5E,#151E33)}
+:root[data-theme="dark"] body[data-look="arena"]{--primary:#67E8F9;--primary-strong:#A5F3FC;--primary-tint:#164E63;--on-primary:#0B1220}
+:root[data-theme="dark"] body[data-look="focus"]{--primary:#CBD5E1;--primary-strong:#F1F5F9;--primary-tint:#1E293B;--on-primary:#0B1220}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) body[data-look="play"]{--primary:#C4B5FD;--primary-strong:#DDD6FE;--primary-tint:#2E1F5E;--on-primary:#1E1035}
+ :root:not([data-theme="light"]) body[data-look="play"] .card{border-color:#4C1D95}:root:not([data-theme="light"]) body[data-look="play"] .lhero{background:linear-gradient(135deg,#2E1F5E,#151E33)}
+ :root:not([data-theme="light"]) body[data-look="arena"]{--primary:#67E8F9;--primary-strong:#A5F3FC;--primary-tint:#164E63;--on-primary:#0B1220}
+ :root:not([data-theme="light"]) body[data-look="focus"]{--primary:#CBD5E1;--primary-strong:#F1F5F9;--primary-tint:#1E293B;--on-primary:#0B1220}}
 </style>
 </head>
 <body>
@@ -304,13 +350,14 @@ select,input,textarea{max-width:100%}
     <button class="hb" id="thBtn" title="Light / dark / follow the phone" aria-label="Theme"></button>
     <button class="hb" id="pwBtn" title="Change password"></button><button class="hb" id="outBtn" title="Sign out"></button></span>
 </header>
-<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="notices">Notices</button><button data-t="ttdev">Timetable maker</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
+<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="learn">Practice</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="notices">Notices</button><button data-t="ttdev">Timetable maker</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
 <div id="login" hidden></div><div id="pwDlg" hidden></div>
 <main>
 <div class="bar warn" id="pwBar" hidden>You are still using your first password (date of birth, or the one from the office). Choose your own so nobody else can open your account. <button class="btn" id="pwBar2" style="margin-left:8px">Choose a password</button></div>
 <!-- ======================= HOME (teacher, student, parent) ======================= -->
 <section id="tab-home" hidden><div id="homeView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 
+<section id="tab-learn" hidden><div id="learnView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 <!-- ======================= TODAY (admins: the morning board) ======================= -->
 <section id="tab-today" hidden><div id="todayView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 <!-- ======================= EXAMS AND RESULTS ======================= -->
@@ -618,7 +665,7 @@ const ICON={
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
 const TAB_ICON={attn:'alert',home:'home',today:'clock',tt:'cal',cal:'flag',att:'checksq',req:'inbox',notices:'bell',rules:'layers',data:'upload',
-  people:'users',leave:'plane',topics:'book',exams:'chart',hw:'edit',settings:'gear',privacy:'shield',ttdev:'layers'};
+  people:'users',learn:'cap',leave:'plane',topics:'book',exams:'chart',hw:'edit',settings:'gear',privacy:'shield',ttdev:'layers'};
 
 /* ---------- language: English / ગુજરાતી / हिंदी (subject names, codes and digits stay as they are) ---------- */
 const TR={
@@ -1824,11 +1871,11 @@ $('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
 
 /* ======================= who sees what: tabs per role ======================= */
 /* order = order in the menu; on a phone the first 4 sit in the bottom bar, the rest under "More" */
-const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics','exams','notices','people','data','settings','privacy','ttdev'],
-  teacher:['home','att','exams','leave','tt','topics','cal','notices'],
-  student:['home','tt','exams','hw','att','req','topics','cal','notices'],
-  parent:['home','att','exams','notices','tt','req','hw','topics','cal','privacy']};
-const TAB_LABEL={admin:{tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
+const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','cal','topics','exams','learn','notices','people','data','settings','privacy','ttdev'],
+  teacher:['home','att','exams','learn','leave','tt','topics','cal','notices'],
+  student:['home','learn','tt','exams','hw','att','req','topics','cal','notices'],
+  parent:['home','att','exams','learn','notices','tt','req','hw','topics','cal','privacy']};
+const TAB_LABEL={admin:{learn:'Question bank',tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{learn:'Questions & mocks',home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{learn:'Practice',home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
 function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&(t!=='ttdev'||ROLE==='sa'));}
@@ -2162,6 +2209,7 @@ function renderHome(){const k=roleKind(),el=$('#homeView');if(k==='admin'){el.in
       ${[...over,...dueT].length?`<table class="list">${[...over,...dueT].map(i=>`<tr><td><span class="chip" style="background:${subColor(i.sub)}"></span>${esc(i.sub)}</td><td>${esc(i.title)}</td><td>${i.due<t?'<span class="tag t-bad">overdue</span>':'<span class="tag t-warn">today</span>'}</td></tr>`).join('')}</table>`:'<p class="muted">Nothing due today.</p>'}
       <p class="note">${open.length} item(s) to do in all.</p></div>`:''}
   </div>`;
+  {const lc=learnHomeCard(sid);if(lc)(el.querySelector('.cols')||el).insertAdjacentHTML('afterbegin',lc);}
   el.insertAdjacentHTML('beforeend',sciCard());sciPhoto(el);sciFromWiki(el);
   bindWard(renderHome);}
 
@@ -2439,10 +2487,10 @@ function renderLogins(){if(LIVE)return liveLogins();const el=$('#loginsCard');if
 let SB=null,ME=null,SNAP={},STATS={},SAVE_T=null,SAVING=false,DIRTY=false;
 const LV_TABLES=[['settings','key'],['centres','id'],['teachers','id'],['teacher_off','teacher_id'],['batches','id'],['combos','id'],['students','id'],
   ['parents','id'],['parent_wards','parent_id,student_id'],['timetable','id'],['leaves','id'],['topics','key'],['exams','id'],
-  ['marks','exam_id,student_id,subject'],['answer_keys','exam_id'],['responses','exam_id,student_id'],['hw_plans','student_id'],
+  ['marks','exam_id,student_id,subject'],['answer_keys','exam_id'],['responses','exam_id,student_id'],['hw_plans','student_id'],['questions','id'],['mocks','id'],['learn','student_id'],
   ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id']];
-const LV_NEW=['requests','followups','consents'];   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
-const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily'],student:['hw_plans','requests'],parent:['requests','consents']};   /* admins: everything except the students' own trackers and parents' consent */
+const LV_NEW=['requests','followups','consents','questions','mocks','learn'];   /* practice tables: supabase/practice_tables.sql */   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
+const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily','questions','mocks'],student:['hw_plans','requests','learn'],parent:['requests','consents']};   /* admins: everything except the students' own trackers and parents' consent */
 const strip=(o,keys)=>{const c={...o};keys.forEach(k=>delete c[k]);return c;};
 const pkOf=(r,pk)=>pk.split(',').map(c=>r[c]).join('\u0001');
 const matchOf=(k,pk)=>{const cols=pk.split(','),v=k.split('\u0001');return Object.fromEntries(cols.map((c,i)=>[c,v[i]]));};
@@ -2472,6 +2520,9 @@ function toRows(){const D=DATA,o={};
   o.requests=(D.reqs||[]).map(r=>({id:r.id,student_id:r.sid,centre:cOf(r.sid),status:r.status,data:strip(r,['id','sid','status'])}));
   o.followups=Object.entries(D.follow||{}).map(([id,v])=>({id,centre:v.centre||null,data:v}));
   o.consents=Object.entries(D.consent||{}).map(([p,v])=>({parent_id:p,data:v}));
+  o.questions=(D.qbank||[]).filter(q=>!q.sample).map(q=>({id:q.id,cls:String(q.cls),subject:q.sub,data:strip(q,['id'])}));
+  o.mocks=(D.mocks||[]).map(m=>({id:m.id,batches:m.batches||[],data:strip(m,['id'])}));
+  o.learn=Object.entries(D.learn||{}).map(([s,v])=>({student_id:s,batch:(D.students.find(x=>x.id===s)||{}).batch||'',data:v}));
   return o;}
 function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value])),off=Object.fromEntries(T.teacher_off.map(r=>[r.teacher_id,r])),wards={};
   T.parent_wards.forEach(r=>(wards[r.parent_id]=wards[r.parent_id]||[]).push(r.student_id));
@@ -2487,7 +2538,9 @@ function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value
     topics:Object.fromEntries(T.topics.map(r=>[r.key,r.data])),exams:T.exams.map(r=>({id:r.id,...r.data,batches:r.batches,published:r.published})),
     marks:{},keys:Object.fromEntries(T.answer_keys.map(r=>[r.exam_id,r.data])),resp:{},plan:Object.fromEntries(T.hw_plans.map(r=>[r.student_id,r.data])),staff:[],
     reqs:(T.requests||[]).map(r=>({...r.data,id:r.id,sid:r.student_id,status:r.status})),follow:Object.fromEntries((T.followups||[]).map(r=>[r.id,r.data])),
-    consent:Object.fromEntries((T.consents||[]).map(r=>[r.parent_id,r.data]))};
+    consent:Object.fromEntries((T.consents||[]).map(r=>[r.parent_id,r.data])),
+    qbank:(T.questions||[]).map(r=>({...r.data,id:r.id,cls:r.cls,sub:r.subject})),mocks:(T.mocks||[]).map(r=>({...r.data,id:r.id,batches:r.batches||[]})),
+    learn:Object.fromEntries((T.learn||[]).map(r=>[r.student_id,r.data]))};
   T.marks.forEach(r=>{const e=D.marks[r.exam_id]=D.marks[r.exam_id]||{},s=e[r.student_id]=e[r.student_id]||{};s[r.subject]=r.value==='AB'?'AB':+r.value;});
   T.responses.forEach(r=>{(D.resp[r.exam_id]=D.resp[r.exam_id]||{})[r.student_id]=r.data;});
   R={...DEF_R,...(S.rules||{})};LOCKS=new Set(S.locks||[]);
@@ -2499,7 +2552,7 @@ async function flushSave(){
   if(SAVING){SAVE_T=setTimeout(flushSave,300);return;}SAVING=true;DIRTY=false;
   const rows=toRows(),allow=LV_WRITE[ME.role],admin=ME.role==='sa'||ME.role==='ca',errs=[];
   for(const [t,pk] of LV_TABLES){const cur=new Map(rows[t].map(r=>[pkOf(r,pk),JSON.stringify(r)])),old=SNAP[t]||new Map();
-    if((allow&&!allow.includes(t))||(admin&&t==='hw_plans')){SNAP[t]=cur;continue;}   /* not this person's to write */
+    if((allow&&!allow.includes(t))||(admin&&(t==='hw_plans'||t==='learn'))){SNAP[t]=cur;continue;}   /* not this person's to write */
     const ins=[],upd=[],del=[];
     for(const [k,v] of cur){if(!old.has(k))ins.push(JSON.parse(v));else if(old.get(k)!==v)upd.push([k,JSON.parse(v)]);}
     for(const k of old.keys())if(!cur.has(k))del.push(k);
@@ -3646,12 +3699,307 @@ function demoSeed2(){if(LIVE||DATA.demo4||!SOL||!SOL.ok)return;DATA.demo4=true;l
   const s1=st[0],s2=st.find(s=>s!==s1&&(DATA.parents||[]).some(p=>(p.wards||[]).includes(s.id)))||st[1];if(s1&&!DATA.reqs.some(r=>r.id==='RQd1'))DATA.reqs.push({id:'RQd1',sid:s1.id,kind:'backup',sub:((DATA.batches.find(b=>b.id===s1.batch)||{}).needs||[['Physics']])[0][0],what:'Missed the lecture on Laws of Motion',date:addDays(1),status:'pending',by:s1.name,byRole:'student',at:new Date(Date.now()-36e5).toISOString()});
   const P=s2&&(DATA.parents||[]).find(p=>(p.wards||[]).includes(s2.id));if(s2&&!DATA.reqs.some(r=>r.id==='RQd2'))DATA.reqs.push({id:'RQd2',sid:s2.id,kind:'early',date:addDays(0),time:'17:30',note:'Family function',status:'pending',by:P?P.name:'Parent',byRole:'parent',at:new Date(Date.now()-72e5).toISOString()});
   save();}
+/* ======================= PRACTICE: question bank, daily warm-up, streaks, leagues, quest map, mock tests, weak-spot drills =======================
+   Data: DATA.qbank  [{id,cls,sub,ch,topic,q,o:[4],a:0-3,hint,exp,by,byId}]           → table questions
+         DATA.mocks  [{id,name,cls,sub,chs:[],qids:[],min,batches:[],by,byId,at}]      → table mocks
+         DATA.learn  {sid:{pts,av,days:{iso:{n,c,p}},tp:{key:[right,total]},seen:{qid:1|0},mocks:{mid:{ans,t,sc,at}},quest:{key:1},chest:n,wk:{w,pts,days,c,n},tier}}
+                                                                                         → table learn (the student writes their own row)
+   Students of classes 6–7 get a playful look, 8–9 a challenge look, 10 a plain focused look (setLook). */
+const LOOK_OF=c=>({'6':'play','7':'play','8':'arena','9':'arena','10':'focus'})[String(c)]||'';
+function lookCls(){const k=roleKind();if(k!=='student'&&k!=='parent')return'';const sid=k==='student'?myStudent():curWard(),S=DATA.students.find(x=>x.id===sid);
+  return S?String((DATA.batches.find(b=>b.id===S.batch)||{}).cls||''):'';}
+function setLook(){document.body.dataset.look=LOOK_OF(lookCls());}
+
+const SAMPLE_Q=[
+ ['6','Maths','Fractions','Equivalent fractions','Which fraction is equal to 1/2?',['2/4','2/3','3/4','1/3'],0,'Multiply the top and the bottom by the same number.','1/2 = (1×2)/(2×2) = 2/4.'],
+ ['6','Maths','Fractions','Adding fractions','3/5 + 1/5 = ?',['4/10','4/5','3/25','2/5'],1,'Same denominator: add only the numerators.','3/5 + 1/5 = 4/5.'],
+ ['6','Maths','Number play','Prime numbers','The smallest prime number is',['0','1','2','3'],2,'A prime number has exactly two factors.','2 has the factors 1 and 2. The number 1 has only one factor.'],
+ ['6','Maths','Number play','Divisibility','Which number is divisible by 3?',['124','245','351','512'],2,'Add the digits. If the sum is divisible by 3, so is the number.','3 + 5 + 1 = 9, which is divisible by 3.'],
+ ['6','Maths','Perimeter and area','Perimeter','The perimeter of a square of side 6 cm is',['12 cm','24 cm','36 cm','30 cm'],1,'Perimeter of a square = 4 × side.','4 × 6 = 24 cm.'],
+ ['6','Science','Magnets','Magnetic materials','Which of these is attracted by a magnet?',['Wooden stick','Iron nail','Plastic scale','Rubber'],1,'Magnets attract some metals.','Iron is a magnetic material; wood, plastic and rubber are not.'],
+ ['6','Science','Magnets','Directions','A freely hanging bar magnet always comes to rest pointing',['East–West','North–South','Up–Down','In any direction'],1,'This is how a compass works.','A freely hanging magnet lines up along the Earth\'s north–south direction.'],
+ ['6','Science','Measurement and motion','Units','The SI unit of length is the',['centimetre','kilometre','metre','inch'],2,'It is the basic unit used all over the world.','The metre (m) is the SI unit of length.'],
+ ['6','Science','Food and health','Nutrients','Which food is rich in protein?',['Rice','Pulses (dal)','Sugar','Butter'],1,'Protein is the body-building nutrient.','Pulses give protein. Rice and sugar give carbohydrates, butter gives fat.'],
+ ['6','Science','States of water','Evaporation','Water changing into vapour on heating is called',['Condensation','Evaporation','Freezing','Melting'],1,'Think of wet clothes drying in the sun.','Liquid water turning into water vapour is evaporation.'],
+ ['7','Maths','Integers','Adding integers','(−7) + 4 = ?',['−11','−3','3','11'],1,'Start at −7 on the number line and move 4 steps right.','−7 + 4 = −3.'],
+ ['7','Maths','Integers','Multiplying integers','(−3) × (−5) = ?',['−15','15','−8','8'],1,'Negative × negative = positive.','(−3) × (−5) = +15.'],
+ ['7','Maths','Simple equations','Solving equations','If x + 7 = 12, then x = ?',['5','19','7','12'],0,'Take 7 away from both sides.','x = 12 − 7 = 5.'],
+ ['7','Maths','Lines and angles','Angle pairs','Two angles that add up to 90° are called',['Supplementary','Complementary','Vertically opposite','Adjacent'],1,'Supplementary angles add up to 180°.','Complementary angles add up to 90°.'],
+ ['7','Maths','Comparing quantities','Percentage','25% of 80 = ?',['20','25','40','16'],0,'25% is one quarter.','80 ÷ 4 = 20.'],
+ ['7','Science','Heat','Flow of heat','Heat always flows from',['a colder body to a hotter body','a hotter body to a colder body','nowhere: it stays put','liquids only'],1,'Think of a hot cup of tea cooling down.','Heat flows from the hotter body to the colder one.'],
+ ['7','Science','Acids, bases and salts','Acids','Lemon juice is',['acidic','basic','neutral','a salt'],0,'It tastes sour.','Lemon juice contains citric acid.'],
+ ['7','Science','Acids, bases and salts','Indicators','Blue litmus paper turns red in',['an acid','a base','pure water','salt solution'],0,'Acids turn blue litmus red.','An acid turns blue litmus red; a base turns red litmus blue.'],
+ ['7','Science','Nutrition in plants','Photosynthesis','Green plants make their food by',['respiration','photosynthesis','digestion','transpiration'],1,'They use sunlight, water and carbon dioxide.','Photosynthesis makes food (glucose) in the leaves using sunlight.'],
+ ['7','Science','Motion and time','Speed','Speed = ?',['distance × time','distance ÷ time','time ÷ distance','distance + time'],1,'Speed tells how much distance is covered per unit time.','Speed = distance ÷ time.'],
+ ['8','Maths','Rational numbers','Additive inverse','The additive inverse of −3/7 is',['3/7','−7/3','7/3','0'],0,'The two must add up to zero.','−3/7 + 3/7 = 0.'],
+ ['8','Maths','Linear equations','Solving equations','If 2x − 3 = 7, then x = ?',['2','5','4','10'],1,'First add 3 to both sides.','2x = 10, so x = 5.'],
+ ['8','Maths','Squares and square roots','Square roots','√144 = ?',['11','12','14','72'],1,'Which number times itself gives 144?','12 × 12 = 144.'],
+ ['8','Maths','Exponents and powers','Laws of exponents','2³ × 2² = ?',['2⁵','2⁶','4⁵','2¹'],0,'Same base: add the powers.','2³ × 2² = 2³⁺² = 2⁵ = 32.'],
+ ['8','Maths','Mensuration','Area','The area of a rectangle 8 m long and 5 m wide is',['13 m²','26 m²','40 m²','80 m²'],2,'Area = length × breadth.','8 × 5 = 40 m².'],
+ ['8','Science','Force and pressure','Pressure','Pressure = ?',['Force × Area','Force ÷ Area','Area ÷ Force','Force + Area'],1,'A sharp knife cuts better: same force, smaller area.','Pressure = force ÷ area.'],
+ ['8','Science','Friction','Reducing friction','Friction can be reduced by',['making surfaces rough','using a lubricant like oil','adding more weight','sprinkling sand'],1,'Think of oiling a squeaky door.','Lubricants make a smooth layer between surfaces.'],
+ ['8','Science','Sound','Propagation','Sound cannot travel through',['air','water','steel','vacuum'],3,'Sound needs particles to pass the vibration on.','There are no particles in a vacuum, so sound cannot travel.'],
+ ['8','Science','Microorganisms','Useful microbes','Milk is set into curd by',['yeast','Lactobacillus bacteria','viruses','algae'],1,'These bacteria are added with a spoon of old curd.','Lactobacillus bacteria turn milk into curd.'],
+ ['8','Science','Light','Reflection','"Angle of incidence = angle of reflection" is a law of',['refraction','reflection','dispersion','scattering'],1,'Light bouncing back from a mirror.','It is the second law of reflection.'],
+ ['9','Maths','Polynomials','Degree','The degree of 3x⁴ − 2x + 1 is',['1','3','4','7'],2,'Look for the highest power of x.','The highest power is 4.'],
+ ['9','Maths','Polynomials','Zeroes','The zero of p(x) = x − 5 is',['−5','0','5','1'],2,'Put p(x) = 0 and solve.','x − 5 = 0 gives x = 5.'],
+ ['9','Maths','Linear equations in two variables','Solutions','(2, 1) is a solution of',['x + y = 3','x − y = 3','2x + y = 3','x + 2y = 5'],0,'Put x = 2 and y = 1 in each.','2 + 1 = 3.'],
+ ['9','Maths','Triangles','Angle sum','The angles of a triangle add up to',['90°','180°','270°','360°'],1,'It is a straight angle.','The angle sum of any triangle is 180°.'],
+ ['9','Maths','Number systems','Irrational numbers','Which of these is irrational?',['√4','0.25','√2','3/7'],2,'An irrational number cannot be written as p/q.','√4 = 2, 0.25 = 1/4 and 3/7 are rational; √2 is not.'],
+ ['9','Science','Motion','Speed','A car covers 100 m in 5 s. Its speed is',['500 m/s','20 m/s','95 m/s','0.05 m/s'],1,'Speed = distance ÷ time.','100 ÷ 5 = 20 m/s.'],
+ ['9','Science','Force and laws of motion','Second law','A 2 kg mass has an acceleration of 3 m/s². The force on it is',['5 N','6 N','1.5 N','0.67 N'],1,'F = m × a.','F = 2 × 3 = 6 N.'],
+ ['9','Science','Force and laws of motion','Third law','The recoil of a gun is explained by Newton\'s',['first law','second law','third law','law of gravitation'],2,'Action and reaction.','The bullet goes forward, the gun pushes back: third law.'],
+ ['9','Science','Gravitation','Acceleration due to gravity','The value of g at the Earth\'s surface is about',['9.8 m/s²','6.67 m/s²','1.6 m/s²','98 m/s²'],0,'1.6 m/s² is on the Moon.','g ≈ 9.8 m/s² on Earth.'],
+ ['9','Science','Atoms and molecules','Symbols','The chemical symbol of sodium is',['S','So','Na','Sd'],2,'It comes from its Latin name, Natrium.','Sodium = Na.'],
+ ['10','Maths','Real numbers','HCF','The HCF of 12 and 18 is',['3','6','36','12'],1,'The biggest number that divides both.','12 = 2²×3, 18 = 2×3², HCF = 2×3 = 6.'],
+ ['10','Maths','Quadratic equations','Roots by factorisation','The roots of x² − 5x + 6 = 0 are',['2 and 3','−2 and −3','1 and 6','−1 and −6'],0,'Find two numbers that multiply to 6 and add to 5.','(x − 2)(x − 3) = 0, so x = 2 or 3.'],
+ ['10','Maths','Arithmetic progressions','Next term','The next term of 3, 7, 11, 15, … is',['17','18','19','20'],2,'Find the common difference.','d = 4, so 15 + 4 = 19.'],
+ ['10','Maths','Trigonometry','Standard values','sin 30° = ?',['1/2','√3/2','1','0'],0,'Think of the 30–60–90 triangle.','sin 30° = 1/2.'],
+ ['10','Maths','Trigonometry','Identities','sin²θ + cos²θ = ?',['0','1','2','tan θ'],1,'This is the basic identity.','sin²θ + cos²θ = 1 for every θ.'],
+ ['10','Science','Light','Concave mirror images','A concave mirror forms a real image when the object is placed',['between the pole and the focus','beyond the focus','anywhere','never: its images are always virtual'],1,'Between P and F you get a magnified virtual image.','An object beyond F gives a real, inverted image.'],
+ ['10','Science','Light','Power of a lens','The power of a lens of focal length +0.5 m is',['+0.5 D','+2 D','−2 D','+5 D'],1,'P = 1 ÷ f, with f in metres.','P = 1 ÷ 0.5 = +2 D.'],
+ ['10','Science','Electricity','Ohm\'s law','V = 6 V and R = 3 Ω. The current I is',['18 A','2 A','0.5 A','9 A'],1,'I = V ÷ R.','I = 6 ÷ 3 = 2 A.'],
+ ['10','Science','Chemical reactions','Oxidation','The rusting of iron is an example of',['a physical change','oxidation','reduction only','neutralisation'],1,'Iron reacts with oxygen and moisture.','Iron is oxidised to iron oxide (rust).'],
+ ['10','Science','Life processes','Photosynthesis','Photosynthesis takes place in the',['mitochondria','chloroplasts','nucleus','ribosomes'],1,'It needs the green pigment chlorophyll.','Chloroplasts contain chlorophyll.']
+].map((r,i)=>({id:'SQ'+(i+1),cls:r[0],sub:r[1],ch:r[2],topic:r[3],q:r[4],o:r[5],a:r[6],hint:r[7],exp:r[8],by:'Sample',sample:true}));
+const CHESTS=['🍯 Honey found in 3,000-year-old Egyptian tombs was still safe to eat.','🪐 A day on Venus is longer than its whole year.','🐙 An octopus has three hearts.',
+ '☀️ Sunlight takes about 8 minutes to reach the Earth.','🍌 Bananas are berries, but strawberries are not.','🧊 Water expands when it freezes. That is why ice floats.',
+ '🦴 An adult human has 206 bones.','⚡ A lightning bolt is hotter than the surface of the Sun.','🗼 The Eiffel Tower is about 15 cm taller in summer: the iron expands in the heat.',
+ '🧩 Puzzle: 3 cats catch 3 mice in 3 minutes. How many cats catch 100 mice in 100 minutes? Answer: 3 cats.','🧩 Puzzle: which is heavier, 1 kg of cotton or 1 kg of iron? Answer: neither, both are 1 kg.',
+ '🔢 1729 = 1³ + 12³ = 9³ + 10³. Ramanujan noticed it in a taxi number.','🔢 Zero cannot be written in Roman numerals.','🧩 Puzzle: what has hands but cannot clap? Answer: a clock.'];
+const AVATARS=[['🦊',0],['🐼',0],['🐯',50],['🦉',100],['🐬',200],['🦄',400],['🐉',700],['🚀',1000],['🤖',1500],['👑',2500]];
+const TIERS=[['Diamond',80,'💎'],['Gold',60,'🥇'],['Silver',35,'🥈'],['Bronze',0,'🥉']];
+const tierOf=s=>TIERS.find(t=>s>=t[1]);
+let LQZ=null,LQZ_T=null,PMSG='',LSUB='',LMOCK=null,LBOARD=null,QB_MSG='',QADD=null;
+const qbank=()=>(DATA.qbank=DATA.qbank||[]);
+const allQ=()=>[...qbank(),...(R.sampleQ===false?[]:SAMPLE_Q)];
+const qById=id=>allQ().find(q=>q.id===id);
+const tpKey=q=>q.sub+'|'+q.ch+'|'+(q.topic||q.ch);
+function isoWeek(iso){const d=new Date(iso+'T12:00');d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);
+  return d.getFullYear()+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0');}
+function learnOf(sid){DATA.learn=DATA.learn||{};const L=DATA.learn[sid]=DATA.learn[sid]||{pts:0,av:'🦊',days:{},tp:{},seen:{},mocks:{},quest:{},chest:0};
+  const w=isoWeek(addDays(0));if(!L.wk||L.wk.w!==w){const prev=L.wk;L.tier=prev&&prev.w===isoWeek(addDays(-7))?wkScore(prev):0;L.wk={w,pts:0,days:[],c:0,n:0};}
+  return L;}
+/* weekly league score 0–100: consistency (days practised, up to 5) and accuracy, not hours */
+const wkScore=wk=>wk&&wk.n?Math.round(60*Math.min(5,(wk.days||[]).length)/5+40*wk.c/wk.n):0;
+function streakOf(L){let s=0,d=0;if(!(L.days[addDays(0)]||{}).warm)d=-1;while((L.days[addDays(d)]||{}).warm){s++;d--;}return s;}
+const clsOfSid=sid=>{const S=DATA.students.find(x=>x.id===sid);return S?String((DATA.batches.find(b=>b.id===S.batch)||{}).cls||''):'';};
+const learnSid=()=>roleKind()==='student'?myStudent():roleKind()==='parent'?curWard():null;
+/* a seeded shuffle, so the day's warm-up stays the same if the page is reopened */
+function seeded(arr,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;const a=[...arr];for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)|0;const j=Math.abs(h)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function weakTopics(L,cls,n=3){return Object.entries(L.tp).map(([k,[r,t]])=>({k,r,t,p:r/t})).filter(x=>x.t>=2&&x.p<.7&&allQ().some(q=>q.cls===cls&&tpKey(q)===x.k)).sort((a,b)=>a.p-b.p||b.t-a.t).slice(0,n);}
+/* pick n questions: weak topics first, then ones not seen yet, then the rest */
+function pickQs(sid,pool,n,seed){const L=learnOf(sid),weak=new Set(weakTopics(L,clsOfSid(sid),5).map(x=>x.k));
+  const sc=q=>(weak.has(tpKey(q))?0:2)+(L.seen[q.id]==null?0:L.seen[q.id]?3:1);
+  return seeded(pool,seed).sort((a,b)=>sc(a)-sc(b)).slice(0,n);}
+function startQuiz(mode,qs,extra={}){if(!qs.length){PMSG='No questions for this yet. Ask your teacher to add some.';renderLearn();return;}
+  LQZ={mode,qs:qs.map(q=>q.id),i:0,ans:Array(qs.length).fill(null),tries:Array(qs.length).fill(0),t:Array(qs.length).fill(0),shown:Date.now(),fb:null,pts:0,...extra};
+  if(extra.min)LQZ.end=Date.now()+extra.min*60000;renderLearn();}
+function tick(){clearInterval(LQZ_T);LQZ_T=setInterval(()=>{const el=$('#qzClock');if(!LQZ||!LQZ.end||!el){if(!LQZ)clearInterval(LQZ_T);return;}
+  const left=Math.max(0,LQZ.end-Date.now());el.textContent=Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');el.classList.toggle('low',left<60000);
+  if(!left){clearInterval(LQZ_T);finishQuiz(true);}},500);}
+const stamp=()=>{if(!LQZ)return;LQZ.t[LQZ.i]+=Date.now()-LQZ.shown;LQZ.shown=Date.now();};
+/* practice modes (warm-up, drill, quest checkpoint): answer, see right or wrong at once; one more try with a hint */
+function answerNow(k){const q=qById(LQZ.qs[LQZ.i]);if(LQZ.fb&&LQZ.fb.done)return;LQZ.tries[LQZ.i]++;
+  if(k===q.a){stamp();LQZ.ans[LQZ.i]=k;const p=LQZ.tries[LQZ.i]===1?10:5;LQZ.pts+=p;LQZ.fb={ok:true,done:true,p,k};}
+  else if(LQZ.tries[LQZ.i]===1){LQZ.fb={ok:false,hint:true,k};}
+  else{stamp();LQZ.ans[LQZ.i]=k;LQZ.fb={ok:false,done:true,k};}
+  renderLearn();}
+function nextQ(){LQZ.fb=null;if(LQZ.i<LQZ.qs.length-1){LQZ.i++;LQZ.shown=Date.now();renderLearn();}else finishQuiz(false);}
+function finishQuiz(timeUp){if(!LQZ)return;if(LQZ.mode==='mock')stamp();const sid=myStudent();if(!sid){LQZ=null;renderLearn();return;}
+  const L=learnOf(sid),day=addDays(0),D=L.days[day]=L.days[day]||{n:0,c:0,p:0},qs=LQZ.qs.map(qById);let right=0;
+  qs.forEach((q,i)=>{const ok=LQZ.ans[i]===q.a,first=ok&&LQZ.tries[i]<=1;if(ok)right++;const k=tpKey(q),t=L.tp[k]=L.tp[k]||[0,0];t[0]+=ok?1:0;t[1]++;L.seen[q.id]=first?1:0;});
+  const ids=Object.keys(L.seen);if(ids.length>800)ids.slice(0,ids.length-800).forEach(k=>delete L.seen[k]);
+  let pts=LQZ.mode==='mock'?right*4:LQZ.pts;const res={mode:LQZ.mode,right,n:qs.length,timeUp};
+  if(LQZ.mode==='warm'){D.warm=1;pts+=5;res.streak=streakOf(L);if(res.streak>1&&res.streak%3===0){pts+=15;res.bonus=15;}}
+  if(LQZ.mode==='quest'&&right>=Math.ceil(qs.length*2/3)){L.quest[LQZ.key]=1;L.chest=(L.chest||0)+1;res.chest=CHESTS[(L.chest-1)%CHESTS.length];res.passed=true;}
+  if(LQZ.mode==='mock'){L.mocks[LQZ.mid]={ans:LQZ.ans,t:LQZ.t.map(x=>Math.round(x/1000)),sc:right,n:qs.length,at:nowStr(),min:LQZ.min};res.mid=LQZ.mid;}
+  if(LQZ.mode==='drill')L.drills=(L.drills||0)+1;
+  D.n+=qs.length;D.c+=right;D.p+=pts;L.pts+=pts;res.pts=pts;
+  if(!L.wk.days.includes(day))L.wk.days.push(day);L.wk.pts+=pts;L.wk.c+=right;L.wk.n+=qs.length;
+  clearInterval(LQZ_T);LQZ=null;PMSG='';LRES=res;LBOARD=null;save();renderLearn();}
+let LRES=null;
+function mockReport(m,r){const qs=m.qids.map(qById).filter(Boolean),avg=r.t.reduce((a,b)=>a+b,0)/Math.max(1,r.t.length),okT=qs.map((q,i)=>r.ans[i]===q.a?r.t[i]:null).filter(x=>x!=null);
+  const okAvg=okT.length?okT.reduce((a,b)=>a+b,0)/okT.length:avg,tips=[],mm=s=>s>=60?(s/60).toFixed(1).replace(/\.0$/,'')+' min':s+' s';
+  qs.forEach((q,i)=>{if(r.ans[i]!=null&&r.ans[i]!==q.a&&r.t[i]>Math.max(90,2*avg)){const save3=Math.max(1,Math.min(qs.length-1,Math.floor(r.t[i]/Math.max(30,okAvg))));
+    tips.push(`You spent ${mm(r.t[i])} on Question ${i+1} and still got it wrong. Skipping it and coming back later would have saved time for about ${save3} easier question${save3>1?'s':''}.`);}});
+  const blank=r.ans.filter(x=>x==null).length,used=r.t.reduce((a,b)=>a+b,0);
+  if(blank)tips.push(`You left ${blank} question${blank>1?'s':''} unanswered. Next time, answer the ones you know first, then come back to the hard ones.`);
+  if(m.min&&used<m.min*60*.5&&r.sc/r.n<.6)tips.push(`You used only ${mm(Math.round(used))} of ${m.min} minutes. Slow down and check each answer before moving on.`);
+  if(!tips.length)tips.push('Good pacing: no question took you much longer than the others.');
+  const tp={};qs.forEach((q,i)=>{const k=q.topic||q.ch,t=tp[k]=tp[k]||[0,0];t[0]+=r.ans[i]===q.a?1:0;t[1]++;});
+  const weak=Object.entries(tp).filter(([,[a,b]])=>a/b<.5).map(([k])=>k);
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(m.name)}: your result</h2><button class="btn ghost sm" id="lrBack">Back</button></div>
+    <div class="kpi"><div><b>${r.sc}/${r.n}</b><span>correct</span></div><div><b>${Math.round(100*r.sc/r.n)}%</b><span>score</span></div><div><b>${mm(Math.round(used))}</b><span>time used${m.min?` of ${m.min} min`:''}</span></div><div><b>${mm(Math.round(avg))}</b><span>per question</span></div></div>
+    <h3>Pacing</h3><ul class="lpace">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    ${weak.length?`<p><b>Weak spots:</b> ${weak.map(esc).join(', ')} <button class="btn sm" id="lrDrill">Drill these (10 min)</button></p>`:''}
+    <div class="twAuto"><table class="list"><tr><th>Q</th><th>Topic</th><th>Your answer</th><th>Time</th></tr>${qs.map((q,i)=>{const a=r.ans[i];return`<tr><td>${i+1}</td><td>${esc(q.topic||q.ch)}</td><td>${a==null?'<span class="tag">blank</span>':a===q.a?'<span class="tag t-ok">right</span>':`<span class="tag t-bad">wrong</span> <span class="note">answer: ${esc(q.o[q.a])}</span>`}</td><td style="${r.t[i]>Math.max(90,2*avg)?'color:var(--bad);font-weight:700':''}">${mm(r.t[i])}</td></tr>`;}).join('')}</table></div></div>`;}
+function quizHtml(){const q=qById(LQZ.qs[LQZ.i]),n=LQZ.qs.length,mock=LQZ.mode==='mock',fb=LQZ.fb,title={warm:"Today's warm-up",drill:'Weak-spot drill',quest:'Checkpoint',mock:LQZ.name}[LQZ.mode];
+  if(!q)return'<div class="card"><p class="muted">This question was removed.</p></div>';
+  const opt=(o,k)=>{let cls='lopt';if(mock){if(LQZ.ans[LQZ.i]===k)cls+=' sel';}else if(fb){if(fb.done&&k===q.a)cls+=' ok';if(k===fb.k&&!fb.ok)cls+=' bad';}
+    return`<button class="${cls}" data-qo="${k}" ${!mock&&fb&&fb.done?'disabled':''}><span class="lk">${'ABCD'[k]}</span>${esc(o)}</button>`;};
+  return`<div class="card lquiz"><div class="row" style="justify-content:space-between"><b>${esc(title)}</b><span class="muted">${LQZ.i+1} / ${n}</span>${LQZ.end?`<span class="lclock" id="qzClock">…</span>`:`<span class="lpts">⭐ ${LQZ.pts}</span>`}</div>
+    <div class="lbar"><i style="width:${100*(LQZ.i+(fb&&fb.done?1:0))/n}%"></i></div>
+    <p class="note" style="margin:10px 0 2px">${esc(q.sub)} · ${esc(q.ch)}${q.topic&&q.topic!==q.ch?' · '+esc(q.topic):''}</p><h2 class="lq">${esc(q.q)}</h2>
+    <div class="lopts">${q.o.map(opt).join('')}</div>
+    ${fb&&fb.hint?`<div class="lmascot"><span>🦉</span><div><b>Not quite. Here is a hint:</b><br>${esc(q.hint||'Read the question again slowly and rule out the options that cannot be right.')}<br><span class="note">Try once more for 5 points.</span></div></div>`:''}
+    ${fb&&fb.done?`<div class="lmascot ${fb.ok?'good':''}"><span>${fb.ok?'🎉':'🦉'}</span><div><b>${fb.ok?`Correct! +${fb.p}`:'The answer is '+esc(q.o[q.a])}</b>${q.exp?'<br>'+esc(q.exp):''}</div></div>`:''}
+    <div class="row" style="margin-top:12px;gap:8px">${mock?`<button class="btn ghost" id="qzPrev" ${LQZ.i?'':'disabled'}>Previous</button><button class="btn ghost" id="qzSkip">${LQZ.i<n-1?'Next':'Last question'}</button><span style="flex:1"></span><button class="btn" id="qzEnd">Submit test</button>`
+      :fb&&fb.done?`<button class="btn" id="qzNext">${LQZ.i<n-1?'Next question':'Finish'}</button>`:''}<button class="btn ghost sm" id="qzQuit">Leave</button></div>
+    ${mock?`<div class="lpal">${LQZ.qs.map((_,i)=>`<button data-qj="${i}" class="${i===LQZ.i?'on':''} ${LQZ.ans[i]!=null?'done':''}">${i+1}</button>`).join('')}</div>`:''}</div>`;}
+function bindQuiz(){document.querySelectorAll('[data-qo]').forEach(b=>b.onclick=()=>{const k=+b.dataset.qo;if(LQZ.mode==='mock'){LQZ.ans[LQZ.i]=LQZ.ans[LQZ.i]===k?null:k;renderLearn();}else answerNow(k);});
+  const go=i=>{stamp();LQZ.i=i;renderLearn();};
+  if($('#qzNext'))$('#qzNext').onclick=nextQ;if($('#qzPrev'))$('#qzPrev').onclick=()=>go(LQZ.i-1);
+  if($('#qzSkip'))$('#qzSkip').onclick=()=>{if(LQZ.i<LQZ.qs.length-1)go(LQZ.i+1);};
+  document.querySelectorAll('[data-qj]').forEach(b=>b.onclick=()=>go(+b.dataset.qj));
+  if($('#qzEnd'))$('#qzEnd').onclick=()=>{const blank=LQZ.ans.filter(x=>x==null).length;if(blank&&!confirm(`${blank} question(s) are not answered. Submit anyway?`))return;finishQuiz(false);};
+  $('#qzQuit').onclick=()=>{if(LQZ.mode==='mock'){if(!confirm('Leave the test? Your answers so far will be submitted.'))return;finishQuiz(false);return;}if(confirm('Leave? This attempt will not count.')){clearInterval(LQZ_T);LQZ=null;renderLearn();}};
+  if(LQZ&&LQZ.end)tick();}
+/* the quest map: chapters of a subject in order; passing a 3-question checkpoint opens the next one and a mystery chest */
+function questHtml(sid,L,cls,ro){const subs=[...new Set(allQ().filter(q=>q.cls===cls).map(q=>q.sub))];if(!subs.length)return'';if(!subs.includes(LSUB))LSUB=subs[0];
+  const chs=[...new Set(allQ().filter(q=>q.cls===cls&&q.sub===LSUB).map(q=>q.ch))],S=DATA.students.find(x=>x.id===sid);
+  const taught=new Set(Object.entries(DATA.topics||{}).filter(([k])=>k.startsWith(S.batch+'|')).map(([,v])=>v.ch));let open=true;
+  const nodes=chs.map((c,i)=>{const done=!!L.quest[LSUB+'|'+c],st=done?'done':open?'open':'lock';if(!done)open=false;
+    return`<div class="qnode ${st}" style="--x:${[8,38,64,30][i%4]}%"><button ${st==='open'&&!ro?`data-quest="${esc(c)}"`:'disabled'} aria-label="${esc(c)}">${done?'⭐':st==='open'?i+1:'🔒'}</button><span>${esc(c)}${taught.has(c)?' <i class="tag t-ok">taught</i>':''}</span></div>`;}).join('');
+  const nDone=chs.filter(c=>L.quest[LSUB+'|'+c]).length;
+  return`<div class="card fun"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🗺️ Quest map</h2><span class="muted">${nDone}/${chs.length} chapters · 🎁 ${L.chest||0} chest${L.chest===1?'':'s'}</span></div>
+    <div class="row" style="gap:6px;margin:8px 0">${subs.map(s=>`<button class="btn sm ${s===LSUB?'':'ghost'}" data-qsub="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <div class="qmap">${nodes}</div><p class="note">${ro?'':'Tap the next chapter: get 2 of 3 right to unlock the next one and open a mystery chest.'}</p></div>`;}
+function boardRows(L,sid){const S=DATA.students.find(x=>x.id===sid),mates=activeStudents().filter(s=>s.batch===S.batch);
+  if(LBOARD&&LBOARD.b===S.batch)return LBOARD.rows;
+  const w=isoWeek(addDays(0)),rows=mates.map(s=>{const x=(DATA.learn||{})[s.id],wk=x&&x.wk&&x.wk.w===w?x.wk:null;
+    return{sid:s.id,nm:s.id===sid?'You':s.name.split(' ')[0]+' '+(s.name.split(' ')[1]||'').slice(0,1),av:(x&&x.av)||'🙂',pts:wk?wk.pts:0,days:wk?wk.days.length:0,score:wkScore(wk)};}).filter(r=>r.pts||r.sid===sid);
+  if(LIVE&&SB&&!LBOARD){LBOARD={b:S.batch,rows};SB.rpc('batch_board',{w}).then(({data,error})=>{if(error||!data)return;
+    LBOARD={b:S.batch,rows:data.filter(r=>r.batch===S.batch).map(r=>({sid:r.sid,nm:r.sid===sid?'You':r.nm,av:r.av||'🙂',pts:r.pts,days:r.days,score:r.score}))};if(CURTAB==='learn'&&!LQZ)renderLearn();});}
+  return rows;}
+function leagueHtml(L,sid){const rows=[...boardRows(L,sid)].sort((a,b)=>b.score-a.score||b.pts-a.pts),me=rows.findIndex(r=>r.sid===sid),cur=tierOf(L.tier||0),nowT=tierOf(wkScore(L.wk));
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${cur[2]} ${cur[0]} league</h2><span class="muted">this week</span></div>
+    <p class="lnote">Your league score comes from <b>practising on more days</b> (up to 5 a week) and <b>getting answers right</b>, not from hours. This week so far: <b>${wkScore(L.wk)}</b> → next week ${nowT[2]} ${nowT[0]}.</p>
+    <table class="list lboard">${rows.slice(0,10).map((r,i)=>`<tr class="${r.sid===sid?'me':''}"><td>${i+1}</td><td>${r.av} ${esc(r.nm)}</td><td>${r.days} day${r.days===1?'':'s'}</td><td><b>${r.score}</b></td></tr>`).join('')}
+    ${me>=10?`<tr class="me"><td>${me+1}</td><td>${L.av} You</td><td>${rows[me].days} days</td><td><b>${rows[me].score}</b></td></tr>`:''}</table>
+    <p class="note">${TIERS.map(t=>`${t[2]} ${t[0]} ${t[1]}+`).join(' · ')}</p></div>`;}
+function mocksFor(sid){const S=DATA.students.find(x=>x.id===sid);return(DATA.mocks||[]).filter(m=>(m.batches||[]).includes(S.batch));}
+function renderLearn(){setLook();const el=$('#learnView');if(!el)return;const k=roleKind();
+  if(k==='admin'||k==='teacher')return renderBank(el);
+  const sid=learnSid(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No student linked.</p></div>';return;}
+  const ro=k==='parent',L=learnOf(sid),cls=clsOfSid(sid),pool=allQ().filter(q=>q.cls===cls),look=LOOK_OF(cls);
+  if(LQZ&&!ro){el.innerHTML=quizHtml();bindQuiz();return;}
+  if(LRES&&LRES.mid&&!ro){const m=(DATA.mocks||[]).find(x=>x.id===LRES.mid);el.innerHTML=m?mockReport(m,L.mocks[m.id]):'';
+    $('#lrBack').onclick=()=>{LRES=null;renderLearn();};if($('#lrDrill'))$('#lrDrill').onclick=()=>{LRES=null;pDrill(sid);};return;}
+  const warmDone=!!(L.days[addDays(0)]||{}).warm,streak=streakOf(L),weak=weakTopics(L,cls),ms=mocksFor(sid),tierNow=tierOf(L.tier||0);
+  const res=LRES?`<div class="card lres"><h2 style="margin:0 0 4px">${LRES.passed?'🎁 Chapter unlocked!':LRES.mode==='quest'?'Almost! Try the checkpoint again.':LRES.right===LRES.n?'🌟 Perfect!':'✅ Done!'}</h2>
+    <p style="margin:0">${LRES.right} of ${LRES.n} right · <b>+${LRES.pts} points</b>${LRES.streak?` · 🔥 ${LRES.streak}-day streak`:''}${LRES.bonus?` · streak bonus +${LRES.bonus}`:''}</p>${LRES.chest?`<div class="lchest">${esc(LRES.chest)}</div>`:''}</div>`:'';
+  const hero=`<div class="card lhero"><div class="row" style="gap:14px"><button class="lav" id="lAv" ${ro?'disabled':''} title="Change avatar">${L.av}</button>
+    <div style="flex:1;min-width:0"><h2 style="margin:0">${ro?esc(S.name.split(' ')[0])+"'s practice":look==='focus'?'Practice':'Hi '+esc(S.name.split(' ')[0])+'!'}</h2>
+      <div class="lstats"><span>🔥 <b>${streak}</b> day streak</span><span>⭐ <b>${L.pts}</b> points</span><span>${tierNow[2]} <b>${tierNow[0]}</b></span></div></div></div>
+    ${PMSG?`<p class="bar warn" style="margin-top:10px">${esc(PMSG)}</p>`:''}
+    ${ro?'':pool.length?`<button class="btn lgo" id="lWarm" ${warmDone?'disabled':''}>${warmDone?"✅ Today's warm-up done. Come back tomorrow!":"▶ Start today's 5-minute warm-up"}</button>`:'<p class="muted">No practice questions for your class yet.</p>'}
+    <div id="lAvPick" hidden class="lavs">${AVATARS.map(([a,p])=>`<button data-av="${a}" ${L.pts<p?'disabled':''} title="${p?p+' points':''}">${a}${L.pts<p?`<small>${p}</small>`:''}</button>`).join('')}</div></div>`;
+  const weakC=`<div class="card"><h2 style="margin:0 0 6px">🎯 Weak spots</h2>${weak.length?`<table class="list">${weak.map(w=>{const [sb,ch,tp]=w.k.split('|');return`<tr><td><b>${esc(tp)}</b><br><span class="note">${esc(sb)} · ${esc(ch)}</span></td><td style="text-align:right"><b style="color:var(--bad)">${Math.round(100*w.p)}%</b><br><span class="note">${w.r}/${w.t} right</span></td></tr>`;}).join('')}</table>
+      ${ro?'':'<button class="btn" id="lDrill">Start a 10-minute drill</button>'}`:'<p class="muted">No weak spots yet. Keep practising: topics you get wrong will show here.</p>'}</div>`;
+  const mockC=ms.length?`<div class="card"><h2 style="margin:0 0 6px">📝 Mock tests</h2><table class="list">${ms.map(m=>{const r=L.mocks[m.id];return`<tr><td><b>${esc(m.name)}</b><br><span class="note">${esc(m.sub)} · ${m.qids.length} questions · ${m.min} min</span></td><td style="text-align:right">${r?`<b>${r.sc}/${r.n}</b> <button class="btn ghost sm" data-mrep="${m.id}">Report</button>`:ro?'<span class="note">not taken</span>':`<button class="btn sm" data-mock="${m.id}">Start</button>`}</td></tr>`;}).join('')}</table></div>`:'';
+  const order=look==='play'?[res,hero,questHtml(sid,L,cls,ro),weakC,mockC,leagueHtml(L,sid)]:look==='focus'?[res,hero,mockC,weakC,leagueHtml(L,sid),questHtml(sid,L,cls,ro)]:[res,hero,leagueHtml(L,sid),mockC,weakC,questHtml(sid,L,cls,ro)];
+  el.innerHTML=(wardSelHtml()?`<div>${wardSelHtml()}</div>`:'')+order.join('');LRES=null;PMSG='';
+  bindWard(renderLearn);if(ro)return;
+  if($('#lWarm'))$('#lWarm').onclick=()=>startQuiz('warm',pickQs(sid,pool,5,sid+addDays(0)));
+  $('#lAv').onclick=()=>$('#lAvPick').hidden=!$('#lAvPick').hidden;
+  document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{L.av=b.dataset.av;save();renderLearn();});
+  if($('#lDrill'))$('#lDrill').onclick=()=>pDrill(sid);
+  document.querySelectorAll('[data-qsub]').forEach(b=>b.onclick=()=>{LSUB=b.dataset.qsub;renderLearn();});
+  document.querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>{const ch=b.dataset.quest;startQuiz('quest',pickQs(sid,pool.filter(q=>q.sub===LSUB&&q.ch===ch),3,sid+ch+Date.now()),{key:LSUB+'|'+ch});});
+  document.querySelectorAll('[data-mock]').forEach(b=>b.onclick=()=>{const m=DATA.mocks.find(x=>x.id===b.dataset.mock);if(!confirm(`${m.name}: ${m.qids.length} questions in ${m.min} minutes. The timer starts now. Ready?`))return;
+    startQuiz('mock',m.qids.map(qById).filter(Boolean),{mid:m.id,min:m.min,name:m.name});});
+  document.querySelectorAll('[data-mrep]').forEach(b=>b.onclick=()=>{LRES={mid:b.dataset.mrep};renderLearn();});}
+function pDrill(sid){const L=learnOf(sid),cls=clsOfSid(sid),wk=new Set(weakTopics(L,cls).map(x=>x.k)),pool=allQ().filter(q=>q.cls===cls&&wk.has(tpKey(q)));
+  const chs=new Set([...wk].map(k=>k.split('|').slice(0,2).join('|'))),more=pool.length<10?allQ().filter(q=>q.cls===cls&&!wk.has(tpKey(q))&&chs.has(q.sub+'|'+q.ch)):[];
+  startQuiz('drill',pickQs(sid,[...pool,...more],10,sid+Date.now()),{min:10});}
+/* a short card on the student's home page */
+function learnHomeCard(sid){const cls=clsOfSid(sid);if(!allQ().some(q=>q.cls===cls))return'';const L=learnOf(sid),done=!!(L.days[addDays(0)]||{}).warm,t=tierOf(L.tier||0);
+  return`<div class="card lhomec"><div class="row" style="justify-content:space-between;gap:10px"><div><h2 style="margin:0">${done?"✅ Today's warm-up done":"⚡ Today's warm-up"}</h2>
+    <span class="muted">🔥 ${streakOf(L)} day streak · ⭐ ${L.pts} points · ${t[2]} ${t[0]}</span></div><button class="btn ${done?'ghost':''}" data-go="learn">${done?'Practice':roleKind()==='parent'?'View':'Start'}</button></div></div>`;}
+
+/* ---------- teachers and admins: the question bank, mock tests and how batches are doing ---------- */
+function myBatchesForBank(){const me=myT();return DATA.batches.filter(b=>!b.test&&(me?(b.needs||[]).some(n=>n[2]===me):canRunCentre(b.centre)));}
+function canEditQ(q){return!q.sample&&(canEdit()||(myT()&&q.byId===myT()));}
+function readQBook(wb){const X=XLSX,out=[],err=[],K={cls:['class','std','standard','grade'],sub:['subject'],ch:['chapter','chaptername','lesson','unit'],topic:['subtopic','topic','concept'],
+    q:['question','questiontext','q'],a1:['optiona','a','option1','opt1','optiona)'],a2:['optionb','b','option2','opt2'],a3:['optionc','c','option3','opt3'],a4:['optiond','d','option4','opt4'],
+    ans:['answer','correctanswer','correct','ans','key','correctoption'],hint:['hint'],exp:['explanation','solution','reason','exp']};
+  wb.SheetNames.forEach(sn=>{if(/^\s*(read ?me|columns?|help|instructions?)\s*$/i.test(sn))return;const aoa=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
+    let hi=-1,col={};for(let h=0;h<Math.min(8,aoa.length)&&hi<0;h++){const hk=aoa[h].map(EZ_KEY),c={};Object.entries(K).forEach(([f,syn])=>{const i=hk.findIndex(x=>syn.includes(x));if(i>=0)c[f]=i;});if(c.q!=null&&c.a1!=null&&c.ans!=null){hi=h;col=c;}}
+    if(hi<0)return;
+    aoa.slice(hi+1).forEach((r,i)=>{const g=f=>col[f]!=null?String(r[col[f]]).trim():'',row=`${sn} row ${hi+2+i}`;if(!g('q'))return;
+      const o=[g('a1'),g('a2'),g('a3'),g('a4')].filter(x=>x!=='');const an=g('ans');let a=/^[a-d]$/i.test(an)?'abcd'.indexOf(an.toLowerCase()):/^[1-4]$/.test(an)?+an-1:o.findIndex(x=>x.toLowerCase()===an.toLowerCase());
+      const cls=g('cls').replace(/^(class|std|standard)\s*/i,'').replace(/(st|nd|rd|th)$/i,'').trim(),c=/^drop/i.test(cls)?'Dropper':cls;
+      if(!c)return err.push(`${row}: class missing`);if(!g('sub'))return err.push(`${row}: subject missing`);if(!g('ch'))return err.push(`${row}: chapter missing`);
+      if(o.length<2)return err.push(`${row}: give at least 2 options`);if(a<0||a>=o.length)return err.push(`${row}: answer "${an}" must be A, B, C or D`);
+      out.push({cls:c,sub:g('sub'),ch:g('ch'),topic:g('topic')||g('ch'),q:g('q'),o,a,hint:g('hint'),exp:g('exp')});});});
+  if(!out.length&&!err.length)err.push('No questions found. Keep the heading row: Class, Subject, Chapter, Question, Option A–D, Answer.');
+  return{out,err};}
+function addQs(list){const me=myT(),by=roleName();let add=0,upd=0,n=Math.max(0,...qbank().map(q=>+String(q.id).replace(/\D/g,'')||0));
+  list.forEach(x=>{const old=qbank().find(q=>q.cls===x.cls&&q.sub.toLowerCase()===x.sub.toLowerCase()&&q.q.trim().toLowerCase()===x.q.trim().toLowerCase());
+    if(old){if(!canEditQ(old))return;Object.assign(old,x);upd++;}else{qbank().push({id:'Q'+(++n),...x,by,byId:me||ROLE});add++;}});
+  save();return[add,upd];}
+function renderBank(el){const me=myT(),qs=allQ(),bs=myBatchesForBank(),clsList=[...new Set([...bs.map(b=>String(b.cls)),...qs.map(q=>q.cls)])].sort((a,b)=>(+a||99)-(+b||99));
+  const grp={};qs.forEach(q=>{const k=q.cls+'|'+q.sub;(grp[k]=grp[k]||{n:0,mine:0,ch:new Set()}).n++;grp[k].ch.add(q.ch);if(canEditQ(q))grp[k].mine++;});
+  const w=isoWeek(addDays(0)),mocks=(DATA.mocks||[]).filter(m=>canEdit()||m.byId===me||(m.batches||[]).some(b=>bs.some(x=>x.id===b)));
+  const progRows=bs.map(b=>{const st=activeStudents().filter(s=>s.batch===b.id),ls=st.map(s=>(DATA.learn||{})[s.id]).filter(Boolean),act=ls.filter(l=>l.wk&&l.wk.w===w&&l.wk.days.length);
+    const acc=act.reduce((a,l)=>a+l.wk.c,0),tot=act.reduce((a,l)=>a+l.wk.n,0),strk=ls.filter(l=>streakOf(l)>=3).length;
+    return`<tr><td><b>${esc(b.name)}</b><br><span class="note">class ${esc(b.cls)}</span></td><td>${act.length}/${st.length}</td><td>${tot?Math.round(100*acc/tot)+'%':'–'}</td><td>${strk}</td></tr>`;}).join('');
+  const f=QADD||{cls:clsList[0]||'8',sub:'',ch:'',topic:'',q:'',o:['','','',''],a:0,hint:'',exp:''};
+  const mf=LMOCK;
+  el.innerHTML=`<div class="card"><h2 style="margin:0 0 4px">Question bank</h2><p class="muted" style="margin:0 0 10px">Questions here feed the students' daily warm-up, weak-spot drills, quest map and your mock tests. Students see the class that matches their batch.</p>
+    ${QB_MSG?`<p class="bar ${/problem|not /i.test(QB_MSG)?'warn':'ok'}">${esc(QB_MSG)}</p>`:''}
+    <div class="twAuto"><table class="list"><tr><th>Class</th><th>Subject</th><th>Questions</th><th>Chapters</th></tr>${Object.entries(grp).sort().map(([k,v])=>{const [c,s]=k.split('|');return`<tr><td>${esc(c)}</td><td>${esc(s)}</td><td>${v.n}${v.n>v.mine?`<br><span class="note">${v.mine?v.n-v.mine+' not yours':'sample'}</span>`:''}</td><td><span class="note">${[...v.ch].map(esc).join(', ')}</span></td></tr>`;}).join('')||'<tr><td colspan="4" class="muted">No questions yet.</td></tr>'}</table></div>
+    <div class="row" style="gap:8px;margin-top:10px"><label class="btn">Upload questions (Excel)<input type="file" id="qbFile" accept=".xlsx,.xls,.ods,.csv,.numbers" hidden></label>
+      <a class="btn ghost" href="downloads/question_upload.xlsx" download>Download question template</a><button class="btn ghost" id="qbAdd">Add one question</button>
+      ${canEdit()?`<label class="row" style="gap:6px"><input type="checkbox" id="qbSample" ${R.sampleQ===false?'':'checked'}> Use the ${SAMPLE_Q.length} sample questions (classes 6–10)</label>`:''}</div>
+    ${QADD?`<div class="lform"><div class="row" style="gap:8px"><label>Class <select id="qfC">${CLASSES.map(c=>`<option ${c===f.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Subject <input id="qfS" value="${esc(f.sub)}" placeholder="Science"></label><label>Chapter <input id="qfCh" value="${esc(f.ch)}" placeholder="Motion"></label><label>Sub-topic <input id="qfT" value="${esc(f.topic)}" placeholder="Speed"></label></div>
+      <label>Question <textarea id="qfQ" rows="2">${esc(f.q)}</textarea></label>
+      ${[0,1,2,3].map(i=>`<label class="row" style="gap:6px"><input type="radio" name="qfA" value="${i}" ${f.a===i?'checked':''} title="correct answer"> ${'ABCD'[i]} <input data-qfo="${i}" value="${esc(f.o[i]||'')}" style="flex:1"></label>`).join('')}
+      <p class="note">Tick the circle next to the correct answer.</p>
+      <label>Hint (shown after a first wrong try) <input id="qfH" value="${esc(f.hint)}"></label><label>Explanation <input id="qfE" value="${esc(f.exp)}"></label>
+      <div class="row" style="gap:8px"><button class="btn" id="qfSave">Save question</button><button class="btn ghost" id="qfNo">Cancel</button></div></div>`:''}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Mock tests</h2><button class="btn ghost sm" id="mkNew">New mock test</button></div>
+    <p class="note">Timed tests from the bank. Students get a pacing report (time per question) and their weak spots afterwards.</p>
+    ${mf?`<div class="lform"><label>Name <input id="mfN" value="${esc(mf.name||'')}" placeholder="Unit test: Motion"></label>
+      <div class="row" style="gap:8px"><label>Class <select id="mfC">${clsList.map(c=>`<option ${c===mf.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Subject <select id="mfS">${[...new Set(qs.filter(q=>q.cls===mf.cls).map(q=>q.sub))].map(s=>`<option ${s===mf.sub?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+      <label>Questions <input id="mfQ" type="number" min="3" max="100" value="${mf.n||10}" style="width:70px"></label><label>Minutes <input id="mfM" type="number" min="2" max="240" value="${mf.min||15}" style="width:70px"></label></div>
+      <p style="margin:6px 0 2px"><b>Chapters</b></p><div class="row" style="gap:10px;flex-wrap:wrap">${[...new Set(qs.filter(q=>q.cls===mf.cls&&q.sub===mf.sub).map(q=>q.ch))].map(c=>`<label><input type="checkbox" data-mfch="${esc(c)}" ${!mf.chs||mf.chs.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')||'<span class="muted">No questions for this class and subject.</span>'}</div>
+      <p style="margin:6px 0 2px"><b>For batches</b></p><div class="row" style="gap:10px;flex-wrap:wrap">${bs.filter(b=>String(b.cls)===mf.cls).map(b=>`<label><input type="checkbox" data-mfb="${b.id}" checked> ${esc(b.name)}</label>`).join('')||'<span class="muted">None of your batches is in this class.</span>'}</div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="mfGo">Create and assign</button><button class="btn ghost" id="mfNo">Cancel</button></div></div>`:''}
+    ${mocks.length?`<div class="twAuto"><table class="list"><tr><th>Test</th><th>Taken</th><th>Average</th><th></th></tr>${mocks.map(m=>{const st=activeStudents().filter(s=>m.batches.includes(s.batch)),rs=st.map(s=>((DATA.learn||{})[s.id]||{mocks:{}}).mocks[m.id]).filter(Boolean);
+      return`<tr><td><b>${esc(m.name)}</b><br><span class="note">${esc(m.sub)} · ${m.qids.length} Q · ${m.min} min · ${m.batches.map(b=>esc((DATA.batches.find(x=>x.id===b)||{}).name||b)).join(', ')} · by ${esc(m.by)}</span></td><td>${rs.length}/${st.length}</td><td>${rs.length?Math.round(100*rs.reduce((a,r)=>a+r.sc/r.n,0)/rs.length)+'%':'–'}</td><td>${canEdit()||m.byId===me?`<button class="btn ghost sm" data-mdel="${m.id}" title="Remove" aria-label="Remove">${ic('trash')}</button>`:''}</td></tr>`;}).join('')}</table></div>`:'<p class="muted">No mock tests yet.</p>'}</div>
+  <div class="card"><h2 style="margin:0 0 6px">This week's practice</h2>${progRows?`<div class="twAuto"><table class="list"><tr><th>Batch</th><th>Practised</th><th>Accuracy</th><th>3+ day streaks</th></tr>${progRows}</table></div>`:'<p class="muted">No batches.</p>'}</div>`;
+  $('#qbFile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const X=await loadXlsx(),wb=X.read(await fl.arrayBuffer(),{type:'array'}),{out,err}=readQBook(wbNorm(wb));
+      if(err.length){QB_MSG=`${err.length} problem(s), nothing added: ${err.slice(0,4).join(' · ')}${err.length>4?' …':''}`;}else{const [a,u]=addQs(out);QB_MSG=`Added ${a} question(s)${u?`, updated ${u}`:''} from ${fl.name}.`;}}
+    catch(x){QB_MSG='Could not read the file: '+x.message;}renderBank(el);};
+  $('#qbAdd').onclick=()=>{QADD=QADD?null:{cls:clsList[0]||'8',sub:'',ch:'',topic:'',q:'',o:['','','',''],a:0,hint:'',exp:''};renderBank(el);};
+  if($('#qbSample'))$('#qbSample').onchange=e=>{R.sampleQ=e.target.checked;save();renderBank(el);};
+  if(QADD){$('#qfNo').onclick=()=>{QADD=null;renderBank(el);};$('#qfSave').onclick=()=>{const o=[0,1,2,3].map(i=>document.querySelector(`[data-qfo="${i}"]`).value.trim()),a=+(document.querySelector('[name=qfA]:checked')||{value:0}).value;
+    const x={cls:$('#qfC').value,sub:$('#qfS').value.trim(),ch:$('#qfCh').value.trim(),topic:$('#qfT').value.trim()||$('#qfCh').value.trim(),q:$('#qfQ').value.trim(),o:o.filter(Boolean),a,hint:$('#qfH').value.trim(),exp:$('#qfE').value.trim()};
+    if(!x.sub||!x.ch||!x.q||x.o.length<2||!o[a]){QB_MSG='Fill subject, chapter, the question, at least 2 options, and tick a filled option as the answer. Not saved.';QADD=x;renderBank(el);return;}
+    x.a=x.o.indexOf(o[a]);addQs([x]);QB_MSG='Question saved.';QADD=null;renderBank(el);};}
+  $('#mkNew').onclick=()=>{LMOCK=LMOCK?null:{cls:clsList.find(c=>qs.some(q=>q.cls===c))||clsList[0],n:10,min:15};if(LMOCK){LMOCK.sub=(qs.find(q=>q.cls===LMOCK.cls)||{}).sub;}renderBank(el);};
+  if(mf){const keep=()=>{mf.name=$('#mfN').value;mf.n=+$('#mfQ').value;mf.min=+$('#mfM').value;};
+    $('#mfC').onchange=e=>{keep();mf.cls=e.target.value;mf.sub=(qs.find(q=>q.cls===mf.cls)||{}).sub;mf.chs=null;renderBank(el);};
+    $('#mfS').onchange=e=>{keep();mf.sub=e.target.value;mf.chs=null;renderBank(el);};
+    $('#mfNo').onclick=()=>{LMOCK=null;renderBank(el);};
+    $('#mfGo').onclick=()=>{keep();const chs=[...document.querySelectorAll('[data-mfch]:checked')].map(x=>x.dataset.mfch),bsel=[...document.querySelectorAll('[data-mfb]:checked')].map(x=>x.dataset.mfb);
+      const pool=seeded(qs.filter(q=>q.cls===mf.cls&&q.sub===mf.sub&&chs.includes(q.ch)),String(Date.now()));
+      if(!mf.name.trim()||!pool.length||!bsel.length){QB_MSG='Give a name, at least one chapter with questions and one batch. Not created.';renderBank(el);return;}
+      DATA.mocks=DATA.mocks||[];DATA.mocks.unshift({id:'MK'+Date.now().toString(36),name:mf.name.trim(),cls:mf.cls,sub:mf.sub,chs,qids:pool.slice(0,Math.max(3,mf.n)).map(q=>q.id),min:Math.max(2,mf.min||15),batches:bsel,by:roleName(),byId:me||ROLE,at:addDays(0)});
+      QB_MSG=`Created "${mf.name.trim()}" with ${Math.min(pool.length,Math.max(3,mf.n))} questions${pool.length<mf.n?` (only ${pool.length} in the bank)`:''}.`;LMOCK=null;save();renderBank(el);};}
+  document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('Remove this mock test? Students\' results stay in their records.'))return;DATA.mocks=DATA.mocks.filter(m=>m.id!==b.dataset.mdel);save();renderBank(el);});
+  QB_MSG='';}
+
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
-const TAB_RENDER={data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
+const TAB_RENDER={learn:()=>renderLearn(),data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
   home:()=>renderHome(),exams:()=>renderExams(),today:()=>renderToday(),cal:()=>renderCal(),att:()=>renderAtt(),notices:()=>renderNotices(),
   attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
-function showTab(t){CURTAB=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
+function showTab(t){CURTAB=t;setLook();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
   document.querySelectorAll('main > section[id^="tab-"]').forEach(s=>s.hidden=s.id!=='tab-'+t);
   if(TAB_RENDER[t])TAB_RENDER[t]();window.scrollTo(0,0);}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
