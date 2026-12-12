@@ -294,6 +294,9 @@ select,input,textarea{max-width:100%}
 .sciPic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .sciCred{margin-top:4px;font-size:11px}
 .sci blockquote{margin:8px 0 0;padding:6px 0 2px 12px;border-left:3px solid var(--primary);font-style:italic;color:var(--ink);line-height:1.45}
+.uedt input,.uedt select{min-width:0;width:100%;min-height:34px;padding:4px 6px;font-size:14px}.uedt td{padding:4px 6px;min-width:110px}.uedt td:first-child{min-width:0}
+.uedt td:nth-child(2),.uedt th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:4px 0 6px -4px rgba(0,0,0,.18)}.uedt th:nth-child(2){background:var(--surface-2)}
+.uedt .uchg{background:var(--warning-tint);border-color:var(--warn)}.uedsave{position:sticky;bottom:calc(var(--bottombar,0px) + 8px);background:var(--surface);padding:6px 0;z-index:2}
 /* ---------- practice (Practice tab) and the class-wise looks ---------- */
 .lhero .lstats{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
 .lav{font-size:38px;width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--primary-tint);background:var(--surface-2);cursor:pointer;line-height:1}
@@ -467,6 +470,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
 
 <!-- ======================= BATCHES AND STUDENTS ======================= -->
 <section id="tab-people" hidden>
+  <div class="card" id="usersCard" hidden style="margin-bottom:16px"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Batches</h2><button class="btn" id="bNew">+ New batch</button></div>
     <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, generate the timetable again.</p>
@@ -1677,7 +1681,7 @@ let BFORM=null,SFORM=null,BDEL=null;
 function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderData();renderPeople();renderAll();$('#peopleMsg').textContent=msg;$('#msg').textContent=msg;}
 
 function renderPeople(){
-  const ed=canEdit();
+  const ed=canEdit();renderUsers();
   $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test)?'Remove test data':'Test data';
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
@@ -3699,6 +3703,83 @@ function demoSeed2(){if(LIVE||DATA.demo4||!SOL||!SOL.ok)return;DATA.demo4=true;l
   const s1=st[0],s2=st.find(s=>s!==s1&&(DATA.parents||[]).some(p=>(p.wards||[]).includes(s.id)))||st[1];if(s1&&!DATA.reqs.some(r=>r.id==='RQd1'))DATA.reqs.push({id:'RQd1',sid:s1.id,kind:'backup',sub:((DATA.batches.find(b=>b.id===s1.batch)||{}).needs||[['Physics']])[0][0],what:'Missed the lecture on Laws of Motion',date:addDays(1),status:'pending',by:s1.name,byRole:'student',at:new Date(Date.now()-36e5).toISOString()});
   const P=s2&&(DATA.parents||[]).find(p=>(p.wards||[]).includes(s2.id));if(s2&&!DATA.reqs.some(r=>r.id==='RQd2'))DATA.reqs.push({id:'RQd2',sid:s2.id,kind:'early',date:addDays(0),time:'17:30',note:'Family function',status:'pending',by:P?P.name:'Parent',byRole:'parent',at:new Date(Date.now()-72e5).toISOString()});
   save();}
+/* ======================= EDIT ALL USERS: one editable table for students, parents and teachers, saved together ======================= */
+let UED={kind:'students',q:'',batch:'all',page:0,ch:{},msg:''};
+const UED_COLS={
+  students:[['name','Student name','text'],['batch','Batch','batch'],['dob','Date of birth','date'],['school','School','text'],['phone','Student mobile','tel'],['status','Status','status']],
+  parents:[['name','Parent name','text'],['rel','Relation','rel'],['mobile','Mobile (login)','tel']],
+  teachers:[['name','Teacher name','text'],['mobile','Mobile (login)','tel'],['subjects','Subjects','list'],['centres','Centres','list'],['maxDay','Max lectures a day','num'],['transport','Transport','transport']]};
+function uedRows(){const mine=adminCentre(),myB=new Set(DATA.batches.filter(b=>!mine||b.centre===mine).map(b=>b.id)),q=UED.q.trim().toLowerCase();
+  let L;if(UED.kind==='students')L=DATA.students.filter(s=>myB.has(s.batch)&&(UED.batch==='all'||s.batch===UED.batch));
+  else if(UED.kind==='parents'){const ok=new Set(DATA.students.filter(s=>myB.has(s.batch)&&(UED.batch==='all'||s.batch===UED.batch)).map(s=>s.id));L=DATA.parents.filter(p=>(p.wards||[]).some(w=>ok.has(w)));}
+  else L=DATA.teachers.filter(t=>!mine||(t.centres||[]).includes(mine));
+  if(q)L=L.filter(x=>[x.name,x.roll,x.id,x.mobile,x.phone,(x.subjects||[]).join(' ')].join(' ').toLowerCase().includes(q));return L;}
+const uedVal=(x,f)=>{const c=(UED.ch[x.id]||{})[f];if(c!==undefined)return c;const v=x[f];return Array.isArray(v)?v.join(', '):v==null?'':String(v);};
+function uedCell(x,[f,,type]){const v=uedVal(x,f),chg=(UED.ch[x.id]||{})[f]!==undefined,a=`data-uk="${esc(x.id)}" data-uf="${f}" class="${chg?'uchg':''}"`;
+  if(type==='batch')return`<select ${a}>${DATA.batches.filter(b=>!adminCentre()||b.centre===adminCentre()).map(b=>`<option value="${b.id}" ${b.id===v?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`;
+  if(type==='status')return`<select ${a}><option value="active" ${v!=='left'?'selected':''}>Active</option><option value="left" ${v==='left'?'selected':''}>Left</option></select>`;
+  if(type==='rel')return`<select ${a}>${['Mother','Father','Guardian','Parent'].map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`;
+  if(type==='transport')return`<select ${a}><option value="own" ${v!=='public'?'selected':''}>Own</option><option value="public" ${v==='public'?'selected':''}>Public</option></select>`;
+  return`<input ${a} type="${type==='date'?'date':type==='num'?'number':type==='tel'?'tel':'text'}" value="${esc(v)}" ${type==='tel'?'inputmode="numeric" maxlength="10"':''} ${type==='num'?'min="1" max="10" style="width:64px"':''}>`;}
+function renderUsers(){const el=$('#usersCard');if(!el)return;if(!canEdit()){el.hidden=true;return;}el.hidden=false;
+  const L=uedRows(),PG=50,pages=Math.max(1,Math.ceil(L.length/PG));if(UED.page>=pages)UED.page=pages-1;const rows=L.slice(UED.page*PG,UED.page*PG+PG),cols=UED_COLS[UED.kind];
+  const nch=Object.values(UED.ch).reduce((a,o)=>a+Object.keys(o).length,0),cnt={students:DATA.students.length,parents:DATA.parents.length,teachers:DATA.teachers.length};
+  const extra=x=>UED.kind==='students'?`<td class="note" style="white-space:nowrap">${esc(x.roll||'')}</td>`:UED.kind==='parents'?`<td class="note">${(x.wards||[]).map(w=>esc((DATA.students.find(s=>s.id===w)||{}).name||w)).join(', ')}</td>`:`<td class="note">${esc(x.id)}</td>`;
+  const exH=UED.kind==='students'?'Roll':UED.kind==='parents'?'Children':'ID';
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit all users</h2>
+      <button class="btn ghost sm" id="uedXl">${ic('download')} Download all (Excel)</button></div>
+    <p class="muted" style="margin:4px 0 10px">Change any box below. Changed boxes turn yellow. Nothing is saved until you press <b>Save all changes</b>. To edit in Excel instead: download, change, then upload it on the Data tab (Add from Excel) and it updates the same people.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${['students','parents','teachers'].map(k=>`<button class="btn sm ${UED.kind===k?'':'ghost'}" data-uk2="${k}">${k[0].toUpperCase()+k.slice(1)} (${cnt[k]})</button>`).join('')}
+      ${UED.kind!=='teachers'?`<select id="uedB"><option value="all">All batches</option>${DATA.batches.filter(b=>!adminCentre()||b.centre===adminCentre()).map(b=>`<option value="${b.id}" ${UED.batch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`:''}
+      <input id="uedQ" type="search" placeholder="Search name, roll, mobile" value="${esc(UED.q)}" style="flex:1;min-width:160px"></div>
+    ${UED.msg?`<p class="bar ${/not saved|fix/i.test(UED.msg)?'warn':'ok'}" style="margin-top:8px">${UED.msg}</p>`:''}
+    <div class="tw" style="margin-top:8px"><table class="list uedt"><tr><th>${exH}</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>
+      ${rows.map(x=>`<tr>${extra(x)}${cols.map(c=>`<td>${uedCell(x,c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="muted">Nobody here.</td></tr>`}</table></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px;gap:8px;flex-wrap:wrap"><span class="note">${L.length} ${UED.kind}${pages>1?` · page ${UED.page+1} of ${pages}`:''}</span>
+      <span class="row" style="gap:6px">${pages>1?`<button class="btn ghost sm" id="uedPrev" ${UED.page?'':'disabled'}>‹ Prev</button><button class="btn ghost sm" id="uedNext" ${UED.page<pages-1?'':'disabled'}>Next ›</button>`:''}</span></div>
+    <div class="row uedsave" style="gap:8px;margin-top:10px"><button class="btn" id="uedSave" ${nch?'':'disabled'}>Save all changes${nch?` (${nch})`:''}</button><button class="btn ghost" id="uedUndo" ${nch?'':'disabled'}>Undo changes</button></div>`;
+  UED.msg='';
+  el.querySelectorAll('[data-uk2]').forEach(b=>b.onclick=()=>{UED.kind=b.dataset.uk2;UED.page=0;renderUsers();});
+  if($('#uedB'))$('#uedB').onchange=e=>{UED.batch=e.target.value;UED.page=0;renderUsers();};
+  let qt;$('#uedQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{UED.q=e.target.value;UED.page=0;renderUsers();const i=$('#uedQ');i.focus();i.setSelectionRange(i.value.length,i.value.length);},300);};
+  if($('#uedPrev')){$('#uedPrev').onclick=()=>{UED.page--;renderUsers();};$('#uedNext').onclick=()=>{UED.page++;renderUsers();};}
+  el.querySelectorAll('[data-uf]').forEach(inp=>{const on=()=>{const id=inp.dataset.uk,f=inp.dataset.uf,x=uedRows().find(r=>r.id===id)||{},orig=Array.isArray(x[f])?x[f].join(', '):x[f]==null?'':String(x[f]);
+      const o=UED.ch[id]=UED.ch[id]||{};if(inp.value===orig)delete o[f];else o[f]=inp.value;if(!Object.keys(o).length)delete UED.ch[id];inp.classList.toggle('uchg',o[f]!==undefined);
+      const n=Object.values(UED.ch).reduce((a,o)=>a+Object.keys(o).length,0);$('#uedSave').disabled=!n;$('#uedUndo').disabled=!n;$('#uedSave').textContent='Save all changes'+(n?` (${n})`:'');};
+    inp.oninput=on;inp.onchange=on;});
+  $('#uedUndo').onclick=()=>{UED.ch={};renderUsers();};
+  $('#uedSave').onclick=uedSave;
+  $('#uedXl').onclick=uedExcel;}
+function uedSave(){const bad=[],src={students:DATA.students,parents:DATA.parents,teachers:DATA.teachers}[UED.kind],cen=new Set(DATA.centres.map(c=>c.id));
+  Object.entries(UED.ch).forEach(([id,o])=>{const x=src.find(r=>r.id===id),nm=x?x.name:id;if(!x)return;
+    Object.entries(o).forEach(([f,v])=>{v=String(v).trim();
+      if(f==='name'&&v.length<2)bad.push(`${nm}: name is empty`);
+      if((f==='mobile'||f==='phone')&&v&&!okMobile(v.replace(/\D/g,'').slice(-10)))bad.push(`${nm}: mobile "${v}" is not a 10-digit number`);
+      if(f==='mobile'&&UED.kind!=='teachers'&&!v)bad.push(`${nm}: a parent needs a mobile to log in`);
+      if(f==='mobile'&&v&&src.some(r=>r.id!==id&&r.mobile===v.replace(/\D/g,'').slice(-10)))bad.push(`${nm}: mobile ${v} is already used by someone else`);
+      if(f==='centres'){const cs=v.split(/[,;]/).map(c=>c.trim()).filter(Boolean).map(c=>(DATA.centres.find(k=>k.id.toLowerCase()===c.toLowerCase()||k.name.toLowerCase()===c.toLowerCase())||{}).id||c);
+        const no=cs.filter(c=>!cen.has(c));if(no.length||!cs.length)bad.push(`${nm}: centre ${no.join(', ')||'missing'} is not in the app`);}
+      if(f==='subjects'&&!v)bad.push(`${nm}: needs at least one subject`);});});
+  if(bad.length){UED.msg=`<b>Not saved. Fix ${bad.length} thing(s) first:</b><br>${bad.slice(0,12).map(esc).join('<br>')}`;renderUsers();return;}
+  let n=0;Object.entries(UED.ch).forEach(([id,o])=>{const x=src.find(r=>r.id===id);if(!x)return;n++;
+    Object.entries(o).forEach(([f,v])=>{v=String(v).trim();
+      if(f==='subjects')x[f]=v.split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+      else if(f==='centres')x[f]=v.split(/[,;]/).map(c=>c.trim()).filter(Boolean).map(c=>(DATA.centres.find(k=>k.id.toLowerCase()===c.toLowerCase()||k.name.toLowerCase()===c.toLowerCase())||{}).id);
+      else if(f==='maxDay')x[f]=Math.max(1,Math.round(+v||1));
+      else if(f==='mobile'||f==='phone')x[f]=v.replace(/\D/g,'').slice(-10);
+      else if(f==='batch'&&x.batch!==v){(x.history=x.history||[]).push({from:x.batch,to:v,on:nowStr()});x.batch=v;}
+      else if(f==='status'){x.status=v;if(v==='left')x.leftOn=nowStr();}
+      else x[f]=v;});});
+  const kind=UED.kind;UED.ch={};UED.msg=`Saved changes for ${n} ${kind}.${LIVE&&kind!=='students'?' Changed mobiles log in after the next sync-logins on the office PC.':''}`;
+  if(kind==='teachers')SOL=null;save();renderRoles();renderPeople();renderLogins();}
+async function uedExcel(){const X=await loadXlsx(),wb=X.utils.book_new(),mine=adminCentre(),myB=new Set(DATA.batches.filter(b=>!mine||b.centre===mine).map(b=>b.id));
+  const par=new Map();DATA.parents.forEach(p=>(p.wards||[]).forEach(w=>(par.get(w)||par.set(w,[]).get(w)).push(p)));
+  const st=DATA.students.filter(s=>myB.has(s.batch)&&s.status!=='left').map(s=>{const ps=par.get(s.id)||[];return[s.roll||'',s.name,s.batch,s.dob||'',s.school||'',s.phone||'',...[0,1].flatMap(i=>ps[i]?[ps[i].name,ps[i].rel||'',ps[i].mobile||'']:['','',''])];});
+  const tc=DATA.teachers.filter(t=>!mine||(t.centres||[]).includes(mine)).map(t=>[t.id,t.name,t.mobile||'',(t.subjects||[]).join(', '),(t.centres||[]).join(', '),t.maxDay||'',t.transport==='public'?'Public':'Own','']);
+  const sh=(name,head,rows,w)=>{const ws=X.utils.aoa_to_sheet([['All '+name.toLowerCase()+' in the app. Change what you need, keep the ID / roll number column, then upload on the Data tab (Add from Excel).'],head,...rows]);ws['!cols']=w.map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,name);};
+  sh('Students',WB_HEAD.students,st,[14,24,12,12,22,13,20,10,13,20,10,13]);sh('Teachers',WB_HEAD.teachers,tc,[10,22,13,22,14,10,10,10]);
+  X.writeFile(wb,`all_users_${addDays(0)}.xlsx`);}
+
 /* ======================= PRACTICE: question bank, daily warm-up, streaks, leagues, quest map, mock tests, weak-spot drills =======================
    Data: DATA.qbank  [{id,cls,sub,ch,topic,q,o:[4],a:0-3,hint,exp,by,byId}]           → table questions
          DATA.mocks  [{id,name,cls,sub,chs:[],qids:[],min,batches:[],by,byId,at}]      → table mocks
