@@ -552,6 +552,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
     <div class="card"><h2>How each teacher travels</h2><p class="muted">Public transport adds the extra minutes above to every trip between centres.</p><div id="transportList"></div></div>
     <div class="card"><h2>Subject colours</h2><p class="muted">Used on every board, card and phone screen. Each subject needs its own colour, dark enough for white text.</p><div id="colourList"></div></div>
   </div>
+  <div class="card" id="cleanCard" hidden style="margin-top:16px"></div>
   <div class="card" id="ycalCard" hidden style="margin-top:16px"></div>
   <div class="card" id="coordCard" hidden style="margin-top:16px"></div>
   <div class="card" id="auditCard" hidden style="margin-top:16px"></div>
@@ -4771,7 +4772,7 @@ function auditHtml(){if(ROLE!=='sa')return'';if(!LIVE)return`<h2>Change history<
       <div class="tw" style="max-height:420px;overflow:auto"><table class="list"><tr><th>When</th><th>Who</th><th>What</th><th>Change</th></tr>${sh.map(r=>`<tr><td style="white-space:nowrap">${esc(new Date(r.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(r.login||'system')}</td><td>${esc(r.tbl)} · ${esc(r.action.toLowerCase())}<br><span class="note">${esc(r.row_key||'')}</span></td><td class="note">${esc(diff(r))}</td></tr>`).join('')}</table></div>`:''}`;}
 function bindAudit(){if(!$('#auLoad'))return;$('#auLoad').onclick=async()=>{AUD.busy=true;AUD.err='';renderPlanSettings();const {data,error}=await SB.from('audit_log').select('*').order('id',{ascending:false}).limit(300);AUD.busy=false;if(error)AUD.err=error.message;else AUD.rows=data;renderPlanSettings();};
   if($('#auT'))$('#auT').onchange=()=>{AUD.tbl=$('#auT').value;renderPlanSettings();};if($('#auW'))$('#auW').onchange=()=>{AUD.who=$('#auW').value;renderPlanSettings();};}
-function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();ycRender();}
+function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();ycRender();cleanRender();}
 
 /* development only: test admission enquiries and Olympiad series (ids TST-Q…, TST-O…), added and removed with one button; real data is not touched */
 function testEOHas(){return(DATA.enq||[]).some(e=>String(e.id).startsWith('TST-Q'))||(DATA.olymp||[]).some(o=>String(o.id).startsWith('TST-O'));}
@@ -5000,6 +5001,58 @@ function bindRi(){if(!$('#riFile'))return;const run=()=>{try{RI.res=readResultBo
   document.querySelectorAll('[data-ri]').forEach(s=>s.onchange=()=>{RI.map[s.dataset.ri]=s.value;run();});
   if($('#riCancel'))$('#riCancel').onclick=()=>{RI=null;riRender();};
   if($('#riAdd'))$('#riAdd').onclick=()=>{const m=riApply(RI.res);RI={msg:m};riRender();};}
+
+/* go-live clean-up (Super Admin): removes the built-in sample records (DEMO / DEMO_PEOPLE / demo exams: same id AND same name,
+   so a real record that happens to reuse an id stays) and all test data (test:true or id "TST-…"), with everything that points
+   at them; sample centres go only when nothing real is left in them. Real data is not touched. */
+let CLN=null;
+function cleanPlan(){const D=DATA,isT=x=>!!x&&(x.test||String(x.id||'').startsWith('TST-')),dm=(list,all)=>new Set((all||[]).filter(x=>list.some(d=>d.id===x.id&&d.name===x.name)).map(x=>x.id));
+  const sv={exams:D.exams,marks:D.marks};let dEx=[];try{demoExams();dEx=D.exams;}finally{D.exams=sv.exams;D.marks=sv.marks;}
+  const T=new Set([...dm(DEMO.teachers,D.teachers),...D.teachers.filter(isT).map(t=>t.id)]),B=new Set([...dm(DEMO.batches,D.batches),...D.batches.filter(isT).map(b=>b.id)]),
+    S=new Set([...dm(DEMO_PEOPLE.students,D.students),...D.students.filter(s=>isT(s)||B.has(s.batch)&&dm(DEMO_PEOPLE.students,[s]).size).map(s=>s.id)]),
+    P=new Set([...dm(DEMO_PEOPLE.parents,D.parents),...D.parents.filter(p=>isT(p)||(p.wards||[]).length&&p.wards.every(w=>S.has(w))).map(p=>p.id)]),
+    E=new Set([...dm(dEx,D.exams||[]),...(D.exams||[]).filter(e=>isT(e)||e.batches.length&&e.batches.every(b=>B.has(b))).map(e=>e.id)]);
+  const left=[...D.students.filter(s=>B.has(s.batch)&&!S.has(s.id))];   /* real students in a sample batch: keep the batch */
+  left.forEach(s=>B.delete(s.batch));
+  const useC=c=>D.batches.some(b=>!B.has(b.id)&&b.centre===c)||D.teachers.some(t=>!T.has(t.id)&&(t.centres||[]).includes(c));
+  const C=new Set(D.centres.filter(c=>(isT(c)||DEMO.centres.some(d=>d.id===c.id&&d.name===c.name))&&!useC(c.id)).map(c=>c.id));
+  return{T,B,S,P,E,C,
+    enq:(D.enq||[]).filter(e=>String(e.id).startsWith('TST-Q')).length,ol:(D.olymp||[]).filter(o=>String(o.id).startsWith('TST-O')).length,
+    keepB:[...new Set(left.map(s=>s.batch))]};}
+function cleanApply(K){const D=DATA,{T,B,S,P,E,C}=K,bk=id=>B.has(String(id).split('|')[1]);
+  D.teachers=D.teachers.filter(t=>!T.has(t.id));D.students=D.students.filter(s=>!S.has(s.id));D.centres=D.centres.filter(c=>!C.has(c.id));
+  D.batches=D.batches.filter(b=>!B.has(b.id));D.batches.forEach(b=>b.needs=(b.needs||[]).filter(n=>!T.has(n[2])));
+  D.teachers.forEach(t=>t.centres=(t.centres||[]).filter(c=>!C.has(c)));
+  D.parents=D.parents.filter(p=>!P.has(p.id));D.parents.forEach(p=>p.wards=(p.wards||[]).filter(w=>!S.has(w)));D.parents=D.parents.filter(p=>p.wards.length);
+  D.combos=(D.combos||[]).filter(c=>!(c.batches||[]).some(b=>B.has(b))&&!T.has(c.t));
+  D.exams=(D.exams||[]).filter(e=>!E.has(e.id));D.exams.forEach(e=>e.batches=e.batches.filter(b=>!B.has(b)));D.exams=D.exams.filter(e=>e.batches.length);
+  const ex=new Set(D.exams.map(e=>e.id));['marks','keys','resp'].forEach(k=>{const o=D[k]||{};Object.keys(o).forEach(e=>{if(!ex.has(e))delete o[e];else if(k!=='keys')Object.keys(o[e]).forEach(s=>{if(S.has(s))delete o[e][s];});});});
+  ['daily','att'].forEach(k=>{const o=D[k]||{};Object.keys(o).forEach(id=>{if(bk(id))delete o[id];});});
+  Object.keys(D.topics||{}).forEach(k=>{if(B.has(k.split('|')[0]))delete D.topics[k];});Object.keys(D.syl||{}).forEach(k=>{if(B.has(k.split('|')[0]))delete D.syl[k];});
+  const aud=(list,get)=>list.filter(x=>{const bs=get(x);if(!bs||!bs.length)return true;const r=bs.filter(b=>!B.has(b));bs.splice(0,bs.length,...r);return r.length>0;});
+  D.cal=aud(D.cal||[],c=>c.batches).filter(c=>!C.has(c.centre));D.notes=aud(D.notes||[],n=>(n.aud||{}).batches).filter(n=>!C.has((n.aud||{}).centre));
+  D.leaves=(D.leaves||[]).filter(l=>!T.has(l.t));D.mocks=aud(D.mocks||[],m=>m.batches);
+  ['reqs','doubts','ptmb'].forEach(k=>D[k]=(D[k]||[]).filter(x=>!S.has(x.sid)));['plan','learn','risk'].forEach(k=>Object.keys(D[k]||{}).forEach(s=>{if(S.has(s))delete D[k][s];}));
+  Object.keys(D.olent||{}).forEach(k=>{if(S.has(k.split('|')[1])||k.startsWith('TST-O'))delete D.olent[k];});
+  D.enq=(D.enq||[]).filter(e=>!String(e.id).startsWith('TST-Q'));D.olymp=(D.olymp||[]).filter(o=>!String(o.id).startsWith('TST-O'));
+  SOL=null;save();renderRoles();renderAll();}
+function cleanHtml(){if(ROLE!=='sa')return'';const K=CLN&&CLN.plan,nm=(arr,ids,f)=>arr.filter(x=>ids.has(x.id)).map(f||(x=>x.name)),D=DATA;
+  let h=`<h2>Remove demo and test data</h2><p class="lnote">Before going live: removes the sample records the app came with (XI JEE A, R. Rao, Aarav M., Unit test 2 …) and all test data (test students, test teachers, test enquiries and Olympiad series), with their marks, attendance, calendar days and notices. Your own data stays: anything you uploaded or typed in. A sample centre goes only when nothing real is left in it.</p>`;
+  if(CLN&&CLN.msg)h+=`<p class="note">${esc(CLN.msg)}</p>`;
+  if(!K)return h+`<button class="btn" id="clnCheck">Check what would be removed</button>`;
+  const row=(t,a)=>`<li><b>${a.length} ${t}</b>${a.length?`<span class="note">: ${a.slice(0,12).map(esc).join(', ')}${a.length>12?` and ${a.length-12} more`:''}</span>`:''}</li>`;
+  const total=K.T.size+K.B.size+K.S.size+K.P.size+K.E.size+K.C.size+K.enq+K.ol;
+  h+=`<ul style="margin:6px 0 0 18px">${row('centre(s)',nm(D.centres,K.C))}${row('teacher(s)',nm(D.teachers,K.T))}${row('batch(es)',nm(D.batches,K.B))}${row('student(s)',nm(D.students,K.S))}${row('parent(s)',nm(D.parents,K.P))}${row('test(s)',nm(D.exams||[],K.E))}
+    <li><b>${K.enq} test enquiries, ${K.ol} test Olympiad series</b></li></ul>
+    ${K.keepB.length?`<p class="note">Kept because real students are in them: ${K.keepB.map(b=>esc((D.batches.find(x=>x.id===b)||{}).name||b)).join(', ')}.</p>`:''}
+    <p class="note">Left after: ${D.centres.length-K.C.size} centres, ${D.batches.length-K.B.size} batches, ${D.students.length-K.S.size} students, ${D.teachers.length-K.T.size} teachers, ${(D.exams||[]).length-K.E.size} tests.</p>
+    <div class="row" style="margin-top:8px">${total?`<button class="btn" id="clnGo">Remove ${total} record(s)</button>`:'<span class="note">Nothing to remove.</span>'}<button class="btn ghost" id="clnX">Cancel</button></div>`;
+  return h;}
+function cleanRender(){const a=$('#cleanCard');if(!a)return;a.hidden=ROLE!=='sa';if(a.hidden)return;a.innerHTML=cleanHtml();
+  if($('#clnCheck'))$('#clnCheck').onclick=()=>{CLN={plan:cleanPlan()};cleanRender();};
+  if($('#clnX'))$('#clnX').onclick=()=>{CLN=null;cleanRender();};
+  if($('#clnGo'))$('#clnGo').onclick=()=>{if(!confirm('Remove all demo and test data? Your real data stays. This cannot be undone.'))return;const K=cleanPlan();cleanApply(K);
+    CLN={msg:`Removed. Left: ${DATA.centres.length} centres, ${DATA.batches.length} batches, ${DATA.students.length} students, ${DATA.teachers.length} teachers, ${(DATA.exams||[]).length} tests.${LIVE?' Wait for "Saved" at the top before closing the page.':''} Upload the timetable again for the real batches.`};cleanRender();};}
 
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
