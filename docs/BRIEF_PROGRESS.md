@@ -15,8 +15,8 @@ _Last updated: 12 Dec 2026_
 |---|---|---|
 | 1 | Board (CBSE/GSEB), level (Regular/Advance), academic year, MWF/TTS class days, class 6–10 subject set | ✅ |
 | 2 | CPT templates, board-wise CPT schedule, key verified → marks complete → approved → released, "result by" date | ✅ |
-| 3 | Doubt requests, student-risk list with follow-ups | 🔜 |
-| 4 | PTM slot booking with progress pack and notes, monthly study challenge | ⬜ |
+| 3 | Doubt requests, student-risk list with follow-ups | ✅ |
+| 4 | PTM slot booking with progress pack and notes, monthly study challenge | 🔜 |
 
 ---
 
@@ -31,7 +31,7 @@ _Last updated: 12 Dec 2026_
 | Subjects: Maths, Physics, Chemistry, Biology, MAT, English, Social Science | ✅ | Subject colours and chapter lists added for MAT, English, Social Science |
 | Class days MWF / TTS and time windows | ✅ | Batch → Class days (MWF / TTS / All buttons) + periods; the timetable maker respects them |
 | Lecture plan (12 lectures 6–8, 15 lectures 9–10) | ✅ | Batch → weekly plan (subject, lectures a week, teacher) |
-| Doubt sessions, weaker-student practice, school-exam extra classes, Olympiad, bridge courses | 🟡 | Extra lectures exist on the calendar; dedicated doubt/remedial workflow in step 3 |
+| Doubt sessions, weaker-student practice, school-exam extra classes, Olympiad, bridge courses | 🟡 | Doubts tab + "take in doubt class"; students needing support with follow-ups (extra class, remedial practice). Olympiad / bridge course planner later |
 | Different chapters for different schools | ⬜ | Later (syllabus tracker) |
 | Tests in the morning, objective + subjective | ✅ | Paper templates are Objective or Subjective; the 6–8 / 9–10 / Advance papers are separate templates |
 | MCQ answer-key verification | ✅ | Result step 1 "Answer key verified" (who checked + when); required for objective, OMR and online papers |
@@ -56,7 +56,7 @@ _Last updated: 12 Dec 2026_
 | Tests & question papers | ✅ | Exams, paper templates, CPT schedule upload, answer keys, OMR. Paper upload/sharing not yet |
 | Evaluation & results | ✅ | Marks entry, AB ≠ zero, 4-step result flow with approval, result-by date |
 | Performance analytics | ✅ | Results & analysis, subject chart, comparison, weak spots |
-| Doubt & academic support | ⬜ | Step 3 |
+| Doubt & academic support | ✅ | Doubts & support tab: ask with photo → subject teacher → answer or doubt class → student closes or reopens |
 | Olympiad & enrichment | 🟡 | Practice tab (daily quiz, mocks, leagues); Olympiad series step 4 |
 | PTM & counselling | ⬜ | Step 4 |
 | Events & communication | 🟡 | Notices with audience, calendar events, consents; WhatsApp/SMS later (phase 5) |
@@ -74,8 +74,8 @@ _Last updated: 12 Dec 2026_
 | Attendance | ✅ |
 | Tests & exams (upcoming, syllabus) | ✅ |
 | Results & analysis | ✅ |
-| Doubt request (with photo) | ⬜ step 3 |
-| Extra support sessions | ⬜ step 3 |
+| Doubt request (with photo) | ✅ "Ask a doubt" tab |
+| Extra support sessions | 🟡 doubt class date shown on the doubt |
 | Events & activities | 🟡 |
 | Monthly study challenge | ⬜ step 4 (streaks already exist in Practice) |
 | Profile & requests | ✅ |
@@ -90,8 +90,8 @@ _Last updated: 12 Dec 2026_
 | Syllabus tracker (planned / in progress / completed / revision) | ⬜ |
 | Homework & resources | 🟡 |
 | Test operations (marks entry) | ✅ |
-| Doubt management | ⬜ step 3 |
-| Student mentoring (flags, notes, follow-ups) | ⬜ step 3 |
+| Doubt management | ✅ waiting / doubt class / answered / closed, late after 48 h |
+| Student mentoring (flags, notes, follow-ups) | ✅ Students needing support: flag, follow-up tasks with due date, done |
 | PTM workspace | ⬜ step 4 |
 | Olympiad / support classes | 🟡 mock tests in Practice |
 | Reports | 🟡 |
@@ -114,7 +114,7 @@ _Last updated: 12 Dec 2026_
 | Events with registration / consent | 🟡 |
 | Message templates (WhatsApp/SMS/email) | ⬜ phase 5 |
 | Parent call and follow-up records | ✅ follow-ups |
-| Dashboards (overview, delivery, assessment, risk…) | 🟡 Today + Needs attention; risk in step 3 |
+| Dashboards (overview, delivery, assessment, risk…) | 🟡 Today + Needs attention (now with late doubts and at-risk students without follow-up) |
 
 ## 7. Workflows
 
@@ -125,7 +125,7 @@ _Last updated: 12 Dec 2026_
 | C. Daily class (attendance + topic) | ✅ |
 | D. Timetable change + notification | ✅ |
 | E. CPT creation → publication | ✅ |
-| F. Weak-student intervention | ⬜ step 3 |
+| F. Weak-student intervention | ✅ auto list (attendance < 75%, latest test < 40%, fall ≥ 10 points) + teacher flags + follow-ups |
 | G. PTM | ⬜ step 4 |
 | H. Olympiad | ⬜ step 4 |
 | I. Monthly study challenge | ⬜ step 4 |
@@ -151,7 +151,7 @@ _Last updated: 12 Dec 2026_
 | Absent vs zero | Absent (AB) is kept separate and not counted as zero |
 | Rank / tie-breaker | Ranks hidden unless switched on (Visibility & privacy) |
 | Result deadline | Wednesday after the test (changeable per exam) |
-| Doubt reply time (SLA) | 48 hours (step 3) |
+| Doubt reply time (SLA) | 48 hours |
 | Fees in first release | Not included |
 
 ---
@@ -160,6 +160,7 @@ _Last updated: 12 Dec 2026_
 
 | Date | Change |
 |---|---|
+| 12 Dec 2026 | Step 3: Doubts & support tab (students ask with photo, routed to the subject teacher of their batch, answer or doubt class, close / reopen, parents can view); Students needing support list with flags and follow-ups; Needs attention shows late doubts and at-risk students with no follow-up. **Run `supabase/support_tables.sql` once in Supabase** (tables doubts, risk_notes with row-level security) |
 | 12 Dec 2026 | Step 2: CPT paper templates (8 defaults: 6–8 subjective, 6–7 and 8 school pattern, 8 advance objective, 9–10 objective regular/advance, 9–10 subjective Maths+Science and English+SS); template picker in Plan an exam fills subjects, marks, end time; CPT schedule upload from Excel; result steps key verified → marks complete → approved → released; result-by date with overdue alert. Note: key verification is recorded by the Centre Admin (teachers cannot change exam records on the server) |
 | 12 Dec 2026 | Step 1: batch Board, Level, Academic year, Class days (MWF/TTS); timetable respects class days; subjects MAT, English, Social Science; Excel upload reads Board / Level / Class days / Academic year; class 6–10 test data follows the brief (CBSE, 6–8 MWF 12 lectures, 9–10 TTS 15 lectures, 8 test teachers) |
 | 12 Dec 2026 | Before the brief: Practice tab (question bank, daily quiz, streaks, leagues, quest map, mock tests, pacing, weak spots), class-wise looks, Edit all users, simple student / teacher / question upload sheets |
