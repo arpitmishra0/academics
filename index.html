@@ -297,6 +297,7 @@ select,input,textarea{max-width:100%}
 .uedt input,.uedt select{min-width:0;width:100%;min-height:34px;padding:4px 6px;font-size:14px}.uedt td{padding:4px 6px;min-width:110px}.uedt td:first-child{min-width:0}
 .uedt td:nth-child(2),.uedt th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:4px 0 6px -4px rgba(0,0,0,.18)}.uedt th:nth-child(2){background:var(--surface-2)}
 .uedt .uchg{background:var(--warning-tint);border-color:var(--warn)}.uedsave{position:sticky;bottom:calc(var(--bottombar,0px) + 8px);background:var(--surface);padding:6px 0;z-index:2}
+.fsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:10px}.fstep{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px}.fstep.ok{border-color:var(--ok)}.fstep.todo{border-style:dashed}.fstep .note{margin-top:4px}
 /* ---------- practice (Practice tab) and the class-wise looks ---------- */
 .lhero .lstats{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
 .lav{font-size:38px;width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--primary-tint);background:var(--surface-2);cursor:pointer;line-height:1}
@@ -2002,22 +2003,24 @@ function scheduleTable(list,admin){const up=list.filter(e=>dayDiff(e.date)>=0);
     return`<tr><td><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to} · ${inDays(n)}</span></td><td>${esc(e.name)}<br>${modeTag(e.mode)}</td><td>${e.batches.map(b=>esc(bName(b))).join(', ')}${ov.length?`<br><span class="tag t-warn">Overlaps class: ${ov.map(esc).join(', ')}</span>`:''}</td><td>${subjList(e)}</td><td>${esc(e.syl||'–')}</td>${admin?`<td><button class="btn ghost" data-ee="${e.id}">Edit</button> <button class="btn ghost" data-ed="${e.id}">Delete</button></td>`:''}</tr>`;}).join('')}</table>`;}
 
 let EFORM=null,EXSEL=null,EMSG='';
-function newExamForm(e){EFORM=e?{id:e.id,type:e.type||'',name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
-  :{id:null,type:'',name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
-function examFormHtml(){const f=EFORM,subs=[...new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])))];
+function newExamForm(e){EFORM=e?{tpl:e.tpl||'',rb:e.resultBy||'',id:e.id,type:e.type||'',name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
+  :{tpl:'',rb:'',id:null,type:'',name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+function examFormHtml(){const f=EFORM,subs=[...new Set([...DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])),...Object.keys(f.subs)])],fit=tplsFor(DATA.batches.filter(b=>f.batches.includes(b.id))),tp=cpts().find(t=>t.id===f.tpl);
   return`<div class="card"><h2>${f.id?'Edit exam':'Plan an exam'}</h2>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efName" placeholder="Exam name, e.g. Unit test 4" value="${esc(f.name)}"><label>Type <select id="efType"><option value="">From the name</option>${EXAM_TYPES.map(t=>`<option ${t===f.type?'selected':''}>${t}</option>`).join('')}</select></label><label>Mode <select id="efMode">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label>
     <label>Date <input type="date" id="efDate" value="${f.date}"></label><label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
   <div class="note">Batches (one exam can cover several batches, also across centres)</div><div class="days" style="margin:4px 0 8px">${DATA.centres.map(c=>{const bs=DATA.batches.filter(b=>b.centre===c.id);return bs.length?`<div><b class="note">${esc(c.name)}:</b> ${bs.map(b=>`<label><input type="checkbox" data-eb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>`:'';}).join('')}</div>
+  <div class="row" style="margin-bottom:8px"><label>Paper template <select id="efTpl"><option value="">None (pick subjects below)</option>${fit.length?`<optgroup label="Fits these batches">${fit.map(t=>`<option value="${t.id}" ${t.id===f.tpl?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="All templates">${cpts().filter(t=>!fit.includes(t)).map(t=>`<option value="${t.id}" ${t.id===f.tpl?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup></select></label>
+    <label>Result by <input type="date" id="efRb" value="${esc(f.rb||(f.date?nextWed(f.date):''))}"></label>${tp?`<span class="note">${esc(tp.kind)} · ${tp.mins} min · ${tp.parts.map(x=>x[0]+' '+x[1]+(x[2]?' ('+x[2]+')':'')).map(esc).join(', ')}</span>`:''}</div>
   <div class="note">Subjects and maximum marks</div><div class="row" style="margin:4px 0 8px">${subs.length?subs.map(s=>{const on=f.subs[s]!=null;return`<label class="row" style="gap:4px"><input type="checkbox" data-es="${s}" ${on?'checked':''}><span class="chip" style="background:${subColor(s)}"></span>${s} <input type="number" data-em="${s}" value="${on?f.subs[s]:40}" min="1" max="300" ${on?'':'disabled'}></label>`;}).join(''):'<span class="muted">Pick batches first.</span>'}</div>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efSyl" placeholder="Syllabus, e.g. Kinematics; Mole concept; Quadratic equations" value="${esc(f.syl)}" style="flex:1"></div>
   <div class="row"><button class="btn" id="efSave">Save exam</button><button class="btn ghost" id="efCancel">Cancel</button><span class="note" id="efMsg" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
 function bindExamForm(){const f=EFORM;
   $('#efName').oninput=()=>f.name=$('#efName').value;$('#efSyl').oninput=()=>f.syl=$('#efSyl').value;$('#efMode').onchange=()=>f.mode=$('#efMode').value;$('#efType').onchange=()=>f.type=$('#efType').value;
-  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;
+  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;$('#efRb').onchange=()=>f.rb=$('#efRb').value;$('#efTpl').onchange=()=>{f.tpl=$('#efTpl').value;applyTpl(f);renderExams();};
   document.querySelectorAll('[data-eb]').forEach(i=>i.onchange=()=>{const id=i.dataset.eb;f.batches=i.checked?[...f.batches,id]:f.batches.filter(x=>x!==id);
     const subs=new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])));
-    Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});
+    Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(f.tpl)applyTpl(f);else if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});
   document.querySelectorAll('[data-es]').forEach(i=>i.onchange=()=>{const s=i.dataset.es;if(i.checked)f.subs[s]=40;else delete f.subs[s];renderExams();});
   document.querySelectorAll('[data-em]').forEach(i=>i.oninput=()=>{f.subs[i.dataset.em]=i.value;});
   $('#efCancel').onclick=()=>{EFORM=null;renderExams();};
@@ -2030,7 +2033,7 @@ function bindExamForm(){const f=EFORM;
     if(subj.some(([,m])=>!(+m>=1&&+m<=300)))return err('Maximum marks must be from 1 to 300.');
     const cl=(DATA.exams||[]).find(e=>e.id!==f.id&&e.date===f.date&&e.batches.some(b=>f.batches.includes(b))&&mins(e.from)<mins(f.to)&&mins(f.from)<mins(e.to));
     if(cl)return err(`${bName(cl.batches.find(b=>f.batches.includes(b)))} already has "${cl.name}" at that time.`);
-    const rec={name:f.name.trim(),type:f.type||'',mode:f.mode,date:f.date,from:f.from,to:f.to,batches:[...f.batches],subjects:subj.map(([s,m])=>[s,+m]),syl:f.syl.trim()};
+    const tp=cpts().find(t=>t.id===f.tpl),rec={tpl:tp?tp.id:'',kind:tp?tp.kind:'',detail:tp?Object.fromEntries(tp.parts.filter(x=>x[2]).map(x=>[x[0],x[2]])):{},resultBy:f.rb||nextWed(f.date),name:f.name.trim(),type:f.type||'',mode:f.mode,date:f.date,from:f.from,to:f.to,batches:[...f.batches],subjects:subj.map(([s,m])=>[s,+m]),syl:f.syl.trim()};
     let e;if(f.id){e=DATA.exams.find(x=>x.id===f.id);Object.assign(e,rec);}else{e={id:'E'+(Math.max(0,...DATA.exams.map(x=>+x.id.slice(1)||0))+1),...rec,published:false};DATA.exams.push(e);}
     const ov=examOverlap(e);EFORM=null;save();EMSG=`"${e.name}" saved for ${fmtD(e.date)}. Students and parents of ${e.batches.length} batch(es) see it in their exam schedule.${ov.length?` Note: it overlaps class(es): ${ov.join(', ')}. Move the exam or those lectures.`:''}`;renderExams();};}
 
@@ -2051,9 +2054,9 @@ function marksCard(list){const past=list.filter(e=>dayDiff(e.date)<=0).reverse()
       return`<td>${ed?`<input type="text" data-mk="${r.s.id}|${s}" value="${blank(v)?'':esc(v)}" style="min-width:0;width:64px" placeholder="/${m}">`:blank(v)?'<span class="note">–</span>':esc(v)}</td>`;}).join('')}<td>${r.missing?'<span class="note">…</span>':r.ab?'AB':r.tot}</td><td>${r.missing||r.ab?'':pctS(r.pct)}</td><td>${r.rank?r.rank+' / '+res.ranked.length:''}</td></tr>`).join('')}</table>`:'<p class="muted">No students in these batches.</p>';
   const anyEd=rows.some(r=>e.subjects.some(([s])=>!e.published&&canMark(e,r.s.batch,s)));
   const acts=`<div class="row" style="margin-top:10px">${anyEd?'<button class="btn" id="mkSave">Save marks</button>':''}
-    ${admin?(e.published?`<button class="btn ghost" id="mkUnpub">Take back to correct</button><span class="note">Published ${esc(e.pubAt||'')}; students and parents can see the result.</span>`:`<button class="btn" id="mkPub" ${res.missing?'disabled style="opacity:.5"':''}>Publish result</button><span class="note">${res.missing?`Waiting for: ${oweL.map(esc).join('; ')}`:'All marks in. Publishing shows the result to students and parents.'}</span>`):e.published?'<span class="note">Published; ask the Centre Admin to take it back to correct a mark.</span>':''}
+    ${admin?'':e.published?'<span class="note">Published; ask the Centre Admin to take it back to correct a mark.</span>':''}
     <span class="note" id="mkMsg">${esc(EMSG)}</span></div>`;
-  return`<div class="card">${head}<div class="tw">${tbl}</div>${acts}</div>`;}
+  return`<div class="card">${head}${flowHtml(e,res,oweL)}<div class="tw">${tbl}</div>${acts}</div>`;}
 function bindMarks(){if($('#exSel'))$('#exSel').onchange=()=>{EXSEL=$('#exSel').value;EMSG='';OLMSG='';renderExams();};
   const e=DATA.exams.find(x=>x.id===EXSEL);if(!e)return;
   if($('#mkSave'))$('#mkSave').onclick=()=>{const mk=DATA.marks[e.id]=DATA.marks[e.id]||{},bad=[];let n=0;
@@ -2061,9 +2064,141 @@ function bindMarks(){if($('#exSel'))$('#exSel').onchange=()=>{EXSEL=$('#exSel').
       if(v===''){if(mk[sid])delete mk[sid][s];return;}
       if(v!=='AB'){const x=+v;if(!isFinite(x)||x>max||x<-max){bad.push(`${DATA.students.find(z=>z.id===sid).name} ${s}: "${i.value}"`);return;}v=x;}
       (mk[sid]=mk[sid]||{})[s]=v;n++;});
-    save();EMSG=bad.length?`Saved ${n}. Not saved (must be −max to max, or AB): ${bad.join(', ')}`:`Saved ${n} mark(s).`;renderExams();};
-  if($('#mkPub'))$('#mkPub').onclick=()=>{e.published=true;e.pubAt=nowStr()+' by '+roleName();e.pubIso=new Date().toISOString();save();EMSG=`"${e.name}" published.`;renderExams();};
+    if(n&&e.flow&&e.flow.appr){delete e.flow.appr;}save();EMSG=bad.length?`Saved ${n}. Not saved (must be −max to max, or AB): ${bad.join(', ')}`:`Saved ${n} mark(s).`;renderExams();};
+  bindFlow(e);
+  if($('#mkPub'))$('#mkPub').onclick=()=>{if(!flowState(e,examResults(e)).canPub)return;e.published=true;e.pubAt=nowStr()+' by '+roleName();e.pubIso=new Date().toISOString();save();EMSG=`"${e.name}" published.`;renderExams();};
   if($('#mkUnpub'))$('#mkUnpub').onclick=()=>{e.published=false;save();EMSG='Taken back; students and parents no longer see it until it is published again.';renderExams();};}
+
+/* ======================= CPT paper templates, result workflow, CPT schedule import (brief 2.3–2.4, workflow E) =======================
+   A template is one paper: classes, board, level, objective/subjective, minutes and subject parts [subject, marks, pattern note].
+   Defaults follow the planning presentation; the institute edits them (stored in settings 'cpt').
+   Result workflow: answer key verified (objective / OMR / online papers) → marks complete → approved → released; result due by the Wednesday after the test. */
+const P_OBJ=[['Maths',45,'45 MCQ'],['MAT',10,'10 MCQ'],['Physics',15,'15 MCQ'],['Chemistry',15,'15 MCQ'],['Biology',15,'15 MCQ']];
+const CPT_DEF=[
+  {id:'P1',name:'CPT 6–8 subjective (Maths + Science)',cls:'6-8',board:'',level:'',kind:'Subjective',mins:120,parts:[['Maths',30,'5×2, 4×3, 2×4'],['Physics',10,'2×2, 2×3'],['Chemistry',10,'2×2, 2×3'],['Biology',10,'2×2, 2×3']]},
+  {id:'P2',name:'School pattern 6–7 (English + MAT)',cls:'6-7',board:'',level:'',kind:'Subjective',mins:90,parts:[['English',40,''],['MAT',20,'']]},
+  {id:'P3',name:'School pattern 8 (English + SS + MAT)',cls:'8',board:'',level:'',kind:'Subjective',mins:90,parts:[['English',35,''],['Social Science',35,''],['MAT',10,'']]},
+  {id:'P4',name:'Class 8 advance objective',cls:'8',board:'',level:'Advance',kind:'Objective',mins:180,parts:P_OBJ},
+  {id:'P5',name:'CPT 9–10 objective (Regular)',cls:'9-10',board:'',level:'Regular',kind:'Objective',mins:180,parts:P_OBJ},
+  {id:'P6',name:'CPT 9–10 objective (Advance)',cls:'9-10',board:'',level:'Advance',kind:'Objective',mins:180,parts:P_OBJ},
+  {id:'P7',name:'CPT 9–10 subjective (Maths + Science)',cls:'9-10',board:'',level:'',kind:'Subjective',mins:180,parts:[['Maths',45,''],['Physics',15,''],['Chemistry',15,''],['Biology',15,'']]},
+  {id:'P8',name:'CPT 9–10 subjective (English + SS)',cls:'9-10',board:'',level:'',kind:'Subjective',mins:150,parts:[['English',40,''],['Social Science',40,'']]}];
+const cpts=()=>DATA.cpt&&DATA.cpt.length?DATA.cpt:CPT_DEF;
+/* '6-8' covers 6, 7 and 8; '8' only 8; empty = any class */
+const clsIn=(spec,c)=>{spec=String(spec||'').trim();if(!spec)return true;const n=+c;if(!isFinite(n))return String(c)===spec;
+  return spec.split(/\s*,\s*/).some(p=>{const m=p.match(/^(\d+)\s*[-–]\s*(\d+)$/);return m?n>=+m[1]&&n<=+m[2]:+p===n;});};
+const tplFits=(t,b)=>clsIn(t.cls,b.cls)&&(!t.board||!b.board||t.board===b.board)&&(!t.level||(b.level||'Regular')===t.level);
+const tplsFor=bs=>bs.length?cpts().filter(t=>bs.every(b=>tplFits(t,b))):[];
+function applyTpl(f){const t=cpts().find(x=>x.id===f.tpl);if(!t)return;f.subs=Object.fromEntries(t.parts.map(([s,m])=>[s,m]));
+  if(f.from)f.to=hm(Math.min(mins(f.from)+ +t.mins,23*60+59));if(!f.type&&/cpt/i.test(t.name))f.type='CPT';if(!f.name.trim())f.name=t.name;}
+const nextWed=iso=>{const d=new Date(iso+'T12:00');do d.setDate(d.getDate()+1);while(d.getDay()!==3);return isoOf(d);};
+const resultDue=e=>e.resultBy||nextWed(e.date);
+function flowState(e,res){const fl=e.flow||{},K=(DATA.keys||{})[e.id]||[],needKey=e.kind==='Objective'||e.mode!=='Written'||K.length>0;
+  const key=!needKey?'na':fl.key?'ok':'todo',marks=res.missing?'todo':'ok',appr=fl.appr||e.published?'ok':'todo';
+  const canAppr=key!=='todo'&&marks==='ok'&&!fl.appr&&!e.published,canPub=!e.published&&marks==='ok'&&key!=='todo'&&!!fl.appr;
+  const next=e.published?'released':key==='todo'?'answer key to verify':marks==='todo'?`${res.missing} mark(s) missing`:!fl.appr?'waiting for approval':'approved, ready to release';
+  return{key,marks,appr,needKey,canAppr,canPub,next};}
+function flowHtml(e,res,oweL){const s=flowState(e,res),fl=e.flow||{},admin=canEdit(),due=resultDue(e),dd=dayDiff(due);
+  const st=x=>x==='ok'?'<span class="tag t-ok">done</span>':x==='na'?'<span class="tag">not needed</span>':'<span class="tag t-warn">to do</span>';
+  const kt=[...new Set(e.batches.flatMap(b=>e.subjects.map(([sub])=>teacherOf(b,sub))).filter(n=>n&&n!=='–'))];
+  const step=(n,t,x,body)=>`<div class="fstep ${x}"><b>${n}. ${t}</b> ${st(x)}<div class="note">${body}</div></div>`;
+  return`<div class="row" style="justify-content:space-between;margin:8px 0 4px"><b>Result steps</b><span class="tag ${e.published?'t-ok':dd<0?'t-bad':dd<=1?'t-warn':'t-info'}">Result by ${fmtD(due)}${e.published?'':dd<0?' · overdue':dd===0?' · today':''}</span></div>
+  <div class="fsteps">
+    ${step(1,'Answer key verified',s.key,s.key==='na'?'Written paper: teachers check the answers.':fl.key?`Checked by ${esc(fl.key.who)} · ${esc(fl.key.at)}${admin&&!e.published?' <button class="btn ghost sm" id="flKeyUndo">Undo</button>':''}`
+      :admin?`<select id="flKeyWho">${(kt.length?kt:['Subject teacher']).map(n=>`<option>${esc(n)}</option>`).join('')}</select> <button class="btn sm" id="flKey">Mark key verified</button>`:'The Centre Admin records who checked the MCQ answer key.')}
+    ${step(2,'Marks complete',s.marks,s.marks==='ok'?'Every mark is in (AB counts as entered).':'Waiting for: '+oweL.map(esc).join('; '))}
+    ${step(3,'Approved',s.appr,fl.appr?`By ${esc(fl.appr.by)} · ${esc(fl.appr.at)}`:e.published?'Published before approval was recorded.':admin?`<button class="btn sm" id="flAppr" ${s.canAppr?'':'disabled style="opacity:.5"'}>Approve result</button>${s.canAppr?'':' <span class="note">after steps 1 and 2</span>'}`:'The Centre Admin approves the result.')}
+    ${step(4,'Released',e.published?'ok':'todo',e.published?`Published ${esc(e.pubAt||'')}${admin?' <button class="btn ghost sm" id="mkUnpub">Take back to correct</button>':''}`:admin?`<button class="btn sm" id="mkPub" ${s.canPub?'':'disabled style="opacity:.5"'}>Publish result</button>${s.canPub?'':' <span class="note">after approval</span>'}`:'Students and parents see it once published.')}
+  </div>`;}
+function bindFlow(e){const F=()=>e.flow=e.flow||{};
+  if($('#flKey'))$('#flKey').onclick=()=>{F().key={who:$('#flKeyWho').value,at:nowStr(),by:roleName()};save();EMSG='Answer key marked as verified.';renderExams();};
+  if($('#flKeyUndo'))$('#flKeyUndo').onclick=()=>{delete F().key;delete F().appr;save();EMSG='Key verification undone.';renderExams();};
+  if($('#flAppr'))$('#flAppr').onclick=()=>{if(!flowState(e,examResults(e)).canAppr)return;F().appr={by:roleName(),at:nowStr()};save();EMSG='Result approved. Publish it to show students and parents.';renderExams();};}
+
+let CPTF=null,CPTI=null,CPTMSG='';
+function cptCard(){const L=cpts(),f=CPTF;
+  const form=f?`<div class="card" style="background:var(--bg2,transparent);margin-top:10px"><h3 style="margin-top:0">${f.id?'Edit template':'New template'}</h3>
+    <div class="row" style="margin-bottom:8px"><input type="text" id="ctN" placeholder="Name, e.g. CPT 9–10 objective" value="${esc(f.name)}" style="flex:1">
+      <label>Classes <input type="text" id="ctC" value="${esc(f.cls)}" placeholder="6-8" style="width:70px"></label>
+      <label>Board <select id="ctB">${['',...BOARDS].map(x=>`<option value="${x}" ${x===f.board?'selected':''}>${x||'Any'}</option>`).join('')}</select></label>
+      <label>Level <select id="ctL">${['',...LEVELS].map(x=>`<option value="${x}" ${x===f.level?'selected':''}>${x||'Any'}</option>`).join('')}</select></label>
+      <label>Paper <select id="ctK">${['Objective','Subjective','Mixed'].map(x=>`<option ${x===f.kind?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>Minutes <input type="number" id="ctM" value="${esc(f.mins)}" min="10" max="360" style="width:70px"></label></div>
+    <div class="note">One subject per line: Subject | marks | pattern (optional), e.g. Maths | 30 | 5×2, 4×3, 2×4</div>
+    <textarea id="ctP" rows="6" style="width:100%;margin:4px 0 8px">${esc(f.parts)}</textarea>
+    <div class="row"><button class="btn" id="ctSave">Save template</button><button class="btn ghost" id="ctCancel">Cancel</button><span class="note" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`:'';
+  const I=CPTI,prev=I?`<div style="margin-top:10px">${I.err.length?`<p class="note" style="color:var(--bad)">${I.err.slice(0,12).map(esc).join('<br>')}${I.err.length>12?`<br>…and ${I.err.length-12} more`:''}</p>`:''}
+    ${I.rows.length?`<div class="tw"><table class="list"><tr><th>Row</th><th>Test</th><th>When</th><th>Batches</th><th>Paper</th><th></th></tr>${I.rows.map(r=>`<tr><td>${r.row}</td><td>${esc(r.rec.name)}</td><td>${fmtD(r.rec.date)} ${r.rec.from}–${r.rec.to}</td><td>${r.rec.batches.map(b=>esc(bName(b))).join(', ')}</td><td>${esc(r.tp.name)}</td><td>${r.upd?'<span class="tag t-info">update</span>':'<span class="tag t-ok">new</span>'}</td></tr>`).join('')}</table></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="ciAdd">Add ${I.rows.filter(r=>!r.upd).length} test(s)${I.rows.some(r=>r.upd)?`, update ${I.rows.filter(r=>r.upd).length}`:''}</button><button class="btn ghost" id="ciCancel">Cancel</button></div>`:'<p class="muted">No rows to add.</p>'}</div>`:'';
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">CPT paper templates</h2>${f?'':'<button class="btn ghost" id="ctNew">+ New template</button>'}</div>
+    <p class="lnote">Each paper's classes, board, level, objective/subjective, time and marks. Pick one when planning an exam and the subjects, marks and end time fill in.</p>
+    <div class="tw"><table class="list"><tr><th>Template</th><th>Classes</th><th>Board · level</th><th>Paper</th><th>Subjects (marks)</th><th></th></tr>${L.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.cls||'Any')}</td><td>${esc(t.board||'Any')} · ${esc(t.level||'Any')}</td><td>${esc(t.kind)}<br><span class="note">${t.mins} min · ${t.parts.reduce((a,p)=>a+ +p[1],0)} marks</span></td><td>${t.parts.map(p=>`${esc(p[0])} ${p[1]}${p[2]?` <span class="note">(${esc(p[2])})</span>`:''}`).join('<br>')}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-cte="${t.id}">Edit</button> <button class="btn ghost sm" data-ctd="${t.id}">Delete</button></td></tr>`).join('')}</table></div>${form}</div>
+  <div class="card"><h2>CPT schedule from Excel</h2><p class="lnote">One row per test: name, date, start time, board, class, level and paper template. Each row becomes an exam for every matching batch${adminCentre()?' of your centre':''}; the end time comes from the template. Re-uploading the same test name and date updates it.</p>
+    <div class="row"><button class="btn ghost" id="ciTpl">Download schedule template</button><label class="btn">Upload CPT schedule<input type="file" id="ciFile" accept=".xlsx,.xls,.ods,.csv" hidden></label><span class="note">${esc(CPTMSG)}</span></div>${prev}</div>`;}
+function tplText(t){return t.parts.map(p=>[p[0],p[1],p[2]].filter((x,i)=>i<2||x).join(' | ')).join('\n');}
+function bindCpt(){const own=()=>{if(!DATA.cpt||!DATA.cpt.length)DATA.cpt=JSON.parse(JSON.stringify(CPT_DEF));return DATA.cpt;};
+  if($('#ctNew'))$('#ctNew').onclick=()=>{CPTF={id:null,name:'',cls:'',board:'',level:'',kind:'Objective',mins:180,parts:'Maths | 45\nMAT | 10',msg:''};renderExams();};
+  document.querySelectorAll('[data-cte]').forEach(b=>b.onclick=()=>{const t=cpts().find(x=>x.id===b.dataset.cte);CPTF={...t,parts:tplText(t),msg:''};renderExams();});
+  document.querySelectorAll('[data-ctd]').forEach(b=>b.onclick=()=>{const t=cpts().find(x=>x.id===b.dataset.ctd);if(!confirm(`Delete the template "${t.name}"? Exams already planned with it keep their subjects and marks.`))return;
+    DATA.cpt=own().filter(x=>x.id!==t.id);if(!DATA.cpt.length)DATA.cpt=[{...CPT_DEF[0]}];save();CPTMSG='Template deleted.';renderExams();});
+  if(!CPTF)return bindCptImport();const f=CPTF;
+  $('#ctCancel').onclick=()=>{CPTF=null;renderExams();};
+  $('#ctSave').onclick=()=>{f.name=$('#ctN').value.trim();f.cls=$('#ctC').value.trim();f.board=$('#ctB').value;f.level=$('#ctL').value;f.kind=$('#ctK').value;f.mins=+$('#ctM').value;f.parts=$('#ctP').value;
+    const err=m=>{f.msg=m;renderExams();};if(f.name.length<3)return err('Give the template a name.');
+    if(f.cls&&!/^\s*\d+(\s*[-–]\s*\d+)?(\s*,\s*\d+(\s*[-–]\s*\d+)?)*\s*$/.test(f.cls))return err('Classes like 8, 6-8 or 9-10.');
+    if(!(f.mins>=10&&f.mins<=360))return err('Minutes must be from 10 to 360.');
+    const parts=[],bad=[];f.parts.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const c=l.includes('|')?l.split('|').map(x=>x.trim()):(l.match(/^(.+?)\s+(-?\d+)\s*(.*)$/)||[]).slice(1);
+      const sub=Object.keys(SUBJ).find(s=>s.toLowerCase()===String(c[0]||'').trim().toLowerCase()),m=+c[1];if(!sub)bad.push(l+' (subject not known: use '+Object.keys(SUBJ).join(', ')+')');else if(!(m>=1&&m<=300))bad.push(l+' (marks 1–300)');else if(parts.some(p=>p[0]===sub))bad.push(l+' (subject twice)');else parts.push([sub,m,c[2]||'']);});
+    if(bad.length)return err('Not understood: '+bad.join('; ')+'. Write: Subject | marks | pattern.');if(!parts.length)return err('Add at least one subject.');
+    const L=own(),rec={name:f.name,cls:f.cls,board:f.board,level:f.level,kind:f.kind,mins:f.mins,parts};
+    if(f.id)Object.assign(L.find(x=>x.id===f.id),rec);else L.push({id:'P'+(Math.max(0,...L.map(x=>+String(x.id).slice(1)||0))+1),...rec});
+    CPTF=null;save();CPTMSG=`Template "${rec.name}" saved.`;renderExams();};}
+/* the schedule file: dates as Excel dates or DD-MM-YYYY, times as Excel times or 9:00 / 9:00 AM */
+function cellIso(v){if(typeof v==='number'&&v>20000)return new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10);
+  const s=String(v||'').trim();let m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;}
+  const t=Date.parse(s);return isFinite(t)&&/[a-z]/i.test(s)?isoOf(new Date(t)):'';}
+function cellTime(v){if(typeof v==='number')return hm(Math.round((v%1)*1440));const m=String(v||'').trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?$/i);if(!m)return'';
+  let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return h<24&&+(m[2]||0)<60?hm(h*60+ +(m[2]||0)):'';}
+function readCptSched(wb){const X=XLSX,err=[],rows=[],K={name:['testname','test','name','cpt','exam','examname','cptname'],date:['date','testdate','examdate'],from:['starttime','start','from','time','begins'],
+    board:['board'],cls:['class','classes','grade','std','standard'],level:['level','batchlevel'],tpl:['papertemplate','template','paper','pattern','papertype'],mode:['mode'],syl:['syllabus','portion','chapters','topics'],rb:['resultby','resultdate','resultdue']};
+  const sn=wb.SheetNames.find(n=>!/^\s*(read ?me|columns?|help|instructions?|templates?|lists?)\s*$/i.test(n));if(!sn)return{rows,err:['No schedule sheet found.']};
+  const aoa=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true}),nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hi=aoa.findIndex(r=>r.some(c=>K.name.includes(nk(c)))&&r.some(c=>K.date.includes(nk(c))));if(hi<0)return{rows,err:['The heading row needs at least "Test name" and "Date".']};
+  const col={};aoa[hi].forEach((c,i)=>{const k=Object.keys(K).find(k=>K[k].includes(nk(c)));if(k&&col[k]==null)col[k]=i;});
+  const mine=DATA.batches.filter(b=>!adminCentre()||b.centre===adminCentre()),ex=DATA.exams||[];
+  aoa.slice(hi+1).forEach((r,j)=>{const row=hi+j+2,g=k=>col[k]==null?'':r[col[k]],name=String(g('name')).trim();if(!name&&!String(g('date')).trim())return;const E=m=>err.push(`Row ${row}: ${m}`);
+    if(!name)return E('test name missing');const date=cellIso(g('date'));if(!date)return E(`date "${g('date')}" not understood (use DD-MM-YYYY)`);
+    const from=String(g('from')).trim()===''?'09:00':cellTime(g('from'));if(!from)return E(`start time "${g('from')}" not understood (use 9:00 or 9:00 AM)`);
+    const tn=String(g('tpl')).trim().toLowerCase(),tp=cpts().find(t=>t.name.toLowerCase()===tn||String(t.id).toLowerCase()===tn)||cpts().find(t=>tn&&t.name.toLowerCase().includes(tn));
+    if(!tp)return E(`paper template "${g('tpl')}" not found (use a name from the Templates sheet)`);
+    const bo=String(g('board')).trim().toUpperCase(),lv=String(g('level')).trim(),cl=String(g('cls')).trim().replace(/^class\s*/i,'');
+    if(bo&&!BOARDS.includes(bo))return E(`board "${g('board')}" must be CBSE or GSEB`);const lvl=!lv?'':/adv/i.test(lv)?'Advance':/reg/i.test(lv)?'Regular':null;if(lvl===null)return E(`level "${lv}" must be Regular or Advance`);
+    const bs=mine.filter(b=>clsIn(cl||tp.cls,b.cls)&&(!bo||b.board===bo)&&(!lvl||(b.level||'Regular')===lvl));if(!bs.length)return E(`no batch matches class ${cl||tp.cls}${bo?' '+bo:''}${lvl?' '+lvl:''}`);
+    const md=String(g('mode')).trim(),mode=MODES.find(x=>x.toLowerCase()===md.toLowerCase())||(tp.kind==='Objective'?'OMR':'Written'),rb=cellIso(g('rb'));
+    const rec={name,type:/cpt/i.test(name)?'CPT':'',mode,date,from,to:hm(Math.min(mins(from)+ +tp.mins,23*60+59)),batches:bs.map(b=>b.id),subjects:tp.parts.map(p=>[p[0],+p[1]]),syl:String(g('syl')).trim(),
+      tpl:tp.id,kind:tp.kind,detail:Object.fromEntries(tp.parts.filter(p=>p[2]).map(p=>[p[0],p[2]])),resultBy:rb||nextWed(date)};
+    const old=ex.find(e=>e.name.toLowerCase()===name.toLowerCase()&&e.date===date&&e.batches.some(b=>rec.batches.includes(b)));
+    if(rows.some(x=>x.rec.name.toLowerCase()===name.toLowerCase()&&x.rec.date===date&&x.rec.batches.some(b=>rec.batches.includes(b))))return E('same test twice in the file');
+    rows.push({row,rec,tp,upd:old?old.id:null});});
+  return{rows,err};}
+async function cptSchedTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),sh=(n,a,w)=>{const ws=X.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,n);};
+  sh('Schedule',[['Test name','Date','Start time','Board','Class','Level','Paper template','Mode','Syllabus','Result by (optional)'],
+    ['CPT 5','10-01-2027','9:00 AM','CBSE','9-10','Regular','CPT 9–10 objective (Regular)','OMR','Ch 1–3 all subjects',''],
+    ['CPT 5','10-01-2027','9:00 AM','CBSE','6-8','','CPT 6–8 subjective (Maths + Science)','Written','Ch 1–2','']],[14,12,11,8,8,10,36,9,26,18]);
+  sh('Templates',[['Paper template (copy the name exactly)','Classes','Board','Level','Paper','Minutes','Subjects'],...cpts().map(t=>[t.name,t.cls||'Any',t.board||'Any',t.level||'Any',t.kind,t.mins,t.parts.map(p=>p[0]+' '+p[1]).join(', ')])],[40,8,8,9,11,8,60]);
+  sh('Read me',[['HOW TO FILL THE CPT SCHEDULE'],[''],['1. One row per test paper. Delete the example rows.'],['2. Date as DD-MM-YYYY. Start time like 9:00 AM. The end time comes from the paper template.'],
+    ['3. Board: CBSE or GSEB (empty = both). Class: 8, 6-8 or 9-10 (empty = the template\'s classes). Level: Regular or Advance (empty = both).'],
+    ['4. Paper template: copy a name from the Templates sheet. New patterns: add them first under Tests & marks > CPT paper templates.'],
+    ['5. Mode: Written, OMR or Online (empty = OMR for objective papers, Written for subjective).'],['6. Result by: empty = the Wednesday after the test.'],
+    ['7. Uploading the same test name and date again updates that test.']],[110]);
+  X.writeFile(wb,'cpt_schedule_template.xlsx');}
+function bindCptImport(){if($('#ciTpl'))$('#ciTpl').onclick=()=>cptSchedTemplate().catch(e=>{CPTMSG=e.message;renderExams();});
+  if($('#ciFile'))$('#ciFile').onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const X=await loadXlsx(),wb=X.read(await fl.arrayBuffer(),{type:'array'});CPTI=readCptSched(wb);CPTMSG='';}catch(e){CPTI=null;CPTMSG=e.message;}renderExams();};
+  if($('#ciCancel'))$('#ciCancel').onclick=()=>{CPTI=null;renderExams();};
+  if($('#ciAdd'))$('#ciAdd').onclick=()=>{let n=0,u=0;DATA.exams=DATA.exams||[];CPTI.rows.forEach(r=>{if(r.upd){const e=DATA.exams.find(x=>x.id===r.upd);if(e){Object.assign(e,r.rec);u++;return;}}
+      DATA.exams.push({id:'E'+(Math.max(0,...DATA.exams.map(x=>+String(x.id).slice(1)||0))+1),...r.rec,published:false});n++;});
+    CPTI=null;save();CPTMSG=`${n} test(s) added${u?`, ${u} updated`:''}. They show in the exam schedule.`;renderExams();};}
 
 /* students and parents: the syllabus of the next test(s), per subject when the syllabus lists one part per subject */
 function upcomingSylCard(list){const up=list.filter(e=>dayDiff(e.date)>=0).slice(0,2);if(!up.length)return'';
@@ -2093,14 +2228,14 @@ function renderExams(){const k=roleKind(),el=$('#examsView'),list=examsForRole()
   const admin=k==='admin';
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${admin?'Exam schedule':'Exams of my batches'}</h2>${admin&&!EFORM?'<button class="btn" id="exNew">+ Plan an exam</button>':''}</div>
     <p class="muted">${admin?'Online, OMR or written; for one batch, several batches of a class, or batches across centres. A warning shows if an exam overlaps a class.':'Upcoming exams of the batches you teach. After an exam, enter the marks for your subject below.'}</p>${scheduleTable(list,admin)}</div>
-    ${admin&&EFORM?examFormHtml():''}${marksCard(list)}${(()=>{const x=DATA.exams.find(y=>y.id===EXSEL);return x?onlineCard(x):'';})()}${keyAdminCard(list)}`;
+    ${admin&&EFORM?examFormHtml():''}${marksCard(list)}${(()=>{const x=DATA.exams.find(y=>y.id===EXSEL);return x?onlineCard(x):'';})()}${keyAdminCard(list)}${admin?cptCard():''}`;
   if($('#exNew'))$('#exNew').onclick=()=>newExamForm(null);
   document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>newExamForm(DATA.exams.find(x=>x.id===b.dataset.ee)));
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=DATA.exams.find(x=>x.id===b.dataset.ed);
     if(!examLoaded(e)){EMSG='Open this exam under Marks and results first (its marks load), then delete it.';renderExams();return;}
     if(Object.keys((DATA.marks||{})[e.id]||{}).length){EMSG='This exam already has marks; it cannot be deleted.';renderExams();return;}
     DATA.exams=DATA.exams.filter(x=>x!==e);save();EMSG=`"${e.name}" deleted.`;renderExams();});
-  if(admin&&EFORM)bindExamForm();bindMarks();const ee=DATA.exams.find(y=>y.id===EXSEL);if(ee)bindOnline(ee);bindKeyAdmin();}
+  if(admin&&EFORM)bindExamForm();bindMarks();const ee=DATA.exams.find(y=>y.id===EXSEL);if(ee)bindOnline(ee);bindKeyAdmin();if(admin)bindCpt();}
 
 /* ======================= home: what each person needs today ======================= */
 /* the lectures of a real date (calendar and one-day changes included, see daily/day.js) */
@@ -2446,7 +2581,7 @@ function pwDialog(){if(LIVE)return livePw();const real=SESSION.role,S=real.start
 /* progress over tests: the student's % and the class average */
 /* ======================= Performance (students and parents): recent tests, test types, subject-wise trend, comparison =======================
    Test type: the exam's own type (set when planning it) or, for older exams, its name without the number ("Unit Test 2" → "Unit Test"). */
-const EXAM_TYPES=['Unit test','Term exam','Mock test','Practice test','Revision test','Other'];
+const EXAM_TYPES=['CPT','Unit test','School-pattern test','Board-pattern test','Olympiad mock','Term exam','Mock test','Practice test','Revision test','Other'];
 function examType(e){if(e.type)return e.type;const n=String(e.name||'').replace(/\(.*?\)/g,'').replace(/[\s#.\-–]*\d+\s*$/,'').trim();return n?n[0].toUpperCase()+n.slice(1).toLowerCase():'Test';}
 const shortD=iso=>{const d=new Date(iso+'T12:00');return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+"'"+String(d.getFullYear()).slice(2);};
 const typeAbbr=t=>t.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,4);
@@ -2545,7 +2680,7 @@ const strip=(o,keys)=>{const c={...o};keys.forEach(k=>delete c[k]);return c;};
 const pkOf=(r,pk)=>pk.split(',').map(c=>r[c]).join('\u0001');
 const matchOf=(k,pk)=>{const cols=pk.split(','),v=k.split('\u0001');return Object.fromEntries(cols.map((c,i)=>[c,v[i]]));};
 function toRows(){const D=DATA,o={};
-  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]]].map(([key,value])=>({key,value}));
+  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]],['cpt',D.cpt||CPT_DEF]].map(([key,value])=>({key,value}));
   o.centres=D.centres.map(c=>({id:c.id,data:strip(c,['id'])}));
   o.teachers=D.teachers.map(t=>({id:t.id,data:strip(t,['id','off','offWhy'])}));
   o.teacher_off=D.teachers.map(t=>({teacher_id:t.id,off:t.off||[],off_why:t.offWhy||{}}));
@@ -2576,7 +2711,7 @@ function toRows(){const D=DATA,o={};
   return o;}
 function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value])),off=Object.fromEntries(T.teacher_off.map(r=>[r.teacher_id,r])),wards={};
   T.parent_wards.forEach(r=>(wards[r.parent_id]=wards[r.parent_id]||[]).push(r.student_id));
-  const D={days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
+  const D={cpt:S.cpt||null,days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
     centres:T.centres.map(r=>({id:r.id,...r.data})),
     teachers:T.teachers.map(r=>({id:r.id,...r.data,off:off[r.id]?off[r.id].off:[],offWhy:off[r.id]?off[r.id].off_why:{}})),
     batches:T.batches.map(r=>({id:r.id,...r.data,centre:r.centre})),combos:T.combos.map(r=>({id:r.id,...r.data})),
@@ -3676,7 +3811,7 @@ function buildQueue(){const Q=[],today=addDays(0),now=nowM(),add=x=>Q.push(x);if
   /* 6. requests */
   const rq=(DATA.reqs||[]).filter(r=>r.status==='pending'&&reqInScope(r));if(rq.length)add({id:'rq',sev:'',icon:'inbox',noDone:true,title:`${rq.length} request(s) waiting`,sub:rq.slice(0,3).map(r=>`${stuName(r.sid)}: ${reqTitle(r)}`).join(' · '),acts:[['Review','#req']]});
   /* 7. marks missing */
-  (DATA.exams||[]).filter(e=>!e.published&&e.date<today&&(!aqCentre()||e.batches.some(b=>(DATA.batches.find(x=>x.id===b)||{}).centre===aqCentre()))).forEach(e=>{const r=examResults(e);if(r.missing)add({id:'mk'+e.id+r.missing,sev:'warn',icon:'edit',title:`${e.name}: ${r.missing} mark(s) missing`,sub:`Held ${fmtD(e.date)} · publish once every mark is in`,acts:[['Open','#exams']]});});
+  (DATA.exams||[]).filter(e=>!e.published&&e.date<today&&(!aqCentre()||e.batches.some(b=>(DATA.batches.find(x=>x.id===b)||{}).centre===aqCentre()))).forEach(e=>{const r=examResults(e),due=resultDue(e);if(dayDiff(due)<=0)add({id:'rb'+e.id+due,sev:dayDiff(due)<0?'bad':'warn',icon:'chart',title:`${e.name}: result ${dayDiff(due)<0?'overdue':'due today'}`,sub:`Result by ${fmtD(due)} · ${flowState(e,r).next}`,acts:[['Open','#exams']]});if(r.missing)add({id:'mk'+e.id+r.missing,sev:'warn',icon:'edit',title:`${e.name}: ${r.missing} mark(s) missing`,sub:`Held ${fmtD(e.date)} · publish once every mark is in`,acts:[['Open','#exams']]});});
   /* 8. low attendance */
   const low=stu.map(s=>({s,a:studentAtt(s.id)})).filter(x=>x.a.n>=8&&x.a.pct<75).sort((x,y)=>x.a.pct-y.a.pct);
   if(low.length)add({id:'lo'+low.map(x=>x.s.id).join(''),sev:'',icon:'checksq',title:`${low.length} student(s) below 75% attendance`,sub:low.slice(0,4).map(x=>`${x.s.name} ${Math.round(x.a.pct)}%`).join(' · ')+(low.length>4?' …':''),acts:[['Review','list:'+low.map(x=>x.s.id).join(',')]]});

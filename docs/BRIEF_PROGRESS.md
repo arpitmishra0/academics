@@ -14,8 +14,8 @@ _Last updated: 12 Dec 2026_
 | Step | Scope | Status |
 |---|---|---|
 | 1 | Board (CBSE/GSEB), level (Regular/Advance), academic year, MWF/TTS class days, class 6–10 subject set | ✅ |
-| 2 | CPT templates, board-wise CPT schedule, key verified → marks complete → approved → released, "result by" date | 🔜 |
-| 3 | Doubt requests, student-risk list with follow-ups | ⬜ |
+| 2 | CPT templates, board-wise CPT schedule, key verified → marks complete → approved → released, "result by" date | ✅ |
+| 3 | Doubt requests, student-risk list with follow-ups | 🔜 |
 | 4 | PTM slot booking with progress pack and notes, monthly study challenge | ⬜ |
 
 ---
@@ -33,12 +33,12 @@ _Last updated: 12 Dec 2026_
 | Lecture plan (12 lectures 6–8, 15 lectures 9–10) | ✅ | Batch → weekly plan (subject, lectures a week, teacher) |
 | Doubt sessions, weaker-student practice, school-exam extra classes, Olympiad, bridge courses | 🟡 | Extra lectures exist on the calendar; dedicated doubt/remedial workflow in step 3 |
 | Different chapters for different schools | ⬜ | Later (syllabus tracker) |
-| Tests in the morning, objective + subjective | 🟡 | Exams with subjects and max marks; objective/subjective parts in step 2 |
-| MCQ answer-key verification | 🟡 | Answer keys + OMR exist; "verified by" step in step 2 |
-| Results by Wednesday | ⬜ | "Result by" date in step 2 |
-| CPT patterns 6–8 / 9–10 / Advance | ⬜ | CPT templates in step 2 |
+| Tests in the morning, objective + subjective | ✅ | Paper templates are Objective or Subjective; the 6–8 / 9–10 / Advance papers are separate templates |
+| MCQ answer-key verification | ✅ | Result step 1 "Answer key verified" (who checked + when); required for objective, OMR and online papers |
+| Results by Wednesday | ✅ | Each exam has a "Result by" date (default: the Wednesday after the test); overdue results show on Needs attention |
+| CPT patterns 6–8 / 9–10 / Advance | ✅ | Tests & marks → CPT paper templates (8 defaults from the presentation, editable) |
 | Olympiad mock tests (IMO / ISO) | 🟡 | Mock tests in Practice; Olympiad series in step 4 |
-| School-pattern and board-pattern test series | ⬜ | Test series in step 2 |
+| School-pattern and board-pattern test series | 🟡 | Exam types "School-pattern test", "Board-pattern test", "Olympiad mock" added; school-pattern templates for 6–7 and 8. No series planner yet |
 | Parent activities: orientation, PTM, career counselling | 🟡 | Events on calendar; PTM booking in step 4 |
 | Student activities: Teacher's Day, picnic, sports… | 🟡 | Calendar events + consents; registration later |
 | Monthly study theme, tip and challenge | ⬜ | Step 4 |
@@ -53,8 +53,8 @@ _Last updated: 12 Dec 2026_
 | Timetable & lecture planner | ✅ | Generator with clash checks, upload, substitutions, versions |
 | Attendance | ✅ | Present / absent / late, alerts, term summary |
 | Syllabus & lesson progress | 🟡 | "Topics covered" after each lecture; chapter status tracker later |
-| Tests & question papers | 🟡 | Exams, answer keys, OMR; templates in step 2 |
-| Evaluation & results | 🟡 | Marks entry, absent ≠ zero, publish switch; approval flow in step 2 |
+| Tests & question papers | ✅ | Exams, paper templates, CPT schedule upload, answer keys, OMR. Paper upload/sharing not yet |
+| Evaluation & results | ✅ | Marks entry, AB ≠ zero, 4-step result flow with approval, result-by date |
 | Performance analytics | ✅ | Results & analysis, subject chart, comparison, weak spots |
 | Doubt & academic support | ⬜ | Step 3 |
 | Olympiad & enrichment | 🟡 | Practice tab (daily quiz, mocks, leagues); Olympiad series step 4 |
@@ -101,14 +101,14 @@ _Last updated: 12 Dec 2026_
 | Area | Status |
 |---|---|
 | Academic year, boards, grades, subjects, batches, levels | ✅ step 1 |
-| Import CPT schedule from Excel with validation | ⬜ step 2 |
+| Import CPT schedule from Excel with validation | ✅ Tests & marks → CPT schedule from Excel (template download, preview, errors per row, re-upload updates) |
 | Recurring timetable templates (MWF/TTS) | ✅ step 1 (class days per batch) |
 | Clash detection before publishing | ✅ |
 | Substitution / extra-class workflow | ✅ |
 | Planned vs delivered lectures | 🟡 topics-due tracking |
-| Assessment templates, paper sharing, negative marking | ⬜ step 2 |
+| Assessment templates, paper sharing, negative marking | 🟡 templates ✅, negative marks ✅, paper sharing between batches ⬜ |
 | Test attendance separate from zero | ✅ (AB) |
-| Approval before publishing results | 🟡 publish switch; formal approval in step 2 |
+| Approval before publishing results | ✅ |
 | PTM scheduling and slot booking | ⬜ step 4 |
 | Student progress pack | ⬜ step 4 |
 | Events with registration / consent | 🟡 |
@@ -124,12 +124,12 @@ _Last updated: 12 Dec 2026_
 | B. Academic year setup | 🟡 |
 | C. Daily class (attendance + topic) | ✅ |
 | D. Timetable change + notification | ✅ |
-| E. CPT creation → publication | 🔜 step 2 |
+| E. CPT creation → publication | ✅ |
 | F. Weak-student intervention | ⬜ step 3 |
 | G. PTM | ⬜ step 4 |
 | H. Olympiad | ⬜ step 4 |
 | I. Monthly study challenge | ⬜ step 4 |
-| J. School / board exam preparation | ⬜ step 2 (test series) |
+| J. School / board exam preparation | 🟡 exam types + templates; series planner later |
 
 ## 10. Roles and governance
 
@@ -150,7 +150,7 @@ _Last updated: 12 Dec 2026_
 | Lecture count meaning | Per week |
 | Absent vs zero | Absent (AB) is kept separate and not counted as zero |
 | Rank / tie-breaker | Ranks hidden unless switched on (Visibility & privacy) |
-| Result deadline | Wednesday after the test (step 2) |
+| Result deadline | Wednesday after the test (changeable per exam) |
 | Doubt reply time (SLA) | 48 hours (step 3) |
 | Fees in first release | Not included |
 
@@ -160,5 +160,6 @@ _Last updated: 12 Dec 2026_
 
 | Date | Change |
 |---|---|
+| 12 Dec 2026 | Step 2: CPT paper templates (8 defaults: 6–8 subjective, 6–7 and 8 school pattern, 8 advance objective, 9–10 objective regular/advance, 9–10 subjective Maths+Science and English+SS); template picker in Plan an exam fills subjects, marks, end time; CPT schedule upload from Excel; result steps key verified → marks complete → approved → released; result-by date with overdue alert. Note: key verification is recorded by the Centre Admin (teachers cannot change exam records on the server) |
 | 12 Dec 2026 | Step 1: batch Board, Level, Academic year, Class days (MWF/TTS); timetable respects class days; subjects MAT, English, Social Science; Excel upload reads Board / Level / Class days / Academic year; class 6–10 test data follows the brief (CBSE, 6–8 MWF 12 lectures, 9–10 TTS 15 lectures, 8 test teachers) |
 | 12 Dec 2026 | Before the brief: Practice tab (question bank, daily quiz, streaks, leagues, quest map, mock tests, pacing, weak spots), class-wise looks, Edit all users, simple student / teacher / question upload sheets |
