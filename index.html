@@ -474,6 +474,8 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
 <!-- ======================= BATCHES AND STUDENTS ======================= -->
 <section id="tab-people" hidden>
   <div class="card" id="usersCard" hidden style="margin-bottom:16px"></div>
+  <div class="card" id="enqCard" hidden style="margin-bottom:16px"></div>
+  <div class="card" id="rollCard" hidden style="margin-bottom:16px"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Batches</h2><button class="btn" id="bNew">+ New batch</button></div>
     <p class="muted">A batch has a centre, a time window, a room size and a weekly plan (lectures per subject and the teacher). After any change, generate the timetable again.</p>
@@ -506,6 +508,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
 
 <!-- ======================= TOPICS ======================= -->
 <section id="tab-topics" hidden>
+  <div id="sylView" style="margin-bottom:16px"></div>
   <div class="card">
     <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="topicsTitle">Topics covered</h2>
       <select id="topicFilter"></select>
@@ -548,6 +551,8 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
     <div class="card"><h2>How each teacher travels</h2><p class="muted">Public transport adds the extra minutes above to every trip between centres.</p><div id="transportList"></div></div>
     <div class="card"><h2>Subject colours</h2><p class="muted">Used on every board, card and phone screen. Each subject needs its own colour, dark enough for white text.</p><div id="colourList"></div></div>
   </div>
+  <div class="card" id="coordCard" hidden style="margin-top:16px"></div>
+  <div class="card" id="auditCard" hidden style="margin-top:16px"></div>
 </section>
 <!-- ======================= CALENDAR (term calendar) ======================= -->
 <section id="tab-cal" hidden><div id="calView" style="display:flex;flex-direction:column;gap:16px"></div></section>
@@ -1133,7 +1138,7 @@ function renderAll(note){
     if(cur&&[...$('#cardSel').options].some(o=>o.value===cur))$('#cardSel').value=cur;}
   ['#boardCard','#teacherCard','#checkCard','#ttTools'].forEach(x=>$(x).hidden=!!bs||!!myT());
   renderGrid();renderCard();renderSide(note);renderPub();noticeCount();
-  if(CURTAB==='leave')renderLeave();if(CURTAB==='topics')renderTopics();if(CURTAB==='hw')renderHW();if(CURTAB==='home')renderHome();if(CURTAB==='exams')renderExams();
+  if(CURTAB==='leave')renderLeave();if(CURTAB==='topics'){renderTopics();renderSyl();}if(CURTAB==='hw')renderHW();if(CURTAB==='home')renderHome();if(CURTAB==='exams')renderExams();
 }
 $('#cardSel').onchange=renderCard;
 
@@ -1303,7 +1308,7 @@ const canEdit=()=>ROLE==='sa'||ROLE==='ca';
 const adminCentre=()=>typeof ME!=='undefined'&&LIVE&&ME&&ME.role==='ca'&&ME.centre?ME.centre:null;
 const canRunCentre=c=>canEdit()&&(!adminCentre()||adminCentre()===c);
 const canEditTravel=()=>ROLE==='sa'||(ROLE==='ca'&&R.travelEdit==='both');
-function roleName(){if(ROLE==='sa')return'Super Admin';if(ROLE==='ca')return'Centre Admin';const t=myT(),s=myStudent(),p=myParent();
+function roleName(){if(ROLE==='sa')return'Super Admin';if(ROLE==='ca')return isCoord()?'Academic Coordinator':'Centre Admin';const t=myT(),s=myStudent(),p=myParent();
   if(t)return(DATA.teachers.find(x=>x.id===t)||{}).name||t;if(s)return(DATA.students.find(x=>x.id===s)||{}).name||s;if(p)return(DATA.parents.find(x=>x.id===p)||{}).name||p;return ROLE;}
 function myStudentBatches(){const s=myStudent(),p=myParent();if(s)return[DATA.students.find(x=>x.id===s).batch];if(p)return[...new Set(DATA.parents.find(x=>x.id===p).wards.map(w=>DATA.students.find(x=>x.id===w).batch))];return null;}
 function renderRoles(){
@@ -1929,7 +1934,7 @@ const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','support','ca
 const TAB_LABEL={admin:{learn:'Question bank',tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{learn:'Questions & mocks',home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{support:'Ask a doubt',learn:'Practice',home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{support:'Doubts',home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
-function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&(t!=='ttdev'||ROLE==='sa'));}
+function allowedTabs(){const k=roleKind();return TABS_BY_ROLE[k].filter(t=>(t!=='hw'||k==='student'||R.parentHw!==false)&&(t!=='topics'||visOn('Topics'))&&(t!=='ttdev'||ROLE==='sa')&&!(isCoord()&&COORD_HIDE.includes(t)));}
 let WARD=null;
 function myWards(){const s=myStudent(),p=myParent();if(s)return[s];if(p){const P=DATA.parents.find(x=>x.id===p);return P?P.wards.filter(w=>DATA.students.some(x=>x.id===w)):[];}return[];}
 function curWard(){const w=myWards();if(!w.includes(WARD))WARD=w[0]||null;return WARD;}
@@ -2003,24 +2008,24 @@ const modeTag=m=>`<span class="tag ${m==='Online'?'t-ok':m==='OMR'?'t-warn':''}"
 function scheduleTable(list,admin){const up=list.filter(e=>dayDiff(e.date)>=0);
   if(!up.length)return'<p class="muted">No exams planned.</p>';
   return`<table class="list"><tr><th>When</th><th>Exam</th><th>Batches</th><th>Subjects (max marks)</th><th>Syllabus</th>${admin?'<th></th>':''}</tr>${up.map(e=>{const ov=admin?examOverlap(e):[],n=dayDiff(e.date);
-    return`<tr><td><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to} · ${inDays(n)}</span></td><td>${esc(e.name)}<br>${modeTag(e.mode)}</td><td>${e.batches.map(b=>esc(bName(b))).join(', ')}${ov.length?`<br><span class="tag t-warn">Overlaps class: ${ov.map(esc).join(', ')}</span>`:''}</td><td>${subjList(e)}</td><td>${esc(e.syl||'–')}</td>${admin?`<td><button class="btn ghost" data-ee="${e.id}">Edit</button> <button class="btn ghost" data-ed="${e.id}">Delete</button></td>`:''}</tr>`;}).join('')}</table>`;}
+    return`<tr><td><b>${fmtD(e.date)}</b><br><span class="note">${e.from}–${e.to} · ${inDays(n)}</span></td><td>${esc(e.name)}<br>${modeTag(e.mode)}${e.paperOf?` <span class="tag t-info">same paper as ${esc((DATA.exams.find(x=>x.id===e.paperOf)||{}).name||'')}</span>`:''}${e.seriesName?` <span class="tag">${esc(e.seriesName)} series</span>`:''}</td><td>${e.batches.map(b=>esc(bName(b))).join(', ')}${ov.length?`<br><span class="tag t-warn">Overlaps class: ${ov.map(esc).join(', ')}</span>`:''}</td><td>${subjList(e)}</td><td>${esc(e.syl||'–')}</td>${admin?`<td><button class="btn ghost" data-ee="${e.id}">Edit</button> <button class="btn ghost" data-ed="${e.id}">Delete</button></td>`:''}</tr>`;}).join('')}</table>`;}
 
 let EFORM=null,EXSEL=null,EMSG='';
-function newExamForm(e){EFORM=e?{tpl:e.tpl||'',rb:e.resultBy||'',id:e.id,type:e.type||'',name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
-  :{tpl:'',rb:'',id:null,type:'',name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
+function newExamForm(e){EFORM=e?{paperOf:e.paperOf||'',tpl:e.tpl||'',rb:e.resultBy||'',id:e.id,type:e.type||'',name:e.name,mode:e.mode,date:e.date,from:e.from,to:e.to,batches:[...e.batches],subs:Object.fromEntries(e.subjects),syl:e.syl||'',msg:''}
+  :{paperOf:'',tpl:'',rb:'',id:null,type:'',name:'',mode:'Written',date:addDays(7),from:'10:00',to:'13:00',batches:[],subs:{},syl:'',msg:''};renderExams();}
 function examFormHtml(){const f=EFORM,subs=[...new Set([...DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])),...Object.keys(f.subs)])],fit=tplsFor(DATA.batches.filter(b=>f.batches.includes(b.id))),tp=cpts().find(t=>t.id===f.tpl);
   return`<div class="card"><h2>${f.id?'Edit exam':'Plan an exam'}</h2>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efName" placeholder="Exam name, e.g. Unit test 4" value="${esc(f.name)}"><label>Type <select id="efType"><option value="">From the name</option>${EXAM_TYPES.map(t=>`<option ${t===f.type?'selected':''}>${t}</option>`).join('')}</select></label><label>Mode <select id="efMode">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label>
     <label>Date <input type="date" id="efDate" value="${f.date}"></label><label>From <input type="time" id="efFrom" value="${f.from}"></label><label>to <input type="time" id="efTo" value="${f.to}"></label></div>
   <div class="note">Batches (one exam can cover several batches, also across centres)</div><div class="days" style="margin:4px 0 8px">${DATA.centres.map(c=>{const bs=DATA.batches.filter(b=>b.centre===c.id);return bs.length?`<div><b class="note">${esc(c.name)}:</b> ${bs.map(b=>`<label><input type="checkbox" data-eb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>`:'';}).join('')}</div>
   <div class="row" style="margin-bottom:8px"><label>Paper template <select id="efTpl"><option value="">None (pick subjects below)</option>${fit.length?`<optgroup label="Fits these batches">${fit.map(t=>`<option value="${t.id}" ${t.id===f.tpl?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="All templates">${cpts().filter(t=>!fit.includes(t)).map(t=>`<option value="${t.id}" ${t.id===f.tpl?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup></select></label>
-    <label>Result by <input type="date" id="efRb" value="${esc(f.rb||(f.date?nextWed(f.date):''))}"></label>${tp?`<span class="note">${esc(tp.kind)} · ${tp.mins} min · ${tp.parts.map(x=>x[0]+' '+x[1]+(x[2]?' ('+x[2]+')':'')).map(esc).join(', ')}</span>`:''}</div>
+    <label>Same paper as <select id="efPo"><option value="">Its own paper</option>${sharePaperOpts(f)}</select></label><label>Result by <input type="date" id="efRb" value="${esc(f.rb||(f.date?nextWed(f.date):''))}"></label>${tp?`<span class="note">${esc(tp.kind)} · ${tp.mins} min · ${tp.parts.map(x=>x[0]+' '+x[1]+(x[2]?' ('+x[2]+')':'')).map(esc).join(', ')}</span>`:''}</div>
   <div class="note">Subjects and maximum marks</div><div class="row" style="margin:4px 0 8px">${subs.length?subs.map(s=>{const on=f.subs[s]!=null;return`<label class="row" style="gap:4px"><input type="checkbox" data-es="${s}" ${on?'checked':''}><span class="chip" style="background:${subColor(s)}"></span>${s} <input type="number" data-em="${s}" value="${on?f.subs[s]:40}" min="1" max="300" ${on?'':'disabled'}></label>`;}).join(''):'<span class="muted">Pick batches first.</span>'}</div>
   <div class="row" style="margin-bottom:8px"><input type="text" id="efSyl" placeholder="Syllabus, e.g. Kinematics; Mole concept; Quadratic equations" value="${esc(f.syl)}" style="flex:1"></div>
   <div class="row"><button class="btn" id="efSave">Save exam</button><button class="btn ghost" id="efCancel">Cancel</button><span class="note" id="efMsg" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
 function bindExamForm(){const f=EFORM;
   $('#efName').oninput=()=>f.name=$('#efName').value;$('#efSyl').oninput=()=>f.syl=$('#efSyl').value;$('#efMode').onchange=()=>f.mode=$('#efMode').value;$('#efType').onchange=()=>f.type=$('#efType').value;
-  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;$('#efRb').onchange=()=>f.rb=$('#efRb').value;$('#efTpl').onchange=()=>{f.tpl=$('#efTpl').value;applyTpl(f);renderExams();};
+  $('#efDate').onchange=()=>f.date=$('#efDate').value;$('#efFrom').onchange=()=>f.from=$('#efFrom').value;$('#efTo').onchange=()=>f.to=$('#efTo').value;$('#efRb').onchange=()=>f.rb=$('#efRb').value;$('#efPo').onchange=()=>f.paperOf=$('#efPo').value;$('#efTpl').onchange=()=>{f.tpl=$('#efTpl').value;applyTpl(f);renderExams();};
   document.querySelectorAll('[data-eb]').forEach(i=>i.onchange=()=>{const id=i.dataset.eb;f.batches=i.checked?[...f.batches,id]:f.batches.filter(x=>x!==id);
     const subs=new Set(DATA.batches.filter(b=>f.batches.includes(b.id)).flatMap(b=>b.needs.map(n=>n[0])));
     Object.keys(f.subs).forEach(s=>{if(!subs.has(s))delete f.subs[s];});if(f.tpl)applyTpl(f);else if(i.checked)DATA.batches.find(b=>b.id===id).needs.forEach(([s])=>{if(f.subs[s]==null)f.subs[s]=40;});renderExams();});
@@ -2036,9 +2041,9 @@ function bindExamForm(){const f=EFORM;
     if(subj.some(([,m])=>!(+m>=1&&+m<=300)))return err('Maximum marks must be from 1 to 300.');
     const cl=(DATA.exams||[]).find(e=>e.id!==f.id&&e.date===f.date&&e.batches.some(b=>f.batches.includes(b))&&mins(e.from)<mins(f.to)&&mins(f.from)<mins(e.to));
     if(cl)return err(`${bName(cl.batches.find(b=>f.batches.includes(b)))} already has "${cl.name}" at that time.`);
-    const tp=cpts().find(t=>t.id===f.tpl),rec={tpl:tp?tp.id:'',kind:tp?tp.kind:'',detail:tp?Object.fromEntries(tp.parts.filter(x=>x[2]).map(x=>[x[0],x[2]])):{},resultBy:f.rb||nextWed(f.date),name:f.name.trim(),type:f.type||'',mode:f.mode,date:f.date,from:f.from,to:f.to,batches:[...f.batches],subjects:subj.map(([s,m])=>[s,+m]),syl:f.syl.trim()};
+    const tp=cpts().find(t=>t.id===f.tpl),rec={tpl:tp?tp.id:'',kind:tp?tp.kind:'',detail:tp?Object.fromEntries(tp.parts.filter(x=>x[2]).map(x=>[x[0],x[2]])):{},resultBy:f.rb||nextWed(f.date),paperOf:f.paperOf||'',name:f.name.trim(),type:f.type||'',mode:f.mode,date:f.date,from:f.from,to:f.to,batches:[...f.batches],subjects:subj.map(([s,m])=>[s,+m]),syl:f.syl.trim()};
     let e;if(f.id){e=DATA.exams.find(x=>x.id===f.id);Object.assign(e,rec);}else{e={id:'E'+(Math.max(0,...DATA.exams.map(x=>+x.id.slice(1)||0))+1),...rec,published:false};DATA.exams.push(e);}
-    const ov=examOverlap(e);EFORM=null;save();EMSG=`"${e.name}" saved for ${fmtD(e.date)}. Students and parents of ${e.batches.length} batch(es) see it in their exam schedule.${ov.length?` Note: it overlaps class(es): ${ov.join(', ')}. Move the exam or those lectures.`:''}`;renderExams();};}
+    copySharedKey(e);const ov=examOverlap(e);EFORM=null;save();EMSG=`"${e.name}" saved for ${fmtD(e.date)}. Students and parents of ${e.batches.length} batch(es) see it in their exam schedule.${ov.length?` Note: it overlaps class(es): ${ov.join(', ')}. Move the exam or those lectures.`:''}`;renderExams();};}
 
 function marksCard(list){const past=list.filter(e=>dayDiff(e.date)<=0).reverse(),me=myT(),admin=canEdit();
   if(!past.length)return`<div class="card"><h2>${me?'Marks':'Marks and results'}</h2><p class="muted">No exams held yet.</p></div>`;
@@ -2229,10 +2234,11 @@ function renderExams(){const k=roleKind(),el=$('#examsView'),list=examsForRole()
       <div class="card"><h2>All results</h2>${resultsHistory(rs)}</div></div>${progressCard(rs)}${keyLearnerCard(sid,rs)}`;
     bindWard(renderExams);bindKeyLearner();bindPerf(rs);return;}
   const admin=k==='admin';
-  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${admin?'Exam schedule':'Exams of my batches'}</h2>${admin&&!EFORM?'<button class="btn" id="exNew">+ Plan an exam</button>':''}</div>
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${admin?'Exam schedule':'Exams of my batches'}</h2>${admin&&!EFORM&&!SERF?'<div class="row" style="gap:6px"><button class="btn ghost" id="exSer">+ Test series</button><button class="btn" id="exNew">+ Plan an exam</button></div>':''}</div>
     <p class="muted">${admin?'Online, OMR or written; for one batch, several batches of a class, or batches across centres. A warning shows if an exam overlaps a class.':'Upcoming exams of the batches you teach. After an exam, enter the marks for your subject below.'}</p>${scheduleTable(list,admin)}</div>
-    ${admin&&EFORM?examFormHtml():''}${marksCard(list)}${(()=>{const x=DATA.exams.find(y=>y.id===EXSEL);return x?onlineCard(x):'';})()}${keyAdminCard(list)}${admin?cptCard():''}`;
+    ${admin&&EFORM?examFormHtml():''}${admin&&SERF?serFormHtml():''}${marksCard(list)}${(()=>{const x=DATA.exams.find(y=>y.id===EXSEL);return x?onlineCard(x):'';})()}${keyAdminCard(list)}${admin?cptCard():''}`;
   if($('#exNew'))$('#exNew').onclick=()=>newExamForm(null);
+  if($('#exSer'))$('#exSer').onclick=()=>{SERF={name:'',type:'Board-pattern test',tpl:'',date:addDays(7),count:5,gap:7,from:'09:00',mode:'Written',batches:[],msg:''};renderExams();};bindSerForm();
   document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>newExamForm(DATA.exams.find(x=>x.id===b.dataset.ee)));
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=DATA.exams.find(x=>x.id===b.dataset.ed);
     if(!examLoaded(e)){EMSG='Open this exam under Marks and results first (its marks load), then delete it.';renderExams();return;}
@@ -2524,6 +2530,7 @@ const ss={get(k){try{return JSON.parse(localStorage.getItem(k)||sessionStorage.g
 function ensureLogins(){
   DATA.students.forEach((s,i)=>{if(!s.dob&&i<DEMO_DOB.length&&+s.id.slice(1)<=7)s.dob=DEMO_DOB[+s.id.slice(1)-1];});
   if(!DATA.staff)DATA.staff=[{login:'ADM001',pw:'admin@123',role:'sa',name:'Super Admin'},{login:'CA001',pw:'centre@123',role:'ca',name:'Centre Admin'}];
+  if(!DATA.staff.some(x=>x.login==='CO001'))DATA.staff.push({login:'CO001',pw:'coord@123',role:'ca',name:'Academic Coordinator',coord:true});
   DATA.teachers.forEach(t=>{if(!DATA.staff.some(x=>x.role==='t:'+t.id))DATA.staff.push({login:'TCH'+String(+t.id.slice(1)).padStart(3,'0'),pw:'teach@123',role:'t:'+t.id,name:t.name});});}
 const dobPw=s=>s.dob?s.dob.slice(8,10)+s.dob.slice(5,7)+s.dob.slice(0,4):'';
 const LOCK_MAX=5,LOCK_MIN=5;
@@ -2531,7 +2538,7 @@ function lockState(k){const L=store.get('acLock')||{},x=L[k];if(x&&x.until&&x.un
 function failed(k){const L=store.get('acLock')||{},x=L[k]&&!L[k].until?L[k]:{n:0};x.n++;if(x.n>=LOCK_MAX){x.until=Date.now()+LOCK_MIN*60000;}L[k]=x;store.set('acLock',L);return lockState(k);}
 function cleared(k){const L=store.get('acLock')||{};delete L[k];store.set('acLock',L);}
 let SESSION=ss.get('acSession'),LMODE='student',OTP=null,LMSG='';
-function startSession(role,keep,viaDob){SESSION={role,at:Date.now(),dob:!!viaDob};ss.set('acSession',SESSION,keep);ROLE=role;store.set('acRole',ROLE);LMSG='';OTP=null;
+function startSession(role,keep,viaDob,login){SESSION={role,at:Date.now(),dob:!!viaDob,login:login||''};ss.set('acSession',SESSION,keep);ROLE=role;store.set('acRole',ROLE);LMSG='';OTP=null;
   document.body.classList.remove('out');$('#login').hidden=true;renderRoles();applyRole(true);renderWho();}
 function signOutNow(){if(LIVE&&SB){flushNow().finally(()=>SB.auth.signOut().finally(()=>location.reload()));return;}ss.del('acSession');SESSION=null;EFORM=null;showLogin();}
 function renderWho(){if(!SESSION)return;const sa=SESSION.role==='sa',me=SESSION.role===ROLE;
@@ -2570,7 +2577,7 @@ function showLogin(){document.body.classList.add('out');const el=$('#login');el.
       if(!S||!(S.pw?pw===S.pw:pw===dobPw(S)))return wrong('Roll number or password is wrong.');cleared(k);return startSession('s:'+S.id,keep,!S.pw);}
     const X=DATA.staff.find(x=>x.login.toLowerCase()===id.toLowerCase());if(!X||X.pw!==pw)return wrong('Staff ID or password is wrong.');
     if(X.role.startsWith('t:')&&!DATA.teachers.some(t=>'t:'+t.id===X.role))return say('This teacher account is no longer active.');
-    cleared(k);startSession(X.role,keep);};
+    cleared(k);startSession(X.role,keep,false,X.login);};
   if(LIVE)$('#lgForm').onsubmit=liveSubmit;}
 function pwDialog(){if(LIVE)return livePw();const real=SESSION.role,S=real.startsWith('s:')?DATA.students.find(x=>'s:'+x.id===real):null,X=S?null:DATA.staff.find(x=>x.role===real);if(!S&&!X)return;
   const d=$('#pwDlg');d.hidden=false;d.innerHTML=`<div class="lgBox"><h2>Change password</h2><p class="muted">At least 8 characters, with letters and numbers.${S?' It cannot be your date of birth.':''}</p>
@@ -2676,14 +2683,14 @@ let SB=null,ME=null,SNAP={},STATS={},SAVE_T=null,SAVING=false,DIRTY=false;
 const LV_TABLES=[['settings','key'],['centres','id'],['teachers','id'],['teacher_off','teacher_id'],['batches','id'],['combos','id'],['students','id'],
   ['parents','id'],['parent_wards','parent_id,student_id'],['timetable','id'],['leaves','id'],['topics','key'],['exams','id'],
   ['marks','exam_id,student_id,subject'],['answer_keys','exam_id'],['responses','exam_id,student_id'],['hw_plans','student_id'],['questions','id'],['mocks','id'],['learn','student_id'],
-  ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id'],['doubts','id'],['risk_notes','student_id'],['ptm_bookings','id']];
-const LV_NEW=['requests','followups','consents','questions','mocks','learn','doubts','risk_notes','ptm_bookings'];   /* doubts, risk_notes: supabase/support_tables.sql */   /* practice tables: supabase/practice_tables.sql */   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
-const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily','questions','mocks','doubts','risk_notes','ptm_bookings'],student:['hw_plans','requests','learn','doubts','ptm_bookings'],parent:['requests','consents','ptm_bookings']};   /* admins: everything except the students' own trackers and parents' consent */
+  ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id'],['doubts','id'],['risk_notes','student_id'],['ptm_bookings','id'],['syllabus','id'],['olymp_entries','id'],['office','id']];
+const LV_NEW=['requests','followups','consents','questions','mocks','learn','doubts','risk_notes','ptm_bookings','syllabus','olymp_entries','office'];   /* syllabus, olympiad, office: supabase/plan_tables.sql */   /* doubts, risk_notes: supabase/support_tables.sql */   /* practice tables: supabase/practice_tables.sql */   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
+const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily','questions','mocks','doubts','risk_notes','ptm_bookings','syllabus','olymp_entries'],student:['hw_plans','requests','learn','doubts','ptm_bookings','olymp_entries'],parent:['requests','consents','ptm_bookings']};   /* admins: everything except the students' own trackers and parents' consent */
 const strip=(o,keys)=>{const c={...o};keys.forEach(k=>delete c[k]);return c;};
 const pkOf=(r,pk)=>pk.split(',').map(c=>r[c]).join('\u0001');
 const matchOf=(k,pk)=>{const cols=pk.split(','),v=k.split('\u0001');return Object.fromEntries(cols.map((c,i)=>[c,v[i]]));};
 function toRows(){const D=DATA,o={};
-  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]],['cpt',D.cpt||CPT_DEF],['monthly',D.monthly||{}]].map(([key,value])=>({key,value}));
+  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]],['cpt',D.cpt||CPT_DEF],['monthly',D.monthly||{}],['olymp',D.olymp||[]],['coords',D.coords||[]],['msgT',D.msgT||[]]].map(([key,value])=>({key,value}));
   o.centres=D.centres.map(c=>({id:c.id,data:strip(c,['id'])}));
   o.teachers=D.teachers.map(t=>({id:t.id,data:strip(t,['id','off','offWhy'])}));
   o.teacher_off=D.teachers.map(t=>({teacher_id:t.id,off:t.off||[],off_why:t.offWhy||{}}));
@@ -2708,6 +2715,9 @@ function toRows(){const D=DATA,o={};
   o.requests=(D.reqs||[]).map(r=>({id:r.id,student_id:r.sid,centre:cOf(r.sid),status:r.status,data:strip(r,['id','sid','status'])}));
   o.doubts=(D.doubts||[]).map(d=>({id:d.id,student_id:d.sid,batch:d.batch,subject:d.sub,status:d.status,data:strip(d,['id','sid','batch','sub','status'])}));
   o.ptm_bookings=(D.ptmb||[]).map(b=>({id:b.id,ptm_id:b.ptm,student_id:b.sid,slot:b.slot,data:strip(b,['id','ptm','sid','slot'])}));
+  o.office=[...(D.enq||[]).map(e=>({id:e.id,centre:e.centre||null,kind:'enq',data:strip(e,['id'])})),...(D.msgLog||[]).map(m=>({id:m.id,centre:m.centre||null,kind:'msg',data:strip(m,['id'])}))];
+  o.olymp_entries=Object.entries(D.olent||{}).map(([id,v])=>({id,student_id:id.slice(id.indexOf('|')+1),data:v}));
+  o.syllabus=Object.entries(D.syl||{}).map(([id,v])=>{const i=id.lastIndexOf('|');return{id,batch:id.slice(0,i),subject:id.slice(i+1),data:v};});
   o.risk_notes=Object.entries(D.risk||{}).map(([s,v])=>({student_id:s,centre:cOf(s),data:v}));
   o.followups=Object.entries(D.follow||{}).map(([id,v])=>({id,centre:v.centre||null,data:v}));
   o.consents=Object.entries(D.consent||{}).map(([p,v])=>({parent_id:p,data:v}));
@@ -2717,7 +2727,7 @@ function toRows(){const D=DATA,o={};
   return o;}
 function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value])),off=Object.fromEntries(T.teacher_off.map(r=>[r.teacher_id,r])),wards={};
   T.parent_wards.forEach(r=>(wards[r.parent_id]=wards[r.parent_id]||[]).push(r.student_id));
-  const D={cpt:S.cpt||null,monthly:S.monthly||{},days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
+  const D={cpt:S.cpt||null,monthly:S.monthly||{},olymp:S.olymp||[],coords:S.coords||[],msgT:S.msgT||[],days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
     centres:T.centres.map(r=>({id:r.id,...r.data})),
     teachers:T.teachers.map(r=>({id:r.id,...r.data,off:off[r.id]?off[r.id].off:[],offWhy:off[r.id]?off[r.id].off_why:{}})),
     batches:T.batches.map(r=>({id:r.id,...r.data,centre:r.centre})),combos:T.combos.map(r=>({id:r.id,...r.data})),
@@ -2733,7 +2743,8 @@ function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value
     qbank:(T.questions||[]).map(r=>({...r.data,id:r.id,cls:r.cls,sub:r.subject})),mocks:(T.mocks||[]).map(r=>({...r.data,id:r.id,batches:r.batches||[]})),
     learn:Object.fromEntries((T.learn||[]).map(r=>[r.student_id,r.data])),
     doubts:(T.doubts||[]).map(r=>({...r.data,id:r.id,sid:r.student_id,batch:r.batch,sub:r.subject,status:r.status})),risk:Object.fromEntries((T.risk_notes||[]).map(r=>[r.student_id,r.data])),
-    ptmb:(T.ptm_bookings||[]).map(r=>({...r.data,id:r.id,ptm:r.ptm_id,sid:r.student_id,slot:r.slot}))};
+    enq:(T.office||[]).filter(r=>r.kind==='enq').map(r=>({...r.data,id:r.id,centre:r.centre||r.data.centre})),msgLog:(T.office||[]).filter(r=>r.kind==='msg').map(r=>({...r.data,id:r.id})),
+    olent:Object.fromEntries((T.olymp_entries||[]).map(r=>[r.id,r.data])),syl:Object.fromEntries((T.syllabus||[]).map(r=>[r.id,r.data])),ptmb:(T.ptm_bookings||[]).map(r=>({...r.data,id:r.id,ptm:r.ptm_id,sid:r.student_id,slot:r.slot}))};
   T.marks.forEach(r=>{const e=D.marks[r.exam_id]=D.marks[r.exam_id]||{},s=e[r.student_id]=e[r.student_id]||{};s[r.subject]=r.value==='AB'?'AB':+r.value;});
   T.responses.forEach(r=>{(D.resp[r.exam_id]=D.resp[r.exam_id]||{})[r.student_id]=r.data;});
   R={...DEF_R,...(S.rules||{})};LOCKS=new Set(S.locks||[]);
@@ -3318,7 +3329,8 @@ function noteFor(n,k,me,myBs){if(k==='admin')return true;const a=n.aud||{};
   if((a.batches||[]).length&&!a.batches.some(b=>myBs.has(b)))return false;return true;}
 function noticeCount(){const b=document.querySelector('nav button[data-t="notices"]');if(!b)return;let n=0;try{const s=seenSet();n=noticesFor().filter(x=>!s.has(x.id)).length;}catch(e){}
   setCount('notices',n);}
-function renderNotices(){const el=$('#noticesView'),k=roleKind(),list=noticesFor(),seen=seenSet();
+function renderNotices(){renderNotices0();const el=$('#noticesView');if(el&&roleKind()==='admin'){el.insertAdjacentHTML('beforeend',msgHtml());bindMsg();}}
+function renderNotices0(){const el=$('#noticesView'),k=roleKind(),list=noticesFor(),seen=seenSet();
   el.innerHTML=`${k==='admin'?noteFormHtml():''}<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Notices</h2>${list.some(x=>!seen.has(x.id))?'<button class="btn ghost" id="ntAll">Mark all read</button>':''}</div>
     ${list.length?`<div class="ntc">${list.slice(0,60).map(x=>`<div class="${seen.has(x.id)?'':'new'}" data-nid="${esc(x.id)}"><b>${esc(x.title)}</b><span class="note">${esc(x.at.length>10?fmtAt(x.at):x.at?fmtD(x.at.slice(0,10)):'')}</span><div>${esc(x.body)}</div>
       <div class="row" style="gap:6px;margin-top:4px">${x.act&&x.act.sub?`<button class="btn" data-sya="${esc(x.act.sub)}">I'll take it</button><button class="btn ghost" data-syd="${esc(x.act.sub)}">I can't</button>`:''}${x.go?`<button class="btn ghost" data-go="${x.go}">Open</button>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nothing new.</p>'}
@@ -3822,6 +3834,7 @@ function buildQueue(){const Q=[],today=addDays(0),now=nowM(),add=x=>Q.push(x);if
   {const late=doubtsMine().filter(dLate);if(late.length)add({id:'dq'+late.map(d=>d.id).join('').slice(-40),sev:'warn',icon:'help',title:`${late.length} doubt(s) waiting over ${DOUBT_SLA} hours`,sub:[...new Set(late.map(d=>d.sub+' · '+bName(d.batch)))].slice(0,3).join('; '),acts:[['Open','#support']]});
    const nf=riskList().filter(x=>x.hi&&!(x.R.items||[]).some(i=>!i.done));if(nf.length)add({id:'rk'+nf.map(x=>x.s.id).join('.'),sev:'warn',icon:'users',title:`${nf.length} student(s) need support, no follow-up yet`,sub:nf.slice(0,3).map(x=>x.s.name).join(', ')+(nf.length>3?'…':''),acts:[['Open','#support']]});}
   ptmsAll().filter(P=>{const d=dayDiff(P.from);return d>=0&&d<=3&&(!aqCentre()||!P.centre||P.centre===aqCentre());}).forEach(P=>{const n=ptmStudents(P).length,bk=ptmB().filter(b=>b.ptm===P.id).length;if(bk<n)add({id:'pt'+P.id+bk,sev:'',icon:'users',title:`${P.title||'PTM'} ${dayDiff(P.from)?'on '+fmtD(P.from):'today'}: ${bk} of ${n} booked`,sub:'Remind the parents who have not booked, or book for them',acts:[['Open','#ptm']]});});
+  {const eq=(DATA.enq||[]).filter(e=>e.next&&dayDiff(e.next)<=0&&e.status!=='Admitted'&&e.status!=='Not joining'&&(!aqCentre()||e.centre===aqCentre()));if(eq.length)add({id:'eq'+eq.map(e=>e.id+e.next).join('').slice(-60),sev:'',icon:'phone',title:`${eq.length} admission enquiry follow-up(s) due`,sub:eq.slice(0,3).map(e=>e.name+' (class '+e.cls+')').join(', '),acts:[['Open','#people']]});}
   /* 7. marks missing */
   (DATA.exams||[]).filter(e=>!e.published&&e.date<today&&(!aqCentre()||e.batches.some(b=>(DATA.batches.find(x=>x.id===b)||{}).centre===aqCentre()))).forEach(e=>{const r=examResults(e),due=resultDue(e);if(dayDiff(due)<=0)add({id:'rb'+e.id+due,sev:dayDiff(due)<0?'bad':'warn',icon:'chart',title:`${e.name}: result ${dayDiff(due)<0?'overdue':'due today'}`,sub:`Result by ${fmtD(due)} · ${flowState(e,r).next}`,acts:[['Open','#exams']]});if(r.missing)add({id:'mk'+e.id+r.missing,sev:'warn',icon:'edit',title:`${e.name}: ${r.missing} mark(s) missing`,sub:`Held ${fmtD(e.date)} · publish once every mark is in`,acts:[['Open','#exams']]});});
   /* 8. low attendance */
@@ -4159,7 +4172,7 @@ function leagueHtml(L,sid){const rows=[...boardRows(L,sid)].sort((a,b)=>b.score-
     <p class="note">${TIERS.map(t=>`${t[2]} ${t[0]} ${t[1]}+`).join(' · ')}</p></div>`;}
 function mocksFor(sid){const S=DATA.students.find(x=>x.id===sid);return(DATA.mocks||[]).filter(m=>(m.batches||[]).includes(S.batch));}
 function renderLearn(){setLook();const el=$('#learnView');if(!el)return;const k=roleKind();
-  if(k==='admin'||k==='teacher'){renderBank(el);el.insertAdjacentHTML('beforeend',mcStaffHtml());bindMcStaff();return;}
+  if(k==='admin'||k==='teacher'){renderBank(el);el.insertAdjacentHTML('beforeend',mcStaffHtml()+olStaffHtml());bindMcStaff();bindOl(null);return;}
   const sid=learnSid(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No student linked.</p></div>';return;}
   const ro=k==='parent',L=learnOf(sid),cls=clsOfSid(sid),pool=allQ().filter(q=>q.cls===cls),look=LOOK_OF(cls);
   if(LQZ&&!ro){el.innerHTML=quizHtml();bindQuiz();return;}
@@ -4178,8 +4191,8 @@ function renderLearn(){setLook();const el=$('#learnView');if(!el)return;const k=
       ${ro?'':'<button class="btn" id="lDrill">Start a 10-minute drill</button>'}`:'<p class="muted">No weak spots yet. Keep practising: topics you get wrong will show here.</p>'}</div>`;
   const mockC=ms.length?`<div class="card"><h2 style="margin:0 0 6px">📝 Mock tests</h2><table class="list">${ms.map(m=>{const r=L.mocks[m.id];return`<tr><td><b>${esc(m.name)}</b><br><span class="note">${esc(m.sub)} · ${m.qids.length} questions · ${m.min} min</span></td><td style="text-align:right">${r?`<b>${r.sc}/${r.n}</b> <button class="btn ghost sm" data-mrep="${m.id}">Report</button>`:ro?'<span class="note">not taken</span>':`<button class="btn sm" data-mock="${m.id}">Start</button>`}</td></tr>`;}).join('')}</table></div>`:'';
   const order=look==='play'?[res,hero,questHtml(sid,L,cls,ro),weakC,mockC,leagueHtml(L,sid)]:look==='focus'?[res,hero,mockC,weakC,leagueHtml(L,sid),questHtml(sid,L,cls,ro)]:[res,hero,leagueHtml(L,sid),mockC,weakC,questHtml(sid,L,cls,ro)];
-  order.splice(2,0,mcHtml(sid,L,ro));el.innerHTML=(wardSelHtml()?`<div>${wardSelHtml()}</div>`:'')+order.join('');LRES=null;PMSG='';
-  bindWard(renderLearn);if(ro)return;bindMc(sid,L);
+  order.splice(2,0,mcHtml(sid,L,ro),olStudentHtml(sid));el.innerHTML=(wardSelHtml()?`<div>${wardSelHtml()}</div>`:'')+order.join('');LRES=null;PMSG='';
+  bindWard(renderLearn);if(ro)return;bindMc(sid,L);bindOl(sid);
   if($('#lWarm'))$('#lWarm').onclick=()=>startQuiz('warm',pickQs(sid,pool,5,sid+addDays(0)));
   $('#lAv').onclick=()=>$('#lAvPick').hidden=!$('#lAvPick').hidden;
   document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{L.av=b.dataset.av;save();renderLearn();});
@@ -4497,9 +4510,266 @@ function mcStaffHtml(){const m=monthKey(),C=monthCh(m),bs=myBatchesForBank(),adm
 function bindMcStaff(){if(!$('#mcSave'))return;$('#mcSave').onclick=()=>{const th=$('#mcT').value.trim(),ch=$('#mcCh').value.trim(),n=+$('#mcN').value;if(!th||!ch||!(n>=1&&n<=31)){$('#mcMsg').textContent='Fill the theme and challenge; target 1–31 days.';return;}
   DATA.monthly=DATA.monthly||{};DATA.monthly[monthKey()]={theme:th,tip:$('#mcTip').value.trim(),ch,target:n};save();renderLearn();};}
 
+/* ======================= Syllabus tracker per chapter (brief 3 "Syllabus & lesson progress", 4 "Academic planner", 5 "Syllabus tracker", 6.2 planned vs delivered) =======================
+   per batch + subject: chapter list with status planned / in progress / completed / revised and a "plan to finish by" date. Teachers update their own subjects; students and parents read. */
+const SYL_ST=[['planned','Planned',''],['progress','In progress','t-info'],['done','Completed','t-ok'],['revision','Revised','t-ok']];
+let SYLV={b:null,open:null,edit:null,msg:''};
+const sylKey=(b,s)=>b+'|'+s;
+function sylRec(b,s){const R=(DATA.syl||{})[sylKey(b,s)];return R||{chs:(SYL[s]||[]).map(n=>({n,st:'planned',plan:''})),dflt:true};}
+function sylBatches(){const k=roleKind();if(k==='teacher')return[...new Set(teacherSubs(myT()).map(x=>x.b))];if(k==='student'||k==='parent'){const S=stuById(curWard());return S?[S.batch]:[];}
+  const c=adminCentre();return DATA.batches.filter(b=>!c||b.centre===c).map(b=>b.id);}
+const sylCan=(b,s)=>canEdit()||(!!myT()&&teacherSubs(myT()).some(x=>x.b===b&&x.sub===s));
+/* this week: lectures already held and how many have the topic written down */
+function sylWeek(bid,sub){if(!SOL||!SOL.ok)return null;const {M,st}=SOL,ns=nowSlot(M);const L=lectures(M,st).filter(r=>M.B[r.bi].id===bid&&r.J.sub===sub&&r.s<ns);return{held:L.length,logged:L.filter(r=>DATA.topics[r.k]).length};}
+function renderSyl(){const el=$('#sylView');if(!el)return;const bs=sylBatches(),k=roleKind();if(!bs.length){el.innerHTML='';return;}
+  if(!bs.includes(SYLV.b))SYLV.b=bs[0];const b=DATA.batches.find(x=>x.id===SYLV.b);if(!b){el.innerHTML='';return;}
+  const subs=[...new Set(b.needs.map(n=>n[0]))].filter(s=>k!=='teacher'||sylCan(b.id,s)),staff=k==='admin'||k==='teacher';
+  const rows=subs.map(s=>{const R=sylRec(b.id,s),n=R.chs.length,dn=R.chs.filter(c=>c.st==='done'||c.st==='revision').length,pr=R.chs.filter(c=>c.st==='progress').length,
+      late=R.chs.filter(c=>c.plan&&dayDiff(c.plan)<0&&c.st!=='done'&&c.st!=='revision'),w=staff?sylWeek(b.id,s):null,need=(b.needs.find(x=>x[0]===s)||[])[1]||0,open=SYLV.open===s,ed=sylCan(b.id,s);
+    return`<div class="ptmb"><div class="row" style="justify-content:space-between;cursor:pointer" data-syo="${esc(s)}"><div><span class="chip" style="background:${subColor(s)}"></span><b>${esc(s)}</b> <span class="note">${dn} of ${n} chapters done${pr?` · ${pr} in progress`:''}${staff?` · ${esc(teacherOf(b.id,s))}`:''}</span>
+      ${late.length?`<span class="tag t-bad">${late.length} behind plan</span>`:''}${R.dflt&&staff?'<span class="tag">standard list</span>':''}</div>
+      <div class="note" style="text-align:right">${w?`This week: ${w.logged}/${w.held} lectures logged · ${need} planned a week`:''}</div></div>
+      <div class="progress" style="margin:6px 0 2px"><i style="width:${n?Math.round(100*dn/n):0}%"></i></div>
+      ${open?(SYLV.edit===s?`<p class="note">One chapter per line. Status and dates of chapters kept by name.</p><textarea id="syTxt" rows="8" style="width:100%">${esc(R.chs.map(c=>c.n).join('\n'))}</textarea><div class="row"><button class="btn sm" id="sySaveList">Save chapter list</button><button class="btn ghost sm" id="syCancel">Cancel</button></div>`
+        :`<div class="tw"><table class="list"><tr><th>#</th><th>Chapter</th><th>Status</th><th>Finish by</th></tr>${R.chs.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.n)}${c.doneAt?`<br><span class="note">done ${fmtD(c.doneAt)}</span>`:''}</td>
+          <td>${ed?`<select data-syst="${esc(s)}|${i}">${SYL_ST.map(([v,l])=>`<option value="${v}" ${v===c.st?'selected':''}>${l}</option>`).join('')}</select>`:`<span class="tag ${(SYL_ST.find(x=>x[0]===c.st)||SYL_ST[0])[2]}">${(SYL_ST.find(x=>x[0]===c.st)||SYL_ST[0])[1]}</span>`}</td>
+          <td>${ed?`<input type="date" data-sypl="${esc(s)}|${i}" value="${c.plan||''}">`:c.plan?fmtD(c.plan):'–'}${c.plan&&dayDiff(c.plan)<0&&c.st!=='done'&&c.st!=='revision'?' <b style="color:var(--bad)">late</b>':''}</td></tr>`).join('')}</table></div>
+          ${ed?`<button class="btn ghost sm" data-syed="${esc(s)}">Edit chapter list</button>`:''}`):''}</div>`;}).join('');
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${k==='student'||k==='parent'?tr('Syllabus progress'):'Syllabus tracker'}</h2>
+    ${bs.length>1?`<select id="syB">${bs.map(id=>`<option value="${id}" ${id===b.id?'selected':''}>${esc(bName(id))}</option>`).join('')}</select>`:`<span class="muted">${esc(b.name)}</span>`}</div>
+    <p class="lnote">${staff?'Mark each chapter as you teach it and set the date it should be finished by; chapters past their date show as behind plan. "Lectures logged" counts this week\'s held lectures with a topic written below.':'Which chapters are finished, in progress or still to come in each subject.'}</p>
+    ${rows||'<p class="muted">No subjects.</p>'}${SYLV.msg?`<p class="note">${esc(SYLV.msg)}</p>`:''}</div>`;SYLV.msg='';
+  if($('#syB'))$('#syB').onchange=()=>{SYLV.b=$('#syB').value;SYLV.open=null;renderSyl();};
+  document.querySelectorAll('[data-syo]').forEach(d=>d.onclick=()=>{SYLV.open=SYLV.open===d.dataset.syo?null:d.dataset.syo;SYLV.edit=null;renderSyl();});
+  const own=s=>{DATA.syl=DATA.syl||{};const key=sylKey(b.id,s);if(!DATA.syl[key]){const R=sylRec(b.id,s);DATA.syl[key]={chs:R.chs.map(c=>({...c}))};}return DATA.syl[key];};
+  document.querySelectorAll('[data-syst]').forEach(x=>x.onchange=()=>{const [s,i]=x.dataset.syst.split('|'),c=own(s).chs[+i];c.st=x.value;if(c.st==='done'||c.st==='revision'){if(!c.doneAt)c.doneAt=addDays(0);}else delete c.doneAt;c.by=roleName();save();renderSyl();});
+  document.querySelectorAll('[data-sypl]').forEach(x=>x.onchange=()=>{const [s,i]=x.dataset.sypl.split('|');own(s).chs[+i].plan=x.value;save();renderSyl();});
+  document.querySelectorAll('[data-syed]').forEach(x=>x.onclick=()=>{SYLV.edit=x.dataset.syed;renderSyl();});
+  if($('#syCancel'))$('#syCancel').onclick=()=>{SYLV.edit=null;renderSyl();};
+  if($('#sySaveList'))$('#sySaveList').onclick=()=>{const s=SYLV.edit,R=own(s),old=new Map(R.chs.map(c=>[c.n.toLowerCase(),c])),names=[...new Set($('#syTxt').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+    if(!names.length){SYLV.msg='Add at least one chapter.';renderSyl();return;}R.chs=names.map(n=>old.get(n.toLowerCase())||{n,st:'planned',plan:''});SYLV.edit=null;SYLV.msg=`${names.length} chapters saved for ${s}.`;save();renderSyl();};}
+
+/* ======================= test series (brief 2.3: school-pattern, board-pattern, Olympiad series) and shared papers =======================
+   one form makes N exams at a fixed gap (e.g. Class 10 board mocks: 5 tests a week apart); a paper can be shared with another exam (same questions and answer key). */
+let SERF=null;
+function serFormHtml(){const f=SERF,cen=adminCentre(),bs=DATA.batches.filter(b=>!cen||b.centre===cen),fit=tplsFor(bs.filter(b=>f.batches.includes(b.id)));
+  return`<div class="card"><h2>Plan a test series</h2><p class="lnote">Makes several tests at once, e.g. school-pattern tests before the mid-term or five board-pattern mocks before the board exams. Each test can be edited later on its own.</p>
+    <div class="row" style="margin-bottom:8px"><input type="text" id="sfN" value="${esc(f.name)}" placeholder="Series name, e.g. Board mock" style="flex:1"><label>Type <select id="sfTy">${EXAM_TYPES.map(t=>`<option ${t===f.type?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>Paper template <select id="sfTp"><option value="">–</option>${cpts().map(t=>`<option value="${t.id}" ${t.id===f.tpl?'selected':''}>${esc(t.name)}${fit.includes(t)?' ✓':''}</option>`).join('')}</select></label></div>
+    <div class="row" style="margin-bottom:8px"><label>First test <input type="date" id="sfD" value="${f.date}"></label><label>Tests <input type="number" id="sfC" value="${f.count}" min="1" max="20" style="width:60px"></label>
+      <label>Every <input type="number" id="sfG" value="${f.gap}" min="1" max="60" style="width:60px"> days</label><label>Starts <input type="time" id="sfF" value="${f.from}"></label><label>Mode <select id="sfM">${MODES.map(m=>`<option ${m===f.mode?'selected':''}>${m}</option>`).join('')}</select></label></div>
+    <div class="note">Batches</div><div class="days" style="margin:4px 0 8px">${bs.map(b=>`<label><input type="checkbox" data-sfb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>
+    <div class="row"><button class="btn" id="sfSave">Make the tests</button><button class="btn ghost" id="sfCancel">Cancel</button><span class="note" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
+function bindSerForm(){const f=SERF;if(!f||!$('#sfSave'))return;const rd=()=>Object.assign(f,{name:$('#sfN').value.trim(),type:$('#sfTy').value,tpl:$('#sfTp').value,date:$('#sfD').value,count:+$('#sfC').value,gap:+$('#sfG').value,from:$('#sfF').value,mode:$('#sfM').value});
+  document.querySelectorAll('[data-sfb]').forEach(i=>i.onchange=()=>{rd();f.batches=i.checked?[...f.batches,i.dataset.sfb]:f.batches.filter(x=>x!==i.dataset.sfb);renderExams();});
+  $('#sfCancel').onclick=()=>{SERF=null;renderExams();};
+  $('#sfSave').onclick=()=>{rd();const err=m=>{f.msg=m;renderExams();},tp=cpts().find(t=>t.id===f.tpl);
+    if(f.name.length<3)return err('Give the series a name.');if(!tp)return err('Pick a paper template (it sets the subjects, marks and time).');if(!f.batches.length)return err('Pick at least one batch.');
+    if(!f.date||dayDiff(f.date)<0)return err('The first test date must be today or later.');if(!(f.count>=1&&f.count<=20))return err('From 1 to 20 tests.');if(!(f.gap>=1&&f.gap<=60))return err('Gap: 1 to 60 days.');
+    const sid='SR'+Date.now().toString(36),to=hm(Math.min(mins(f.from)+ +tp.mins,23*60+59)),made=[],skip=[];DATA.exams=DATA.exams||[];
+    for(let i=0;i<f.count;i++){const d=new Date(f.date+'T12:00');d.setDate(d.getDate()+i*f.gap);const date=isoOf(d),name=`${f.name} ${i+1}`;
+      const cl=DATA.exams.find(e=>e.date===date&&e.batches.some(b=>f.batches.includes(b))&&mins(e.from)<mins(to)&&mins(f.from)<mins(e.to));if(cl){skip.push(`${name} (${fmtD(date)}: clashes with ${cl.name})`);continue;}
+      const e={id:'E'+(Math.max(0,...DATA.exams.map(x=>+String(x.id).slice(1)||0))+1),name,type:f.type,mode:f.mode,date,from:f.from,to,batches:[...f.batches],subjects:tp.parts.map(p=>[p[0],+p[1]]),syl:'',
+        tpl:tp.id,kind:tp.kind,detail:Object.fromEntries(tp.parts.filter(p=>p[2]).map(p=>[p[0],p[2]])),resultBy:nextWed(date),series:sid,seriesName:f.name,published:false};DATA.exams.push(e);made.push(e);}
+    SERF=null;save();EMSG=`${made.length} test(s) made: ${made.map(e=>fmtD(e.date)).join(', ')}.${skip.length?' Skipped: '+skip.join('; ')+'.':''} Add each syllabus with Edit.`;renderExams();};}
+/* shared paper: the exam uses the same questions as another; its answer key is copied when saved */
+function sharePaperOpts(f){return(DATA.exams||[]).filter(e=>e.id!==f.id&&Math.abs(dayDiff(e.date)-dayDiff(f.date||addDays(0)))<=7).map(e=>`<option value="${e.id}" ${e.id===f.paperOf?'selected':''}>${esc(e.name)} · ${fmtD(e.date)} · ${e.batches.map(bName).map(esc).join(', ')}</option>`).join('');}
+function copySharedKey(e){if(!e.paperOf)return;const K=(DATA.keys||{})[e.paperOf];if(K&&K.length&&!((DATA.keys||{})[e.id]||[]).length){DATA.keys[e.id]=JSON.parse(JSON.stringify(K));}}
+
+/* ======================= Olympiad series (brief 2.3, 3 "Olympiad & enrichment", workflow H) =======================
+   series (settings 'olymp', no student data): IMO / NSO / ISO …, classes, level, eligibility (latest test %), register-by and exam dates, prep sessions.
+   entries (table olymp_entries): requested / enrolled per student, session attendance, score, rank and medal. */
+const OL_KINDS=['IMO (Maths)','NSO / ISO (Science)','IEO (English)','NCO (Cyber)','KHOJ','Other'];
+let OLV={f:null,open:null,msg:'',res:{}};
+const olAll=()=>DATA.olymp||[];
+const olEnt=()=>DATA.olent||(DATA.olent={});
+function olStudents(O){const c=adminCentre();return activeStudents().filter(s=>{const b=DATA.batches.find(x=>x.id===s.batch);return b&&(!c||b.centre===c)&&(!O.centre||b.centre===O.centre)&&clsIn(O.cls,b.cls)&&(!O.level||(b.level||'Regular')===O.level);});}
+function olElig(O,s){if(!+O.minPct)return{ok:true};const r=learnerResults(s.id).filter(x=>!x.me.ab&&!x.me.missing).at(-1);if(!r)return{ok:false,why:'no test result yet'};
+  return r.me.pct>=+O.minPct?{ok:true,why:Math.round(r.me.pct)+'%'}:{ok:false,why:Math.round(r.me.pct)+'% < '+O.minPct+'%'};}
+const olE=(O,sid)=>olEnt()[O.id+'|'+sid];
+function olFormHtml(){const f=OLV.f;return`<div class="card" style="margin-top:10px"><h3 style="margin-top:0">${f.id?'Edit series':'New Olympiad series'}</h3>
+  <div class="row" style="margin-bottom:8px"><input type="text" id="olN" value="${esc(f.name)}" placeholder="Name, e.g. IMO 2026-27" style="flex:1"><label>Olympiad <select id="olK">${OL_KINDS.map(k=>`<option ${k===f.kind?'selected':''}>${k}</option>`).join('')}</select></label>
+    <label>Classes <input type="text" id="olC" value="${esc(f.cls)}" style="width:64px"></label><label>Level <select id="olL">${['',...LEVELS].map(x=>`<option value="${x}" ${x===f.level?'selected':''}>${x||'Both'}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-bottom:8px"><label>Eligible from <input type="number" id="olP" value="${f.minPct}" min="0" max="100" style="width:60px">% in the latest test (0 = everyone)</label><label>Register by <input type="date" id="olR" value="${f.regBy}"></label><label>Olympiad date <input type="date" id="olD" value="${f.date}"></label></div>
+  <div class="note">Preparation sessions and mocks, one per line: date | topic, e.g. 2027-01-09 | IMO mock 1</div><textarea id="olS" rows="4" style="width:100%">${esc((f.sessions||[]).map(s=>s.date+' | '+s.topic).join('\n'))}</textarea>
+  <div class="row"><button class="btn sm" id="olSave">Save series</button><button class="btn ghost sm" id="olCancel">Cancel</button><span class="note" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
+function olStaffHtml(){const L=olAll().filter(O=>!adminCentre()||!O.centre||O.centre===adminCentre()),admin=canEdit(),me=myT(),mineB=me?new Set(teacherSubs(me).map(x=>x.b)):null,O=L.find(x=>x.id===OLV.open);
+  let det='';if(O){const st=olStudents(O).filter(s=>!mineB||mineB.has(s.batch)),past=O.date&&dayDiff(O.date)<0,ss=(O.sessions||[]).map((x,i)=>({...x,i})).filter(x=>dayDiff(x.date)<=0);
+    det=`<div style="margin-top:10px"><h3 style="margin:0 0 6px">${esc(O.name)}: students</h3><div class="tw"><table class="list"><tr><th>Student</th><th>Eligible</th><th>Status</th>${ss.map(x=>`<th title="${esc(x.topic)}">${fmtD(x.date).replace(/^\w+, /,'')}</th>`).join('')}${past?'<th>Score</th><th>Rank</th><th>Medal</th>':''}</tr>
+      ${st.map(s=>{const e=olE(O,s.id),el=olElig(O,s);return`<tr><td>${esc(s.name)}<br><span class="note">${esc(bName(s.batch))}</span></td><td>${el.ok?'<span class="tag t-ok">yes</span>':'<span class="tag">no</span>'} <span class="note">${esc(el.why||'')}</span></td>
+        <td>${e&&e.st==='enrolled'?'<span class="tag t-ok">enrolled</span>':e&&e.st==='requested'?'<span class="tag t-warn">asked to join</span>':'–'} ${e&&e.st==='enrolled'?`<button class="btn ghost sm" data-olx="${s.id}">Remove</button>`:`<button class="btn ghost sm" data-ole="${s.id}">Enrol</button>`}</td>
+        ${ss.map(x=>`<td>${e&&e.st==='enrolled'?`<input type="checkbox" data-ola="${s.id}|${x.i}" ${(e.att||{})[x.i]?'checked':''} title="Attended ${esc(x.topic)}">`:''}</td>`).join('')}
+        ${past?(e&&e.st==='enrolled'?`<td><input type="text" data-olr="${s.id}|score" value="${esc(e.score??'')}" style="width:56px"></td><td><input type="text" data-olr="${s.id}|rank" value="${esc(e.rank??'')}" style="width:56px"></td><td><select data-olr="${s.id}|medal">${['','Gold','Silver','Bronze','Merit','Participation'].map(m=>`<option ${m===(e.medal||'')?'selected':''}>${m}</option>`).join('')}</select></td>`:'<td></td><td></td><td></td>'):''}</tr>`;}).join('')}</table></div>
+      <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="olAll">Enrol every eligible student</button>${past?'<button class="btn sm" id="olRes">Save results</button>':''}</div></div>`;}
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Olympiad series</h2>${admin&&!OLV.f?'<button class="btn ghost" id="olNew">+ New series</button>':''}</div>
+    <p class="lnote">IMO, NSO/ISO and other Olympiads: who is eligible, who is enrolled, preparation sessions and mocks, and the results. Plan the mock papers under Tests &amp; marks with the type "Olympiad mock".</p>
+    ${L.length?`<table class="list"><tr><th>Series</th><th>Classes</th><th>Dates</th><th>Enrolled</th><th></th></tr>${L.map(x=>{const n=olStudents(x).filter(s=>(olE(x,s.id)||{}).st==='enrolled').length,rq=olStudents(x).filter(s=>(olE(x,s.id)||{}).st==='requested').length;
+      return`<tr><td><b>${esc(x.name)}</b><br><span class="note">${esc(x.kind)}</span></td><td>${esc(x.cls||'All')} · ${esc(x.level||'both levels')}</td><td>${x.regBy?'Register by '+fmtD(x.regBy)+'<br>':''}${x.date?'Olympiad '+fmtD(x.date):''}</td><td>${n}${rq?` <span class="tag t-warn">${rq} asked</span>`:''}</td>
+      <td style="white-space:nowrap"><button class="btn ${OLV.open===x.id?'':'ghost'} sm" data-olo="${x.id}">${OLV.open===x.id?'Close':'Open'}</button>${admin?` <button class="btn ghost sm" data-oled="${x.id}">Edit</button> <button class="btn ghost sm" data-olde="${x.id}">Delete</button>`:''}</td></tr>`;}).join('')}</table>`:'<p class="muted">No Olympiad series yet.</p>'}
+    ${OLV.f?olFormHtml():''}${det}${OLV.msg?`<p class="note">${esc(OLV.msg)}</p>`:''}</div>`;}
+function olStudentHtml(sid){const S=stuById(sid);if(!S)return'';const L=olAll().filter(O=>olStudents(O).some(s=>s.id===sid));if(!L.length)return'';const ro=roleKind()!=='student';
+  return`<div class="card"><h2 style="margin:0 0 6px">🏅 Olympiads</h2>${L.map(O=>{const e=olE(O,sid),el=olElig(O,S),up=(O.sessions||[]).filter(x=>dayDiff(x.date)>=0).slice(0,3);
+    return`<div class="ptmb"><b>${esc(O.name)}</b> <span class="note">${esc(O.kind)}${O.date?' · '+fmtD(O.date):''}</span><br>
+      ${e&&e.st==='enrolled'?'<span class="tag t-ok">enrolled</span>':e&&e.st==='requested'?'<span class="tag t-warn">request sent</span>':el.ok?(ro||O.regBy&&dayDiff(O.regBy)<0?'<span class="note">Not enrolled.</span>':`<button class="btn sm" data-olq="${O.id}">I want to take part</button>`):`<span class="note">Eligible from ${O.minPct}% in the latest test.</span>`}
+      ${up.length?`<p class="note">Next: ${up.map(x=>fmtD(x.date)+' '+esc(x.topic)).join(' · ')}</p>`:''}${e&&(e.score||e.medal)?`<p><b>Result:</b> ${esc(e.score||'')}${e.rank?' · rank '+esc(e.rank):''}${e.medal?' · '+esc(e.medal):''}</p>`:''}</div>`;}).join('')}</div>`;}
+function bindOl(sid){const re=m=>{OLV.msg=m||'';save();renderLearn();},put=(O,s,v)=>{const k=O.id+'|'+s;olEnt()[k]={...(olEnt()[k]||{}),...v,by:roleName(),at:nowStr()};};
+  document.querySelectorAll('[data-olq]').forEach(b=>b.onclick=()=>{const O=olAll().find(x=>x.id===b.dataset.olq);put(O,sid,{st:'requested'});re('Request sent.');});
+  if($('#olNew'))$('#olNew').onclick=()=>{OLV.f={id:null,name:'',kind:OL_KINDS[0],cls:'6-10',level:'',minPct:0,regBy:addDays(21),date:addDays(60),sessions:[],msg:''};renderLearn();};
+  document.querySelectorAll('[data-oled]').forEach(b=>b.onclick=()=>{OLV.f={...olAll().find(x=>x.id===b.dataset.oled),msg:''};renderLearn();});
+  document.querySelectorAll('[data-olde]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this Olympiad series and its enrolments?'))return;const id=b.dataset.olde;DATA.olymp=olAll().filter(x=>x.id!==id);Object.keys(olEnt()).filter(k=>k.startsWith(id+'|')).forEach(k=>delete DATA.olent[k]);re('Deleted.');});
+  document.querySelectorAll('[data-olo]').forEach(b=>b.onclick=()=>{OLV.open=OLV.open===b.dataset.olo?null:b.dataset.olo;renderLearn();});
+  const O=olAll().find(x=>x.id===OLV.open);
+  if(O){document.querySelectorAll('[data-ole]').forEach(b=>b.onclick=()=>{put(O,b.dataset.ole,{st:'enrolled'});re('Enrolled.');});
+    document.querySelectorAll('[data-olx]').forEach(b=>b.onclick=()=>{put(O,b.dataset.olx,{st:'removed'});re('Removed.');});
+    document.querySelectorAll('[data-ola]').forEach(c=>c.onchange=()=>{const [s,i]=c.dataset.ola.split('|'),e=olE(O,s);put(O,s,{att:{...(e.att||{}),[i]:c.checked}});save();});
+    if($('#olAll'))$('#olAll').onclick=()=>{let n=0;olStudents(O).filter(s=>!myT()||teacherSubs(myT()).some(x=>x.b===s.batch)).forEach(s=>{if(olElig(O,s).ok&&(olE(O,s.id)||{}).st!=='enrolled'){put(O,s.id,{st:'enrolled'});n++;}});re(n+' student(s) enrolled.');};
+    if($('#olRes'))$('#olRes').onclick=()=>{const v={};document.querySelectorAll('[data-olr]').forEach(i=>{const [s,f]=i.dataset.olr.split('|');(v[s]=v[s]||{})[f]=i.value.trim();});Object.entries(v).forEach(([s,x])=>put(O,s,x));re('Results saved. Students see them in Practice.');};}
+  if(OLV.f&&$('#olSave')){const f=OLV.f;$('#olCancel').onclick=()=>{OLV.f=null;renderLearn();};
+    $('#olSave').onclick=()=>{Object.assign(f,{name:$('#olN').value.trim(),kind:$('#olK').value,cls:$('#olC').value.trim(),level:$('#olL').value,minPct:+$('#olP').value||0,regBy:$('#olR').value,date:$('#olD').value});
+      const err=m=>{f.msg=m;renderLearn();};if(f.name.length<3)return err('Give the series a name.');if(f.cls&&!/^[\d\s,–-]+$/.test(f.cls))return err('Classes like 6-10 or 8.');
+      const bad=[],ses=[];$('#olS').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const [d,...t]=l.split('|'),iso=cellIso(d.trim());if(!iso)bad.push(l);else ses.push({date:iso,topic:t.join('|').trim()||'Session'});});
+      if(bad.length)return err('Dates not understood: '+bad.join('; '));const rec={name:f.name,kind:f.kind,cls:f.cls,level:f.level,minPct:f.minPct,regBy:f.regBy,date:f.date,sessions:ses.sort((a,b)=>a.date.localeCompare(b.date)),centre:adminCentre()||''};
+      DATA.olymp=olAll();if(f.id)Object.assign(DATA.olymp.find(x=>x.id===f.id),rec);else DATA.olymp.push({id:'O'+Date.now().toString(36),...rec});OLV.f=null;re('Series saved.');};}}
+
+/* ======================= admissions: enquiry → follow-up → test/visit → admitted (brief 3 "Admissions & student records", workflow A); academic-year roll-over (workflow B) ======================= */
+const ENQ_ST=['New','Contacted','Visited','Test taken','Admitted','Not joining'],ENQ_DOCS=['Birth certificate','Photo','Last school marksheet','Address proof'],ENQ_SRC=['Walk-in','Phone','Website','Referral','School seminar','Social media','Other'];
+let ENQV={f:null,open:null,filt:'open',msg:''},ROLL=null;
+const enqAll=()=>DATA.enq||(DATA.enq=[]);
+function enqScope(){const c=adminCentre();return enqAll().filter(e=>!c||e.centre===c);}
+function enqHtml(){if(!canEdit())return'';const L=enqScope().slice().sort((a,b)=>(a.next||'9').localeCompare(b.next||'9')),f=ENQV.f;
+  const shown=ENQV.filt==='all'?L:ENQV.filt==='done'?L.filter(e=>e.status==='Admitted'||e.status==='Not joining'):L.filter(e=>e.status!=='Admitted'&&e.status!=='Not joining');
+  const due=L.filter(e=>e.next&&dayDiff(e.next)<=0&&e.status!=='Admitted'&&e.status!=='Not joining').length,cen=adminCentre();
+  const form=f?`<div class="ptmb"><div class="row" style="margin-bottom:6px"><input type="text" id="eqN" value="${esc(f.name)}" placeholder="Student name" style="flex:1"><label>Class <select id="eqC">${CLASSES.map(c=>`<option ${String(c)===String(f.cls)?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Board <select id="eqB">${BOARDS.map(x=>`<option ${x===f.board?'selected':''}>${x}</option>`).join('')}</select></label><input type="text" id="eqS" value="${esc(f.school)}" placeholder="School"></div>
+    <div class="row" style="margin-bottom:6px"><input type="text" id="eqP" value="${esc(f.parent)}" placeholder="Parent name"><input type="tel" id="eqM" value="${esc(f.mobile)}" placeholder="Parent mobile (10 digits)"><label>Came through <select id="eqSrc">${ENQ_SRC.map(x=>`<option ${x===f.src?'selected':''}>${x}</option>`).join('')}</select></label>
+      ${cen?'':`<label>Centre <select id="eqCen">${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`}<label>Follow up on <input type="date" id="eqNx" value="${f.next}"></label></div>
+    <div class="row"><button class="btn sm" id="eqSave">Save enquiry</button><button class="btn ghost sm" id="eqCancel">Cancel</button><span class="note" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`:'';
+  const E=enqAll().find(x=>x.id===ENQV.open);
+  return`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Admission enquiries</h2>${f?'':'<button class="btn ghost" id="eqNew">+ New enquiry</button>'}</div>
+    <p class="lnote">Every enquiry until the student joins: follow-up date, visit or test, documents received, then "Admit" puts the student and parent into a batch.${due?` <b style="color:var(--bad)">${due} follow-up(s) due.</b>`:''}</p>
+    <div class="row" style="gap:4px;margin:6px 0">${[['open','Open'],['done','Closed'],['all','All']].map(([v,l])=>`<button class="btn ${ENQV.filt===v?'':'ghost'} sm" data-eqf="${v}">${l}</button>`).join('')}</div>${form}
+    ${shown.length?`<div class="tw"><table class="list"><tr><th>Student</th><th>Parent</th><th>Status</th><th>Follow up</th><th>Documents</th><th></th></tr>${shown.map(e=>`<tr><td><b>${esc(e.name)}</b><br><span class="note">Class ${esc(e.cls)} · ${esc(e.board)}${e.school?' · '+esc(e.school):''}</span></td><td>${esc(e.parent||'')}<br><span class="note">${esc(e.mobile||'')} · ${esc(e.src||'')}</span></td>
+      <td><select data-eqs="${e.id}">${ENQ_ST.map(s=>`<option ${s===e.status?'selected':''} ${s==='Admitted'&&e.status!=='Admitted'?'disabled':''}>${s}</option>`).join('')}</select></td>
+      <td>${e.status==='Admitted'||e.status==='Not joining'?'–':`<input type="date" data-eqn="${e.id}" value="${e.next||''}">${e.next&&dayDiff(e.next)<0?' <b style="color:var(--bad)">late</b>':''}`}</td>
+      <td>${ENQ_DOCS.map(d=>`<label class="note" style="display:block"><input type="checkbox" data-eqd="${e.id}|${esc(d)}" ${(e.docs||{})[d]?'checked':''}> ${esc(d)}</label>`).join('')}</td>
+      <td style="white-space:nowrap"><button class="btn ghost sm" data-eqo="${e.id}">${ENQV.open===e.id?'Close':'Notes'}</button>${e.status!=='Admitted'?` <button class="btn sm" data-eqa="${e.id}">Admit</button>`:` <span class="tag t-ok">${esc(e.roll||'admitted')}</span>`}</td></tr>
+      ${E&&E.id===e.id?`<tr><td colspan="6">${(e.notes||[]).map(n=>`<p class="note">${esc(n.at)} · ${esc(n.by)}: ${esc(n.t)}</p>`).join('')}<div class="row"><input type="text" id="eqNote" placeholder="Note, e.g. called; visit on Saturday" style="flex:1"><button class="btn ghost sm" id="eqNoteAdd">Add note</button></div>
+        ${e.status!=='Admitted'?`<div class="row" style="margin-top:6px"><label>Admit into <select id="eqBat">${DATA.batches.filter(b=>b.centre===e.centre&&String(b.cls)===String(e.cls)).concat(DATA.batches.filter(b=>b.centre===e.centre&&String(b.cls)!==String(e.cls))).map(b=>`<option value="${b.id}">${esc(b.name)}${b.board?' · '+b.board:''}</option>`).join('')}</select></label><button class="btn sm" id="eqAdmit">Admit now</button></div>`:''}</td></tr>`:''}`).join('')}</table></div>`:'<p class="muted">No enquiries here.</p>'}
+    ${ENQV.msg?`<p class="note">${esc(ENQV.msg)}</p>`:''}`;}
+function bindEnq(){const re=m=>{ENQV.msg=m||'';save();renderEnq();},find=id=>enqAll().find(e=>e.id===id);
+  if($('#eqNew'))$('#eqNew').onclick=()=>{ENQV.f={name:'',cls:'8',board:'CBSE',school:'',parent:'',mobile:'',src:'Walk-in',centre:adminCentre()||(DATA.centres[0]||{}).id,next:addDays(2),msg:''};renderEnq();};
+  document.querySelectorAll('[data-eqf]').forEach(b=>b.onclick=()=>{ENQV.filt=b.dataset.eqf;renderEnq();});
+  document.querySelectorAll('[data-eqs]').forEach(s=>s.onchange=()=>{const e=find(s.dataset.eqs);e.status=s.value;(e.notes=e.notes||[]).push({t:'Status: '+s.value,at:nowStr(),by:roleName()});re();});
+  document.querySelectorAll('[data-eqn]').forEach(s=>s.onchange=()=>{find(s.dataset.eqn).next=s.value;re();});
+  document.querySelectorAll('[data-eqd]').forEach(c=>c.onchange=()=>{const [id,d]=c.dataset.eqd.split('|'),e=find(id);e.docs={...(e.docs||{}),[d]:c.checked};save();});
+  document.querySelectorAll('[data-eqo],[data-eqa]').forEach(b=>b.onclick=()=>{const id=b.dataset.eqo||b.dataset.eqa;ENQV.open=ENQV.open===id&&b.dataset.eqo?null:id;renderEnq();});
+  if($('#eqNoteAdd'))$('#eqNoteAdd').onclick=()=>{const t=$('#eqNote').value.trim();if(!t)return;const e=find(ENQV.open);(e.notes=e.notes||[]).push({t,at:nowStr(),by:roleName()});re();};
+  if($('#eqAdmit'))$('#eqAdmit').onclick=()=>{const e=find(ENQV.open),bid=$('#eqBat').value;if(!bid){ENQV.msg='Make a batch for this class first.';renderEnq();return;}
+    const mob=String(e.mobile||'').replace(/\D/g,'').slice(-10),sn=Math.max(0,...DATA.students.map(s=>+String(s.id).replace(/\D/g,'')||0))+1;
+    const s={id:'S'+sn,name:e.name,roll:nextRoll(bid),batch:bid,school:e.school||'',status:'active',joined:nowStr()};DATA.students.push(s);
+    if(mob.length===10){let p=DATA.parents.find(x=>x.mobile===mob);if(!p){const gn=Math.max(0,...DATA.parents.map(x=>+String(x.id).replace(/\D/g,'')||0))+1;p={id:'G'+gn,name:e.parent||'Parent',rel:'Guardian',mobile:mob,wards:[]};DATA.parents.push(p);}if(!p.wards.includes(s.id))p.wards.push(s.id);}
+    Object.assign(e,{status:'Admitted',sid:s.id,roll:s.roll,next:''});(e.notes=e.notes||[]).push({t:`Admitted into ${bName(bid)} (${s.roll})`,at:nowStr(),by:roleName()});ENQV.open=null;
+    if(!LIVE&&typeof ensureLogins==='function')ensureLogins();re(`${e.name} admitted into ${bName(bid)}, roll ${s.roll}.${mob.length===10?'':' No parent mobile: add it under Edit all users.'}`);};
+  if(ENQV.f&&$('#eqSave')){const f=ENQV.f;$('#eqCancel').onclick=()=>{ENQV.f=null;renderEnq();};
+    $('#eqSave').onclick=()=>{Object.assign(f,{name:$('#eqN').value.trim(),cls:$('#eqC').value,board:$('#eqB').value,school:$('#eqS').value.trim(),parent:$('#eqP').value.trim(),mobile:$('#eqM').value.replace(/\D/g,''),src:$('#eqSrc').value,next:$('#eqNx').value,centre:$('#eqCen')?$('#eqCen').value:f.centre});
+      if(f.name.length<2){f.msg='Write the student name.';renderEnq();return;}if(f.mobile&&f.mobile.length!==10){f.msg='Mobile must be 10 digits.';renderEnq();return;}
+      const dup=enqAll().find(x=>x.mobile&&x.mobile===f.mobile&&x.name.toLowerCase()===f.name.toLowerCase());if(dup){f.msg='This enquiry is already in the list.';renderEnq();return;}
+      enqAll().push({id:'Q'+Date.now().toString(36),...f,msg:undefined,status:'New',docs:{},notes:[{t:'Enquiry via '+f.src,at:nowStr(),by:roleName()}],at:new Date().toISOString()});ENQV.f=null;re('Enquiry saved.');};}}
+/* new academic year: every batch of the old year moves up one class; the final class (10, or 12) can be marked passed out */
+const nextYear=y=>{const m=String(y||'').match(/^(\d{4})-(\d{2})$/);return m?`${+m[1]+1}-${String(+m[2]+1).padStart(2,'0')}`:'';};
+function rollPlan(from,to,fin){const c=adminCentre();return DATA.batches.filter(b=>(!c||b.centre===c)&&(b.year||'2026-27')===from).map(b=>{const n=+b.cls,stay=!isFinite(n)||n<1,last=!stay&&(fin.includes(String(n))||n>=12);
+  const name=last||stay?b.name:b.name.replace(new RegExp('\\b'+n+'\\b'),String(n+1)).replace(new RegExp('\\b'+['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]+'\\b'),['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n+1]||'');
+  return{b,last,stay,name,cls:last||stay?b.cls:String(n+1),n:activeStudents().filter(s=>s.batch===b.id).length};});}
+function rollHtml(){if(!canEdit())return'';const ys=[...new Set(DATA.batches.map(b=>b.year||'2026-27'))].sort(),R=ROLL||{from:ys[0]||'2026-27',fin:['10','12'],pass:true};const to=nextYear(R.from),P=rollPlan(R.from,to,R.fin);
+  return`<h2>New academic year</h2><p class="lnote">At the end of the year: every batch of ${esc(R.from)} moves up one class and becomes ${esc(to)}; students stay in their batch. Batches in the final class can mark their students as passed out. Check each batch's weekly plan afterwards (lecture counts differ by class) and make the new timetable.</p>
+    <div class="row" style="margin:6px 0"><label>From <select id="roF">${ys.map(y=>`<option ${y===R.from?'selected':''}>${y}</option>`).join('')}</select></label><span class="note">Final classes:</span>${['8','10','12'].map(c=>`<label><input type="checkbox" data-rofin="${c}" ${R.fin.includes(c)?'checked':''}> ${c}</label>`).join('')}<label><input type="checkbox" id="roP" ${R.pass?'checked':''}> Mark final-class students as passed out</label></div>
+    ${P.length?`<div class="tw"><table class="list"><tr><th>Batch now</th><th>Becomes</th><th>Students</th></tr>${P.map(x=>`<tr><td>${esc(x.b.name)} · class ${esc(x.b.cls)}</td><td>${x.stay?`same batch · ${esc(to)}`:x.last?(R.pass?`<span class="tag t-warn">final class: students passed out</span> kept as "${esc(x.b.name)} (${esc(R.from)})"`:'<span class="tag">final class: not changed</span>'):`${esc(x.name)} · class ${esc(x.cls)} · ${esc(to)}`}</td><td>${x.n}</td></tr>`).join('')}</table></div>
+    <button class="btn" id="roGo" style="margin-top:8px">Move to ${esc(to)}</button>`:`<p class="muted">No batches in ${esc(R.from)}.</p>`}`;}
+function bindRoll(){if(!$('#roF'))return;const rd=()=>ROLL={from:$('#roF').value,fin:[...document.querySelectorAll('[data-rofin]:checked')].map(i=>i.dataset.rofin),pass:$('#roP').checked};['#roF','#roP'].forEach(x=>$(x).onchange=()=>{rd();renderEnq();});document.querySelectorAll('[data-rofin]').forEach(i=>i.onchange=()=>{rd();renderEnq();});
+  if($('#roGo'))$('#roGo').onclick=()=>{rd();const to=nextYear(ROLL.from),P=rollPlan(ROLL.from,to,ROLL.fin),moving=P.filter(x=>!x.last),fin=P.filter(x=>x.last);
+    if(!confirm(`${moving.length} batch(es) move up to ${to}${ROLL.pass&&fin.length?` and ${fin.reduce((a,x)=>a+x.n,0)} student(s) in the final class are marked passed out`:''}. Marks and attendance stay with each student. Go ahead?`))return;
+    moving.forEach(x=>Object.assign(x.b,{name:x.name,cls:x.cls,year:to}));if(ROLL.pass)fin.forEach(x=>{activeStudents().filter(s=>s.batch===x.b.id).forEach(s=>{s.status='left';s.leftWhy='Passed out '+ROLL.from;s.leftAt=nowStr();});x.b.name=x.b.name+' ('+ROLL.from+')';x.b.year=ROLL.from;});
+    SOL=null;ROLL=null;save();ENQV.msg=`Moved to ${to}. Check the weekly plans, then generate the new timetable.`;renderEnq();if(typeof renderAll==='function')renderAll();};}
+function renderEnq(){const a=$('#enqCard'),b=$('#rollCard');if(!a||!b)return;const on=canEdit();a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=enqHtml();b.innerHTML=rollHtml();ENQV.msg='';bindEnq();bindRoll();}
+
+/* ======================= message templates and send log (brief 3 "Events & communication", 6.3, 8 phase 5) =======================
+   templates with {student} {parent} {batch} {date} {centre} {extra}; audience from the app's own data (a batch, today's absentees, parents who have not booked a PTM, a published result).
+   Sending: WhatsApp opens one chat per parent with the text filled in; SMS/email = a CSV for the centre's SMS or mail tool. Real delivery receipts need a paid WhatsApp/SMS provider connected to the server. */
+const MSG_DEF=[{id:'M1',name:'Absent today',ch:'WhatsApp',text:'Dear {parent}, {student} was absent from {batch} today ({date}). Please let us know the reason. – {centre}'},
+  {id:'M2',name:'PTM invitation',ch:'WhatsApp',text:'Dear {parent}, please book your parent-teacher meeting slot for {student} in the app ({extra}). – {centre}'},
+  {id:'M3',name:'Result published',ch:'SMS',text:'Dear {parent}, the result of {extra} for {student} is now in the app. – {centre}'},
+  {id:'M4',name:'Holiday / closed',ch:'SMS',text:'Dear {parent}, the centre is closed on {extra}. Classes resume as per the timetable. – {centre}'}];
+let MSGV={tpl:'M1',aud:'batch',b:'',x:'',extra:'',edit:null,msg:''};
+const msgTpls=()=>DATA.msgT&&DATA.msgT.length?DATA.msgT:MSG_DEF;
+const msgLog=()=>DATA.msgLog||(DATA.msgLog=[]);
+function msgRecipients(){const c=adminCentre(),inC=s=>!c||bCentre(s.batch)===c,par=s=>DATA.parents.filter(p=>p.wards.includes(s.id));let st=[],what='';
+  if(MSGV.aud==='batch'){st=activeStudents().filter(s=>inC(s)&&(!MSGV.b||s.batch===MSGV.b));what=MSGV.b?bName(MSGV.b):'all batches';}
+  if(MSGV.aud==='absent'){const t=addDays(0),ab=new Set();Object.entries(DATA.att||{}).forEach(([id,a])=>{if(id.startsWith(t+'|'))(a.absent||[]).forEach(s=>ab.add(s));});st=activeStudents().filter(s=>inC(s)&&ab.has(s.id));what='absent today';}
+  if(MSGV.aud==='ptm'){const P=ptmsAll().find(x=>x.id===MSGV.x);if(P){st=ptmStudents(P).filter(s=>inC(s)&&!ptmB().some(b=>b.ptm===P.id&&b.sid===s.id));what=`not booked: ${P.title||'PTM'} ${fmtD(P.from)}`;}}
+  if(MSGV.aud==='result'){const e=(DATA.exams||[]).find(x=>x.id===MSGV.x);if(e){st=activeStudents().filter(s=>inC(s)&&e.batches.includes(s.batch));what='result: '+e.name;}}
+  return{what,rows:st.flatMap(s=>{const ps=par(s);return(ps.length?ps:[{name:'Parent',mobile:s.phone||''}]).map(p=>({s,p}));})};}
+function msgFill(t,r){const b=DATA.batches.find(x=>x.id===r.s.batch)||{};return t.replace(/\{student\}/g,r.s.name.split(' ')[0]).replace(/\{parent\}/g,r.p.name||'Parent').replace(/\{batch\}/g,b.name||'').replace(/\{date\}/g,fmtD(addDays(0)))
+  .replace(/\{centre\}/g,cName(b.centre)||'IIT Ashram').replace(/\{extra\}/g,MSGV.extra||'');}
+function msgHtml(){if(!canEdit())return'';const T=msgTpls(),t=T.find(x=>x.id===MSGV.tpl)||T[0],R=msgRecipients(),ok=R.rows.filter(r=>/^\d{10}$/.test(r.p.mobile||'')),c=adminCentre(),E=MSGV.edit;
+  const bs=DATA.batches.filter(b=>!c||b.centre===c),aud=MSGV.aud;
+  return`<div class="card"><h2>Messages to parents</h2><p class="lnote">Pick a template and who it goes to. WhatsApp opens each parent's chat with the message filled in; for SMS or email download the list for your SMS / mail tool. Every send is kept in the log below.</p>
+    <div class="row" style="margin:6px 0"><label>Template <select id="msT">${T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.name)} (${x.ch})</option>`).join('')}</select></label><button class="btn ghost sm" id="msEd">Edit templates</button>
+      <label>To <select id="msA">${[['batch','Parents of a batch'],['absent','Parents of today\'s absentees'],['ptm','Parents who have not booked a PTM'],['result','Parents: a published result']].map(([v,l])=>`<option value="${v}" ${v===aud?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${aud==='batch'?`<select id="msB"><option value="">All batches</option>${bs.map(b=>`<option value="${b.id}" ${b.id===MSGV.b?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`:''}
+      ${aud==='ptm'?`<select id="msX">${ptmsAll().filter(P=>dayDiff(P.from)>=0).map(P=>`<option value="${P.id}" ${P.id===MSGV.x?'selected':''}>${esc(P.title||'PTM')} · ${fmtD(P.from)}</option>`).join('')||'<option value="">No PTM planned</option>'}</select>`:''}
+      ${aud==='result'?`<select id="msX">${(DATA.exams||[]).filter(e=>e.published).slice(-15).reverse().map(e=>`<option value="${e.id}" ${e.id===MSGV.x?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:''}
+      <input type="text" id="msE" value="${esc(MSGV.extra)}" placeholder="{extra}: e.g. Sat 19 Dec, 10 am–1 pm" style="min-width:200px"></div>
+    ${E?`<div class="ptmb">${E.map((x,i)=>`<div class="row" style="margin:4px 0"><input type="text" data-mtn="${i}" value="${esc(x.name)}" style="width:160px"><select data-mtc="${i}">${['WhatsApp','SMS','Email'].map(c=>`<option ${c===x.ch?'selected':''}>${c}</option>`).join('')}</select><input type="text" data-mtt="${i}" value="${esc(x.text)}" style="flex:1;min-width:240px"><button class="btn ghost sm" data-mtd="${i}">✕</button></div>`).join('')}
+      <p class="note">Fill-ins: {student} {parent} {batch} {date} {centre} {extra}</p><div class="row"><button class="btn ghost sm" id="mtAdd">+ Template</button><button class="btn sm" id="mtSave">Save templates</button><button class="btn ghost sm" id="mtCancel">Cancel</button></div></div>`:''}
+    <p class="note"><b>${R.rows.length}</b> parent(s) · ${esc(R.what)}${R.rows.length-ok.length?` · <span style="color:var(--bad)">${R.rows.length-ok.length} without a valid mobile</span>`:''}</p>
+    ${R.rows.length?`<div class="lnote" style="padding:8px;border-left:3px solid var(--line,#ccc)">${esc(msgFill(t.text,R.rows[0]))}</div>
+      <div class="tw" style="max-height:260px;overflow:auto;margin-top:6px"><table class="list">${R.rows.slice(0,200).map((r,i)=>`<tr><td>${esc(r.p.name||'Parent')}<br><span class="note">${esc(r.p.mobile||'no mobile')}</span></td><td>${esc(r.s.name)}<br><span class="note">${esc(bName(r.s.batch))}</span></td>
+        <td>${/^\d{10}$/.test(r.p.mobile||'')&&t.ch==='WhatsApp'?`<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/91${r.p.mobile}?text=${encodeURIComponent(msgFill(t.text,r))}">Open WhatsApp</a>`:''}</td></tr>`).join('')}</table></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="msCsv">Download list (CSV)</button><button class="btn" id="msLog">Mark as sent (${ok.length})</button></div>`:''}
+    <h3 style="margin:14px 0 4px">Send log</h3>${msgLog().length?`<table class="list"><tr><th>When</th><th>Template</th><th>To</th><th>Sent</th><th>Status</th></tr>${msgLog().slice(-20).reverse().map(m=>`<tr><td>${esc(m.at)}<br><span class="note">${esc(m.by)}</span></td><td>${esc(m.tpl)} · ${esc(m.ch)}</td><td>${esc(m.what)}</td><td>${m.n}${m.bad?` <span class="note">(${m.bad} no mobile)</span>`:''}</td>
+      <td><select data-mls="${m.id}">${['sent','partly failed','failed'].map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table>`:'<p class="muted">Nothing sent yet.</p>'}
+    ${MSGV.msg?`<p class="note">${esc(MSGV.msg)}</p>`:''}</div>`;}
+function bindMsg(){if(!$('#msT'))return;const re=()=>renderNotices();
+  $('#msT').onchange=()=>{MSGV.tpl=$('#msT').value;re();};$('#msA').onchange=()=>{MSGV.aud=$('#msA').value;MSGV.x='';re();};$('#msE').onchange=()=>{MSGV.extra=$('#msE').value;re();};
+  if($('#msB'))$('#msB').onchange=()=>{MSGV.b=$('#msB').value;re();};if($('#msX'))$('#msX').onchange=()=>{MSGV.x=$('#msX').value;re();};if($('#msX')&&!MSGV.x){MSGV.x=$('#msX').value;}
+  $('#msEd').onclick=()=>{MSGV.edit=MSGV.edit?null:msgTpls().map(x=>({...x}));re();};
+  if(MSGV.edit){const E=MSGV.edit,rd=()=>E.forEach((x,i)=>{x.name=document.querySelector(`[data-mtn="${i}"]`).value.trim();x.ch=document.querySelector(`[data-mtc="${i}"]`).value;x.text=document.querySelector(`[data-mtt="${i}"]`).value.trim();});
+    $('#mtAdd').onclick=()=>{rd();E.push({id:'M'+Date.now().toString(36),name:'New template',ch:'WhatsApp',text:'Dear {parent}, '});re();};
+    document.querySelectorAll('[data-mtd]').forEach(b=>b.onclick=()=>{rd();E.splice(+b.dataset.mtd,1);re();});$('#mtCancel').onclick=()=>{MSGV.edit=null;re();};
+    $('#mtSave').onclick=()=>{rd();if(!E.length||E.some(x=>!x.name||x.text.length<5)){MSGV.msg='Each template needs a name and a message.';re();return;}DATA.msgT=E;MSGV.edit=null;MSGV.msg='Templates saved.';save();re();};}
+  const t=msgTpls().find(x=>x.id===MSGV.tpl)||msgTpls()[0],R=msgRecipients();
+  if($('#msCsv'))$('#msCsv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',csv='mobile,parent,student,message\n'+R.rows.filter(r=>/^\d{10}$/.test(r.p.mobile||'')).map(r=>[r.p.mobile,r.p.name,r.s.name,msgFill(t.text,r)].map(q).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`messages_${addDays(0)}.csv`;a.click();};
+  if($('#msLog'))$('#msLog').onclick=()=>{const ok=R.rows.filter(r=>/^\d{10}$/.test(r.p.mobile||'')).length;msgLog().push({id:'L'+Date.now().toString(36),tpl:t.name,ch:t.ch,what:R.what,n:ok,bad:R.rows.length-ok,status:'sent',at:nowStr(),by:roleName(),centre:adminCentre()||''});MSGV.msg='Logged as sent.';save();re();};
+  document.querySelectorAll('[data-mls]').forEach(s=>s.onchange=()=>{msgLog().find(m=>m.id===s.dataset.mls).status=s.value;save();});}
+
+/* Academic Coordinator: a Centre Admin login marked as coordinator sees the academic tabs only (no people, data, settings).
+   Note: on the server it has the same rights as a Centre Admin; the Super Admin chooses who is a coordinator. */
+function myLogin(){return String(LIVE?(typeof ME!=='undefined'&&ME&&ME.login)||'':(SESSION&&SESSION.login)||'').toLowerCase();}
+function isCoord(){if(ROLE!=='ca'||!SESSION||SESSION.role!=='ca')return false;const l=myLogin();if(!l)return false;if((DATA.coords||[]).map(x=>String(x).toLowerCase()).includes(l))return true;const X=(DATA.staff||[]).find(x=>x.login.toLowerCase()===l);return!!(X&&X.coord);}
+const COORD_HIDE=['people','data','settings','privacy','ttdev'];
+function coordHtml(){if(ROLE!=='sa')return'';const L=DATA.coords||[];return`<h2>Academic Coordinators</h2><p class="lnote">A Centre Admin login listed here works as Academic Coordinator: tests, results, doubts, syllabus, parent meetings and the timetable, without Batches &amp; students, Data or Settings. On the server it has the same rights as a Centre Admin.</p>
+  <div class="row"><input type="text" id="coL" value="${esc(L.join(', '))}" placeholder="Centre Admin login IDs, separated by commas" style="flex:1"><button class="btn sm" id="coSave">Save</button><span class="note" id="coMsg"></span></div>
+  ${LIVE?'':`<p class="note">Demo: the login CO001 / coord@123 is a coordinator.</p>`}`;}
+function bindCoord(){if(!$('#coSave'))return;$('#coSave').onclick=()=>{DATA.coords=[...new Set($('#coL').value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean))];save();$('#coMsg').textContent='Saved.';};}
+
+/* change history (audit log): who changed what and when; the server writes it on every change, the Super Admin reads it */
+let AUD={rows:null,tbl:'',who:'',busy:false,err:''};
+function auditHtml(){if(ROLE!=='sa')return'';if(!LIVE)return`<h2>Change history</h2><p class="muted">On the live site this lists every change to marks, attendance, timetable, results and records: who, when, what changed. (The demo keeps no history.)</p>`;
+  const R=AUD.rows,tbls=R?[...new Set(R.map(r=>r.tbl))].sort():[],sh=(R||[]).filter(r=>(!AUD.tbl||r.tbl===AUD.tbl)&&(!AUD.who||String(r.login||'').toLowerCase().includes(AUD.who.toLowerCase())));
+  const diff=r=>{const a=(r.before||{}).data||r.before||{},b=(r.after||{}).data||r.after||{};const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])&&k!=='at');
+    return ks.slice(0,4).map(k=>`${k}: ${String(JSON.stringify(a[k])??'–').slice(0,30)} → ${String(JSON.stringify(b[k])??'–').slice(0,30)}`).join('; ')+(ks.length>4?' …':'');};
+  return`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Change history</h2><button class="btn ghost sm" id="auLoad">${R?'Refresh':'Load the last 300 changes'}</button></div>
+    ${AUD.err?`<p class="note" style="color:var(--bad)">${esc(AUD.err)}</p>`:''}${AUD.busy?'<p class="muted">Loading…</p>':''}
+    ${R?`<div class="row" style="margin:6px 0"><select id="auT"><option value="">All tables</option>${tbls.map(t=>`<option ${t===AUD.tbl?'selected':''}>${t}</option>`).join('')}</select><input type="text" id="auW" value="${esc(AUD.who)}" placeholder="Login ID"></div>
+      <div class="tw" style="max-height:420px;overflow:auto"><table class="list"><tr><th>When</th><th>Who</th><th>What</th><th>Change</th></tr>${sh.map(r=>`<tr><td style="white-space:nowrap">${esc(new Date(r.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(r.login||'system')}</td><td>${esc(r.tbl)} · ${esc(r.action.toLowerCase())}<br><span class="note">${esc(r.row_key||'')}</span></td><td class="note">${esc(diff(r))}</td></tr>`).join('')}</table></div>`:''}`;}
+function bindAudit(){if(!$('#auLoad'))return;$('#auLoad').onclick=async()=>{AUD.busy=true;AUD.err='';renderPlanSettings();const {data,error}=await SB.from('audit_log').select('*').order('id',{ascending:false}).limit(300);AUD.busy=false;if(error)AUD.err=error.message;else AUD.rows=data;renderPlanSettings();};
+  if($('#auT'))$('#auT').onchange=()=>{AUD.tbl=$('#auT').value;renderPlanSettings();};if($('#auW'))$('#auW').onchange=()=>{AUD.who=$('#auW').value;renderPlanSettings();};}
+function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();}
+
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
-const TAB_RENDER={learn:()=>renderLearn(),data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
+const TAB_RENDER={learn:()=>renderLearn(),data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();renderEnq();},leave:()=>renderLeave(),topics:()=>{renderTopics();renderSyl();},hw:()=>renderHW(),settings:()=>{renderSettings();renderPlanSettings();},
   home:()=>renderHome(),exams:()=>renderExams(),today:()=>renderToday(),cal:()=>renderCal(),att:()=>renderAtt(),notices:()=>renderNotices(),
   ptm:()=>renderPtm(),support:()=>renderSupport(),attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
 function showTab(t){CURTAB=t;setLook();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
