@@ -1682,7 +1682,7 @@ function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderDa
 
 function renderPeople(){
   const ed=canEdit();renderUsers();
-  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test===true)?'Remove test data':'Test data';$('#stTest610').hidden=!ed;$('#stTest610').textContent=DATA.batches.some(b=>b.test==='610')?'Remove classes 6–10 test students':'Classes 6–10 test students';
+  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test===true)?'Remove test data':'Test data';$('#stTest610').hidden=!ed;$('#stTest610').textContent=test610Full()?'Remove classes 6–10 test data':DATA.batches.some(b=>b.test==='610')?'Add test teachers for classes 6–10':'Classes 6–10 test students & teachers';
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}</td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
@@ -1876,17 +1876,22 @@ function test610Make(){const cen=adminCentre()||(DATA.centres.find(c=>!c.test)||
   let seed=610,mob=9100000000;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],nextMob=()=>{while(used.has(String(mob)))mob++;used.add(String(mob));return String(mob++);};
   const BOY=['Aarav','Vivaan','Aditya','Vihaan','Arjun','Reyansh','Krishna','Ishaan','Kabir','Ayaan','Dhruv','Rudra','Parth','Yash','Dev'],GIRL=['Ananya','Diya','Saanvi','Aadhya','Kiara','Myra','Pari','Riya','Isha','Meera','Navya','Avni','Khushi','Tanvi','Kavya'],
     LN=['Patel','Shah','Mehta','Desai','Joshi','Trivedi','Pandya','Bhatt','Vyas','Rao','Iyer','Sharma','Parmar','Solanki','Modi','Dave','Thakkar'],SCH=['Navrachana School','Delhi Public School','Kendriya Vidyalaya','Bright Day School','Tree House High','New Era School'];
-  ['6','7','8','9','10'].forEach(c=>{const bid='TST-K'+c;DATA.batches.push({id:bid,name:`Class ${c} Foundation (test)`,cls:c,course:'Foundation',centre:cen,periods:DATA.periods.slice(0,3).map(p=>p.n),strength:25,needs:[],test:'610'});
+  /* teachers: two each for Maths and Science, one each for English and Social Science, all at this centre */
+  const TT=[['Maths','Mr. A. Kulkarni'],['Maths','Ms. R. Shah'],['Science','Dr. P. Mehta'],['Science','Ms. N. Iyer'],['English','Mrs. S. Dsouza'],['Social Science','Mr. V. Joshi']];
+  TT.forEach(([sub,nm],i)=>{const id='TST-KT'+(i+1);if(!DATA.teachers.some(t=>t.id===id))DATA.teachers.push({id,name:nm+' (test)',mobile:nextMob(),subjects:[sub],centres:[cen],maxDay:4,transport:'own',off:[],offWhy:{},test:'610'});});
+  const plan=c=>[['Maths',4,'TST-KT'+(+c%2?1:2)],['Science',4,'TST-KT'+(+c%2?3:4)],['English',2,'TST-KT5'],['Social Science',2,'TST-KT6']];
+  ['6','7','8','9','10'].forEach(c=>{const bid='TST-K'+c,ob=DATA.batches.find(b=>b.id===bid);if(ob){if(!ob.needs.length)ob.needs=plan(c);return;}DATA.batches.push({id:bid,name:`Class ${c} Foundation (test)`,cls:c,course:'Foundation',centre:cen,periods:DATA.periods.slice(0,3).map(p=>p.n),strength:25,needs:plan(c),test:'610'});
     for(let i=1;i<=20;i++){const g=rnd()<.5,ln=pick(LN),sid=`TST-K${c}-${String(i).padStart(2,'0')}`,yr=2026-(+c+5);
       DATA.students.push({id:sid,name:(g?pick(BOY):pick(GIRL))+' '+ln,roll:`K${c}26-${String(i).padStart(2,'0')}`,batch:bid,gender:g?'Male':'Female',dob:`${yr}-${String(1+Math.floor(rnd()*12)).padStart(2,'0')}-${String(1+Math.floor(rnd()*28)).padStart(2,'0')}`,
         school:pick(SCH),phone:'',status:'active',joined:nowStr(),test:'610'});
       DATA.parents.push({id:'TST-KG'+c+'-'+i,name:(rnd()<.5?'Mr. ':'Mrs. ')+pick([...BOY,...GIRL])+' '+ln,rel:rnd()<.5?'Father':'Mother',mobile:nextMob(),wards:[sid],test:'610'});}});
   save();}
-function test610Remove(){const t=x=>x&&String(x.id||'').startsWith('TST-K');['batches','students','parents'].forEach(k=>DATA[k]=(DATA[k]||[]).filter(x=>!t(x)));
+function test610Remove(){const t=x=>x&&String(x.id||'').startsWith('TST-K');['batches','students','parents','teachers'].forEach(k=>DATA[k]=(DATA[k]||[]).filter(x=>!t(x)));
   Object.keys(DATA.learn||{}).forEach(k=>{if(k.startsWith('TST-K'))delete DATA.learn[k];});(DATA.mocks||[]).forEach(m=>m.batches=(m.batches||[]).filter(b=>!b.startsWith('TST-K')));save();}
-$('#stTest610').onclick=()=>{const has=DATA.batches.some(b=>b.test==='610');
-  if(has){if(!confirm('Remove the classes 6–10 test batches and their 100 students and parents? Real data is not touched.'))return;test610Remove();}
-  else{if(!confirm('Add 5 test batches (classes 6, 7, 8, 9 and 10) with 20 students each, and a parent for each student?'+(LIVE?' They are saved on the server; remove them later with this same button.':'')))return;test610Make();}
+const test610Full=()=>DATA.batches.some(b=>b.test==='610')&&DATA.teachers.some(t=>t.id==='TST-KT1');
+$('#stTest610').onclick=()=>{const has=test610Full();
+  if(has){if(!confirm('Remove the classes 6–10 test batches, their 100 students and parents, and the 6 test teachers? Real data is not touched.'))return;test610Remove();}
+  else{if(!confirm((DATA.batches.some(b=>b.test==='610')?'Add the 6 test teachers (Maths, Science, English, Social Science) and give them the weekly lectures of the class 6–10 test batches?':'Add 5 test batches (classes 6, 7, 8, 9 and 10) with 20 students each, a parent for each student, and 6 test teachers who teach them?')+(LIVE?' They are saved on the server; remove them later with this same button.':'')))return;test610Make();}
   renderRoles();renderPeople();};
 $('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
 
@@ -3427,7 +3432,7 @@ function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students
   /* students: batch by name or ID; no roll number = the same name in the same batch is updated, not added twice */
   const byNB=new Map(DATA.students.map(s=>[EZ_KEY(s.name)+'|'+s.batch,s]));
   const clsOf=x=>{const c=wbTxt(x).replace(/^(class|std|standard)\s*/i,'').replace(/(st|nd|rd|th)$/i,'').trim();return /^drop/i.test(c)?'Dropper':c;};
-  const mineB=DATA.batches.filter(b=>!b.test&&(!adminCentre()||b.centre===adminCentre()));
+  const mineB=DATA.batches.filter(b=>(!adminCentre()||b.centre===adminCentre()));
   /* Class + Batch columns: "8" + "A" finds the class-8 batch named …A; only a class = its single batch */
   const byCls=(c,bt)=>{const k=EZ_KEY(bt),pool=mineB.filter(b=>String(b.cls)===c);if(!pool.length)return'';if(!k)return pool.length===1?pool[0].id:'';
     for(const f of [b=>EZ_KEY(b.name)===k||EZ_KEY(b.id)===k,b=>EZ_KEY(b.name).endsWith(k)||EZ_KEY(b.id).endsWith(k),b=>k.length>2&&EZ_KEY(b.name).includes(k)]){const hit=pool.filter(f);if(hit.length===1)return hit[0].id;if(hit.length>1)return'';}return'';};
@@ -4020,7 +4025,7 @@ function learnHomeCard(sid){const cls=clsOfSid(sid);if(!allQ().some(q=>q.cls===c
     <span class="muted">🔥 ${streakOf(L)} day streak · ⭐ ${L.pts} points · ${t[2]} ${t[0]}</span></div><button class="btn ${done?'ghost':''}" data-go="learn">${done?'Practice':roleKind()==='parent'?'View':'Start'}</button></div></div>`;}
 
 /* ---------- teachers and admins: the question bank, mock tests and how batches are doing ---------- */
-function myBatchesForBank(){const me=myT();return DATA.batches.filter(b=>!b.test&&(me?(b.needs||[]).some(n=>n[2]===me):canRunCentre(b.centre)));}
+function myBatchesForBank(){const me=myT();return DATA.batches.filter(b=>(me?(b.needs||[]).some(n=>n[2]===me):canRunCentre(b.centre)));}
 function canEditQ(q){return!q.sample&&(canEdit()||(myT()&&q.byId===myT()));}
 function readQBook(wb){const X=XLSX,out=[],err=[],K={cls:['class','std','standard','grade'],sub:['subject'],ch:['chapter','chaptername','lesson','unit'],topic:['subtopic','topic','concept'],
     q:['question','questiontext','q'],a1:['optiona','a','option1','opt1','optiona)'],a2:['optionb','b','option2','opt2'],a3:['optionc','c','option3','opt3'],a4:['optiond','d','option4','opt4'],
