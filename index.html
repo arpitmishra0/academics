@@ -582,7 +582,7 @@ const LIVE=!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey);
 const DEMO={
   days:['Mon','Tue','Wed','Thu','Fri','Sat'],
   periods:[{n:'P1',s:'07:30',e:'09:00'},{n:'P2',s:'09:15',e:'10:45'},{n:'P3',s:'11:00',e:'12:30'},{n:'P4',s:'15:00',e:'16:30'},{n:'P5',s:'16:45',e:'18:15'},{n:'P6',s:'18:30',e:'20:00'}],
-  centres:[{id:'ALK',name:'Alkapuri',city:'Vadodara',rooms:4,roomList:[{name:'Room 1',cap:45},{name:'Room 2',cap:45},{name:'Room 3',cap:50},{name:'Hall',cap:90}]},{id:'VAS',name:'Vasna',city:'Vadodara',rooms:2,roomList:[{name:'Room A',cap:50},{name:'Room B',cap:40}]},{id:'MAN',name:'Manjalpur',city:'Vadodara',rooms:2,roomList:[{name:'Room 1',cap:35},{name:'Room 2',cap:30}]},{id:'AND',name:'Anand',city:'Anand',rooms:2,roomList:[{name:'Room 1',cap:40},{name:'Room 2',cap:36}]}],
+  centres:[{id:'ALK',name:'Alkapuri',city:'Vadodara',rooms:4,roomList:[{name:'Room 1',cap:45},{name:'Room 2',cap:45},{name:'Room 3',cap:50},{name:'Hall',cap:90}]},{id:'VAS',name:'Akshar Pavilion',city:'Vadodara',rooms:2,roomList:[{name:'Room A',cap:50},{name:'Room B',cap:40}]},{id:'MAN',name:'Makarpura',city:'Vadodara',rooms:2,roomList:[{name:'Room 1',cap:35},{name:'Room 2',cap:30}]},{id:'AND',name:'Anand',city:'Anand',rooms:2,roomList:[{name:'Room 1',cap:40},{name:'Room 2',cap:36}]}],
   teachers:[
     {id:'T1',name:'R. Rao',subjects:['Physics'],centres:['ALK','VAS'],maxDay:3,off:[]},
     {id:'T2',name:'K. Mehta',subjects:['Physics'],centres:['ALK','VAS'],maxDay:4,off:[]},
@@ -1665,7 +1665,9 @@ function renderChoices(){
 }
 
 /* ======================= data migration for older saved data ======================= */
-function ensureData(){
+/* the institute's branch names: Manjalpur → Makarpura, Vasna → Akshar Pavilion (same centre IDs MAN and VAS; saved by the Super Admin) */
+function renameCentres(){let n=0;(DATA.centres||[]).forEach(c=>{if(c.id==='MAN'&&c.name==='Manjalpur'){c.name='Makarpura';n++;}if(c.id==='VAS'&&c.name==='Vasna'){c.name='Akshar Pavilion';n++;}});return n;}
+function ensureData(){if(!LIVE)renameCentres();
   DATA.centres.forEach(c=>{if(!Array.isArray(c.roomList))c.roomList=Array.from({length:+c.rooms||1},(_,i)=>({name:'Room '+(i+1),cap:50}));c.rooms=c.roomList.length;});
   DATA.batches.forEach(b=>{if(!b.strength)b.strength=35;
     if(!b.cls){const n=b.name;b.cls=/^XII/.test(n)?'12':/^XI/.test(n)?'11':/Dropper/.test(n)?'Dropper':/ IX/.test(n)?'9':/ X\b/.test(n)?'10':'11';}
@@ -2822,7 +2824,7 @@ function liveStats(e,res){if(!LIVE||!ME||!(ME.role==='student'||ME.role==='paren
   res.rows.forEach(r=>{r.rank=tots.length&&!r.ab&&!r.missing?1+tots.filter(t=>t>r.tot).length:undefined;});return res;}
 const roleOf=u=>u.role==='sa'?'sa':u.role==='ca'?'ca':u.role==='teacher'?'t:'+u.ref:u.role==='student'?'s:'+u.ref:'p:'+u.ref;
 function applyLoaded(T,keepTab){
-  DATA=fromRows(T);ensureData();takeSnap();
+  DATA=fromRows(T);ensureData();takeSnap();if(renameCentres()&&ME.role==='sa')save();
   const role=roleOf(ME);SESSION={role,at:Date.now(),dob:!!ME.must_change_password};ROLE=role;
   document.body.classList.remove('out');$('#login').hidden=true;$('#pwDlg').hidden=true;
   renderRoles();renderRules();renderData();SOL=null;
@@ -5017,7 +5019,7 @@ function cleanPlan(){const D=DATA,isT=x=>!!x&&(x.test||String(x.id||'').startsWi
   const left=[...D.students.filter(s=>B.has(s.batch)&&!S.has(s.id))];   /* real students in a sample batch: keep the batch */
   left.forEach(s=>B.delete(s.batch));
   const useC=c=>D.batches.some(b=>!B.has(b.id)&&b.centre===c)||D.teachers.some(t=>!T.has(t.id)&&(t.centres||[]).includes(c));
-  const C=new Set(D.centres.filter(c=>(isT(c)||DEMO.centres.some(d=>d.id===c.id&&d.name===c.name))&&!useC(c.id)).map(c=>c.id));
+  const C=new Set(D.centres.filter(c=>isT(c)&&!useC(c.id)).map(c=>c.id));   /* ALK, VAS, MAN and AND are the institute's own branches: never removed */
   return{T,B,S,P,E,C,
     enq:(D.enq||[]).filter(e=>String(e.id).startsWith('TST-Q')).length,ol:(D.olymp||[]).filter(o=>String(o.id).startsWith('TST-O')).length,
     keepB:[...new Set(left.map(s=>s.batch))]};}
@@ -5039,7 +5041,7 @@ function cleanApply(K){const D=DATA,{T,B,S,P,E,C}=K,bk=id=>B.has(String(id).spli
   D.enq=(D.enq||[]).filter(e=>!String(e.id).startsWith('TST-Q'));D.olymp=(D.olymp||[]).filter(o=>!String(o.id).startsWith('TST-O'));
   SOL=null;save();renderRoles();renderAll();}
 function cleanHtml(){if(ROLE!=='sa')return'';const K=CLN&&CLN.plan,nm=(arr,ids,f)=>arr.filter(x=>ids.has(x.id)).map(f||(x=>x.name)),D=DATA;
-  let h=`<h2>Remove demo and test data</h2><p class="lnote">Before going live: removes the sample records the app came with (XI JEE A, R. Rao, Aarav M., Unit test 2 …) and all test data (test students, test teachers, test enquiries and Olympiad series), with their marks, attendance, calendar days and notices. Your own data stays: anything you uploaded or typed in. A sample centre goes only when nothing real is left in it.</p>`;
+  let h=`<h2>Remove demo and test data</h2><p class="lnote">Before going live: removes the sample records the app came with (XI JEE A, R. Rao, Aarav M., Unit test 2 …) and all test data (test students, test teachers, test enquiries and Olympiad series), with their marks, attendance, calendar days and notices. Your own data stays: anything you uploaded or typed in. Centres stay (test centres only go).</p>`;
   if(CLN&&CLN.msg)h+=`<p class="note">${esc(CLN.msg)}</p>`;
   if(!K)return h+`<button class="btn" id="clnCheck">Check what would be removed</button>`;
   const row=(t,a)=>`<li><b>${a.length} ${t}</b>${a.length?`<span class="note">: ${a.slice(0,12).map(esc).join(', ')}${a.length>12?` and ${a.length-12} more`:''}</span>`:''}</li>`;
