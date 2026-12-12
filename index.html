@@ -374,6 +374,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
 <section id="tab-data" hidden>
   <div class="card" id="addCard" hidden style="margin-bottom:16px"></div>
   <div class="card" id="impCard" hidden></div>
+  <div class="card" id="resImpCard" hidden style="margin-top:16px"></div>
 </section>
 
 <!-- ======================= TIMETABLE ======================= -->
@@ -1037,7 +1038,7 @@ function renderRules(){
 }
 
 /* ======================= data UI ======================= */
-function renderData(){
+function renderData(){riRender();
   const M=model();
   const tLoad=M.T.map((t,ti)=>M.B.reduce((a,b)=>a+b.J.filter(j=>j.t===ti&&(!j.cg||j.lead)).reduce((x,j)=>x+j.n,0),0));
   $('#dataSummary').innerHTML=`<h3>Centres</h3><table class="list"><tr><th>Centre</th><th>City</th><th>Rooms (seats)</th><th>Batches (students)</th></tr>${M.C.map((c,ci)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.city)}</td><td>${(c.roomList||[]).map(r=>esc(r.name)+' '+r.cap).join(', ')}</td><td>${M.B.filter(b=>b.c===ci).map(b=>esc(b.name)+' ('+b.str+')').join(', ')}</td></tr>`).join('')}</table>
@@ -4900,6 +4901,105 @@ function bindYc(){if(!$('#ycFile'))return;YC=YC||{on:{}};YC.on=YC.on||{};const o
       DATA.exams.push({id:'E'+(Math.max(0,...DATA.exams.map(x=>+String(x.id).slice(1)||0))+1),...rec,published:false});ne++;});}
     if(on('ycMon')){DATA.monthly=DATA.monthly||{};Object.entries(R.monthly).forEach(([m,v])=>{DATA.monthly[m]={...v,target:(DATA.monthly[m]||{}).target||20};nm++;});}
     save();YC={on:{},msg:`Added ${nc} calendar day(s), ${ne} CPT test(s) and ${nm} month(s) of the study challenge.`};ycRender();};}
+
+/* result workbook import (Super Admin): the institute's "FOUNDATION RESULT" workbook, one sheet per class / board / level
+   (6, 7, 8-CBSE, 8-GSEB, 8-ADV, 9-CBSE …). Each sheet: row 1 test titles ("CPT - 1 · 26 April 2026"), row 2 [ Objective ] / [ Subjective ],
+   row 3 the pattern ("Maths:30 | Phy:10 …"), row 4 headings (Roll Number, Student Name, Batch Name, Class, Board, Branch, then marks).
+   Brings in centres (branches), batches, students (by roll number) and every CPT that has marks, published, with the marks.
+   A student listed on several sheets goes to the batch of the sheet where they have the most marks. Nothing changes until "Add to app". */
+let RI=null;
+const RI_SUB={maths:'Maths',math:'Maths',phy:'Physics',physics:'Physics',chem:'Chemistry',chemistry:'Chemistry',bio:'Biology',biology:'Biology',mat:'MAT',
+  ss:'Social Science',sst:'Social Science',social:'Social Science',socialscience:'Social Science',eng:'English',english:'English',sci:'Science',science:'Science'};
+const riSub=x=>RI_SUB[String(x||'').toLowerCase().replace(/[^a-z]/g,'')]||'';
+function riTidy(n){n=String(n||'').replace(/\s+/g,' ').trim();if(n!==n.toUpperCase())return n;return n.toLowerCase().replace(/(^|[\s.'-])([a-z])/g,(a,b,c)=>b+c.toUpperCase());}
+const riBKey=s=>String(s||'').toUpperCase().replace(/[-\s]*(20)?\d{2}\s*-\s*\d{2}\s*$/,'').replace(/[^A-Z0-9]/g,'');
+function readResultBook(wb,map){const err=[],fix=[],warn=[],nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),S=new Map(),EX=[];
+  wb.SheetNames.filter(n=>!/dashboard|report|summary|master/i.test(n)).forEach(sn=>{const aoa=ycAoa(wb,sn),hi=aoa.findIndex(r=>nk(r[0])==='rollnumber'&&nk(r[1])==='studentname');if(hi<3)return;
+    const H=aoa[hi],T=aoa[hi-3],K=aoa[hi-2],P=aoa[hi-1],adv=/adv/i.test(sn),starts=[];T.forEach((v,i)=>{if(i>5&&String(v).trim())starts.push(i);});
+    const blocks=[];starts.forEach((c0,j)=>{const t=String(T[c0]).trim();if(!/cpt/i.test(t))return;const c1=j+1<starts.length?starts[j+1]:H.length,cols=[];
+      for(let c=c0;c<c1;c++){const h=String(H[c]).trim();if(/^total$/i.test(h))break;const sub=riSub(h);if(sub)cols.push([sub,c]);}
+      const no=(t.match(/cpt\s*-?\s*(\d+)/i)||[])[1],date=ycDays(t.split(/·/).slice(1).join(' ')||t,2026)[0],kind=/subjective/i.test(K[c0])?'Subjective':'Objective',pat={};
+      String(P[c0]||'').split('|').forEach(p=>{const m=p.match(/([A-Za-z ]+)\s*:\s*(\d+)/);if(m&&riSub(m[1]))pat[riSub(m[1])]=+m[2];});
+      if(!no||!date){err.push(`${sn}: test "${t}" has no number or date`);return;}if(!cols.length){err.push(`${sn}: ${t} has no subject columns`);return;}
+      blocks.push({sn,no:+no,adv:adv&&kind==='Objective',date,kind,cols,pat,title:t,cls:(sn.match(/\d+/)||[''])[0],marks:new Map()});});
+    aoa.slice(hi+1).forEach((r,i)=>{const rv=r[0],name=String(r[1]||'').trim();if(rv===''||rv==null||!name)return;const roll=typeof rv==='number'?String(Math.round(rv)):String(rv).trim();
+      let n=0;blocks.forEach(b=>{const m={};b.cols.forEach(([sub,c])=>{const v=r[c];if(v===''||v==null)return;const s=String(v).trim();
+          if(/^(ab|a|absent)$/i.test(s))m[sub]='AB';else if(isFinite(+s))m[sub]=+s;else warn.push(`${sn} row ${hi+i+2}: "${s}" in ${sub} skipped`);});
+        if(Object.keys(m).length){const old=b.marks.get(roll);b.marks.set(roll,{...(old||{}),...m});n++;}});
+      const st=S.get(roll)||{roll,names:[],recs:[]};st.names.push(name);st.recs.push({sn,adv,batch:String(r[2]||'').trim(),cls:String(r[3]||'').replace(/\D/g,''),board:String(r[4]||'').trim().toUpperCase(),branch:String(r[5]||'').trim(),n});S.set(roll,st);});
+    /* a pattern row that does not fit the marks (e.g. says 100 but marks are on the 400 scale): take a pattern of the same sheet that fits */
+    blocks.forEach(b=>{const hiM={};b.marks.forEach(m=>Object.entries(m).forEach(([s,v])=>{if(v!=='AB')hiM[s]=Math.max(hiM[s]||0,v);}));
+      const fits=p=>b.cols.every(([s])=>p[s]&&!(hiM[s]>p[s]));b.cols.forEach(([s])=>{if(!b.pat[s])b.pat[s]=Math.max(hiM[s]||0,1);});
+      if(!fits(b.pat)){const alt=blocks.find(x=>x!==b&&x.kind===b.kind&&fits(x.pat));
+        if(alt){fix.push(`${sn} CPT-${b.no}: pattern says ${b.cols.map(([s])=>s+' '+b.pat[s]).join(', ')} but marks go higher; used ${b.cols.map(([s])=>s+' '+alt.pat[s]).join(', ')} (as CPT-${alt.no})`);b.pat={...alt.pat};}
+        else{const nm=new Map(aoa.slice(hi+1).map(r=>[typeof r[0]==='number'?String(Math.round(r[0])):String(r[0]).trim(),String(r[1]||'').trim()]));
+          b.marks.forEach((m,roll)=>Object.entries(m).forEach(([s,v])=>{if(v!=='AB'&&v>b.pat[s]){err.push(`${sn} CPT-${b.no}: ${riTidy(nm.get(roll))} (${roll}) ${s} ${v} is more than ${b.pat[s]}: left out`);delete m[s];(b.out=b.out||new Set()).add(roll+'|'+s);}}));}}});
+    blocks.forEach(b=>b.marks.forEach((m,k)=>{if(!Object.keys(m).length)b.marks.delete(k);}));
+    blocks.filter(b=>b.marks.size).forEach(b=>{const sig=b.cols.map(([s])=>s+b.pat[s]).join(),o=EX.find(x=>x.no===b.no&&x.adv===b.adv&&x.date===b.date&&x.cls===b.cls&&x.sig===sig);
+      if(o){o.sn+=', '+b.sn;if(b.out)(o.out=o.out||new Set(),b.out.forEach(k=>o.out.add(k)));b.marks.forEach((m,k)=>o.marks.set(k,{...(o.marks.get(k)||{}),...m}));}else EX.push({...b,sig});});});
+  if(!S.size)return{err:['No result sheet found: row 4 needs "Roll Number" and "Student Name".'],fix,warn};
+  /* centres: branch name → centre */
+  const branches=[...new Set([...S.values()].flatMap(s=>s.recs.map(r=>r.branch)).filter(Boolean))],cmap={},newC=[];
+  branches.forEach(br=>{const ex=DATA.centres.find(c=>c.name.toLowerCase()===br.toLowerCase()||c.id.toLowerCase()===br.toLowerCase());let v=map&&map[br];
+    if(!v)v=ex?ex.id:'new';if(v==='new'){let id=br.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'CEN',k=1;const base=id;while(DATA.centres.some(c=>c.id===id)||newC.some(c=>c.id===id))id=base+(++k);newC.push({id,name:br});v=id;}cmap[br]=v;});
+  /* each student: the record with the most marks decides batch, class and board */
+  const students=[...S.values()].map(s=>{const r=[...s.recs].sort((a,b)=>b.n-a.n||(a.batch==='REGISTRATION')-(b.batch==='REGISTRATION')||b.adv-a.adv)[0],centre=cmap[r.branch]||'',
+      reg=/^registration$/i.test(r.batch)||!r.batch,key=reg?`REG${r.cls}${centre}`:riBKey(r.batch),raw=r.batch;
+    if(new Set(s.recs.filter(x=>!/^registration$/i.test(x.batch)).map(x=>riBKey(x.batch))).size>1)warn.push(`${riTidy(s.names[0])} (${s.roll}) is in ${[...new Set(s.recs.map(x=>x.batch))].join(' and ')}: put in ${r.batch}`);
+    return{raw,roll:s.roll,name:riTidy(s.names.find(n=>n!==n.toUpperCase())||s.names[0]),key,reg,cls:r.cls,board:r.board,centre,anyAdv:s.recs.some(x=>x.adv),old:DATA.students.find(x=>String(x.roll)===s.roll)};});
+  /* batches */
+  const B=new Map();students.forEach(s=>{const b=B.get(s.key)||{key:s.key,reg:s.reg,raw:s.raw,mem:[]};b.mem.push(s);B.set(s.key,b);});
+  const maj=a=>{const c={};a.filter(Boolean).forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||'';},usedId=new Set(DATA.batches.map(b=>b.id));
+  const batches=[...B.values()].map(b=>{const cls=maj(b.mem.map(s=>s.cls)),centre=maj(b.mem.map(s=>s.centre)),board=maj(b.mem.map(s=>s.board).filter(x=>BOARDS.includes(x))),
+      level=!b.reg&&b.mem.filter(s=>s.anyAdv).length*2>=b.mem.length?'Advance':'Regular',m=String(b.raw||'').toUpperCase().replace(/[-\s]*(20)?\d{2}\s*-\s*\d{2}\s*$/,'').trim().match(/^(\d+)\s*([A-Z])?[\s-]+([A-Z0-9][A-Z0-9 -]*)$/);
+    let name,id;if(b.reg){name=`Class ${cls} Registration · ${(DATA.centres.find(c=>c.id===centre)||newC.find(c=>c.id===centre)||{name:centre}).name}`;id=`REG-${cls}-${centre}`;}
+    else if(m){const w=m[3].replace(/[\s-]+/g,' ').trim(),L=m[2]||'';name=`${m[1]}${L} ${w.length<=4?w:riTidy(w)}`;id=`${m[1]}${L}-${w.replace(/ /g,'-')}`.slice(0,20);}else{name=b.key;id=b.key.slice(0,20);}
+    const old=DATA.batches.find(x=>x.id===id||(riBKey(x.name)===riBKey(name)&&x.centre===centre));
+    if(!old){let k=1;const base=id;while(usedId.has(id))id=(base.slice(0,17)+'-'+(++k));usedId.add(id);}
+    return{key:b.key,id:old?old.id:id,name:old?old.name:name,cls,centre,board,level,n:b.mem.length,old:!!old};});
+  const bOf=new Map(batches.map(b=>[b.key,b]));students.forEach(s=>s.batch=bOf.get(s.key).id);const sBy=new Map(students.map(s=>[s.roll,s]));
+  /* tests: one per sheet and CPT number, for the batches of the students who have marks in it */
+  const norm=n=>String(n).toLowerCase().replace(/\s+/g,'');
+  const exams=EX.map(b=>{const bs=[...new Set([...b.marks.keys()].map(r=>sBy.get(r).batch))],name=`CPT-${b.no}${b.adv?' (Advance)':''}`,subjects=b.cols.map(([s])=>[s,b.pat[s]]);
+    const old=(DATA.exams||[]).find(e=>norm(e.name)===norm(name)&&e.date===b.date&&e.batches.some(x=>bs.includes(x)));
+    return{sn:b.sn,name,date:b.date,kind:b.kind,subjects,batches:bs,marks:b.marks,out:b.out||new Set(),old:old?old.id:null,n:b.marks.size};});
+  return{centres:newC,cmap,branches,batches,students,exams,err,fix,warn:[...new Set(warn)]};}
+function riApply(R){const now=nowStr(),by=roleName();let nb=0,ns=0,us=0,ne=0,nm=0;
+  R.centres.forEach(c=>{if(!DATA.centres.some(x=>x.id===c.id))DATA.centres.push({id:c.id,name:c.name,city:'',rooms:0,roomList:[]});});
+  R.batches.forEach(b=>{const x=DATA.batches.find(y=>y.id===b.id);if(x){if(!x.board&&b.board)x.board=b.board;if(!x.year)x.year='2026-27';return;}
+    DATA.batches.push({id:b.id,name:b.name,cls:b.cls||'8',course:'Foundation',centre:b.centre,periods:DATA.periods.map(p=>p.n),strength:Math.max(b.n,1),needs:[],board:b.board,level:b.level,days:[],year:'2026-27'});nb++;});
+  let sn=Math.max(0,...DATA.students.map(x=>String(x.id).startsWith('S')?+String(x.id).slice(1)||0:0));const sid=new Map();
+  R.students.forEach(r=>{let s=DATA.students.find(x=>String(x.roll)===r.roll);if(s){s.name=r.name;s.batch=r.batch;if(s.status==='left')s.status='active';us++;}
+    else{s={id:'S'+(++sn),name:r.name,batch:r.batch,dob:'',school:'',mobile:'',roll:r.roll,status:'active',joined:now};DATA.students.push(s);ns++;}sid.set(r.roll,s.id);});
+  DATA.exams=DATA.exams||[];DATA.marks=DATA.marks||{};
+  R.exams.forEach(x=>{let e=x.old&&DATA.exams.find(y=>y.id===x.old);
+    if(e){e.batches=[...new Set([...e.batches,...x.batches])];x.subjects.forEach(([s,m])=>{const y=e.subjects.find(y=>y[0]===s);if(y)y[1]=m;else e.subjects.push([s,m]);});}
+    else{e={id:'E'+(Math.max(0,...DATA.exams.map(y=>+String(y.id).slice(1)||0))+1),name:x.name,type:'CPT',mode:x.kind==='Objective'?'OMR':'Written',date:x.date,from:'09:00',to:'12:00',batches:x.batches,
+      subjects:x.subjects,syl:'',kind:x.kind,detail:{},resultBy:nextWed(x.date),published:true,pubAt:now,flow:{key:{who:'Result file',at:now,by},appr:{by,at:now}},src:'Result import'};DATA.exams.push(e);ne++;}
+    const M=DATA.marks[e.id]=DATA.marks[e.id]||{};x.marks.forEach((m,roll)=>{const id=sid.get(roll);if(!id)return;M[id]={...(M[id]||{}),...m};nm+=Object.keys(m).length;});
+    if(e.src==='Result import')DATA.students.filter(s=>s.status!=='left'&&e.batches.includes(s.batch)).forEach(s=>{const m=M[s.id]=M[s.id]||{};e.subjects.forEach(([sub])=>{if((m[sub]==null||m[sub]==='')&&!x.out.has(s.roll+'|'+sub))m[sub]='AB';});});});
+  SOL=null;save();renderRoles();renderAll();return`Added ${R.centres.length} centre(s), ${nb} batch(es), ${ns} new student(s) (${us} updated), ${ne} test(s) and ${nm} marks.`;}
+function riHtml(){if(ROLE!=='sa')return'';const R=RI&&RI.res,cN=id=>(DATA.centres.find(c=>c.id===id)||(R&&R.centres.find(c=>c.id===id))||{name:id}).name;
+  let h=`<h2>Import a result workbook</h2><p class="lnote">The institute's CPT result file (one sheet per class: 6, 7, 8-CBSE, 8-ADV, 9-GSEB …; headings Roll Number, Student Name, Batch Name, Class, Board, Branch, then the marks of each CPT). Brings in the branches, batches, students (matched by roll number) and every CPT that has marks, already published. You see everything before it is added.</p>
+    <label class="btn">Choose result file<input type="file" id="riFile" accept=".xlsx,.xls" hidden></label>`;
+  if(RI&&RI.msg)h+=`<p class="note" style="margin-top:8px">${esc(RI.msg)}</p>`;
+  if(R&&R.students){const ul=(a,f)=>`<ul style="margin:6px 0 0 18px">${a.map(f).join('')}</ul>`,dt=(t,body,open)=>`<details style="margin-top:8px"${open?' open':''}><summary><b>${t}</b></summary>${body}</details>`;
+    h+=`<div style="margin-top:10px"><b>Branches → centres</b>${ul(R.branches,br=>`<li>${esc(br)} → <select data-ri="${esc(br)}">${DATA.centres.map(c=>`<option value="${esc(c.id)}"${R.cmap[br]===c.id?' selected':''}>${esc(c.name)} (${esc(c.id)})</option>`).join('')}<option value="new"${R.centres.some(c=>c.id===R.cmap[br])?' selected':''}>New centre${R.centres.some(c=>c.id===R.cmap[br])?`: ${esc(R.cmap[br])}`:''}</option></select></li>`)}</div>
+      ${dt(`Batches: ${R.batches.filter(b=>!b.old).length} new, ${R.batches.filter(b=>b.old).length} already in the app`,ul(R.batches,b=>`<li${b.old?' class="muted"':''}>${esc(b.name)} <span class="note">${esc(b.id)} · class ${esc(b.cls)} · ${esc(b.board||'board?')} · ${esc(b.level)} · ${esc(cN(b.centre))} · ${b.n} students${b.old?' · already in the app':''}</span></li>`))}
+      ${dt(`Students: ${R.students.filter(s=>!s.old).length} new, ${R.students.filter(s=>s.old).length} already in the app (updated)`,`<p class="note">A student with no mark in a subject of a test their batch took is marked absent in it. No date of birth or parent mobile in this file: add them later (Batches &amp; students › upload) so students and parents can sign in.</p>`)}
+      ${dt(`Tests with marks: ${R.exams.length} (${R.exams.filter(e=>e.old).length} already in the app get the marks)`,ul(R.exams,e=>`<li>${fmtD(e.date)} <b>${esc(e.name)}</b> <span class="note">${esc(e.sn)} · ${e.kind} · ${e.subjects.map(s=>esc(s[0])+' '+s[1]).join(', ')} · ${e.n} students${e.old?' · test already in the app':''}</span></li>`))}
+      ${R.fix.length?dt(`${R.fix.length} pattern(s) corrected`,ul(R.fix,x=>`<li class="note">${esc(x)}</li>`),true):''}
+      ${R.warn.length?dt(`${R.warn.length} note(s)`,ul(R.warn,x=>`<li class="note">${esc(x)}</li>`)):''}
+      ${R.err.length?`<div class="note" style="margin-top:8px;color:var(--bad,#b42318)"><b>${R.err.length} problem(s)</b>${ul(R.err,x=>`<li>${esc(x)}</li>`)}</div>`:''}
+      <div class="row" style="margin-top:10px"><button class="btn" id="riAdd">Add to app</button><button class="btn ghost" id="riCancel">Cancel</button></div>`;}
+  else if(R&&R.err.length)h+=`<p class="note" style="margin-top:8px;color:var(--bad,#b42318)">${R.err.map(esc).join('<br>')}</p>`;
+  return h;}
+function riRender(){const a=$('#resImpCard');if(!a)return;a.hidden=ROLE!=='sa';if(a.hidden)return;a.innerHTML=riHtml();bindRi();}
+function bindRi(){if(!$('#riFile'))return;const run=()=>{try{RI.res=readResultBook(RI.wb,RI.map);RI.msg='';}catch(e){RI.res=null;RI.msg=e.message;console.error(e);}riRender();};
+  $('#riFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;RI={map:{}};try{const X=await loadXlsx();RI.wb=X.read(await f.arrayBuffer(),{type:'array'});run();}catch(e){RI.msg=e.message;riRender();}};
+  document.querySelectorAll('[data-ri]').forEach(s=>s.onchange=()=>{RI.map[s.dataset.ri]=s.value;run();});
+  if($('#riCancel'))$('#riCancel').onclick=()=>{RI=null;riRender();};
+  if($('#riAdd'))$('#riAdd').onclick=()=>{const m=riApply(RI.res);RI={msg:m};riRender();};}
 
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
