@@ -297,7 +297,7 @@ select,input,textarea{max-width:100%}
 .uedt input,.uedt select{min-width:0;width:100%;min-height:34px;padding:4px 6px;font-size:14px}.uedt td{padding:4px 6px;min-width:110px}.uedt td:first-child{min-width:0}
 .uedt td:nth-child(2),.uedt th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:4px 0 6px -4px rgba(0,0,0,.18)}.uedt th:nth-child(2){background:var(--surface-2)}
 .uedt .uchg{background:var(--warning-tint);border-color:var(--warn)}.uedsave{position:sticky;bottom:calc(var(--bottombar,0px) + 8px);background:var(--surface);padding:6px 0;z-index:2}
-.fsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:10px}.fstep{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px}.fstep.ok{border-color:var(--ok)}.fstep.todo{border-style:dashed}.fstep .note{margin-top:4px}
+.fsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:10px}.fstep{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px}.fstep.ok{border-color:var(--ok)}.fstep.todo{border-style:dashed}.fstep .note{margin-top:4px}.ptmb{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;margin:6px 0}.ptmb summary{cursor:pointer}
 /* ---------- practice (Practice tab) and the class-wise looks ---------- */
 .lhero .lstats{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
 .lav{font-size:38px;width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--primary-tint);background:var(--surface-2);cursor:pointer;line-height:1}
@@ -354,13 +354,14 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
     <button class="hb" id="thBtn" title="Light / dark / follow the phone" aria-label="Theme"></button>
     <button class="hb" id="pwBtn" title="Change password"></button><button class="hb" id="outBtn" title="Sign out"></button></span>
 </header>
-<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="learn">Practice</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="support">Doubts &amp; support</button><button data-t="notices">Notices</button><button data-t="ttdev">Timetable maker</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
+<nav aria-label="Menu"><button data-t="attn">Needs attention</button><button data-t="home">Home</button><button data-t="learn">Practice</button><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="ptm">Parent meetings</button><button data-t="att">Attendance</button><button data-t="req">Requests</button><button data-t="support">Doubts &amp; support</button><button data-t="notices">Notices</button><button data-t="ttdev">Timetable maker</button><button data-t="data">Data</button><button data-t="people">Batches &amp; students</button><button data-t="tt">Timetable</button><button data-t="leave">Leave</button><button data-t="topics">Topics covered</button><button data-t="exams">Exams &amp; results</button><button data-t="hw">Homework tracker</button><button data-t="settings">Settings</button><button data-t="privacy">Visibility &amp; privacy</button><button id="moreBtn" type="button">More</button></nav>
 <div id="login" hidden></div><div id="pwDlg" hidden></div>
 <main>
 <div class="bar warn" id="pwBar" hidden>You are still using your first password (date of birth, or the one from the office). Choose your own so nobody else can open your account. <button class="btn" id="pwBar2" style="margin-left:8px">Choose a password</button></div>
 <!-- ======================= HOME (teacher, student, parent) ======================= -->
 <section id="tab-home" hidden><div id="homeView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 
+<section id="tab-ptm" hidden><div id="ptmView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 <section id="tab-support" hidden><div id="supportView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 <section id="tab-learn" hidden><div id="learnView" style="display:flex;flex-direction:column;gap:16px"></div></section>
 <!-- ======================= TODAY (admins: the morning board) ======================= -->
@@ -676,7 +677,7 @@ const ICON={
   cap:'<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>',
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`;
-const TAB_ICON={support:'help',attn:'alert',home:'home',today:'clock',tt:'cal',cal:'flag',att:'checksq',req:'inbox',notices:'bell',rules:'layers',data:'upload',
+const TAB_ICON={ptm:'users',support:'help',attn:'alert',home:'home',today:'clock',tt:'cal',cal:'flag',att:'checksq',req:'inbox',notices:'bell',rules:'layers',data:'upload',
   people:'users',learn:'cap',leave:'plane',topics:'book',exams:'chart',hw:'edit',settings:'gear',privacy:'shield',ttdev:'layers'};
 
 /* ---------- language: English / ગુજરાતી / हिंदी (subject names, codes and digits stay as they are) ---------- */
@@ -1921,10 +1922,10 @@ $('#stBatch').onchange=renderStudents;$('#stSearch').oninput=renderStudents;
 
 /* ======================= who sees what: tabs per role ======================= */
 /* order = order in the menu; on a phone the first 4 sit in the bottom bar, the rest under "More" */
-const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','support','cal','topics','exams','learn','notices','people','data','settings','privacy','ttdev'],
-  teacher:['home','att','exams','support','learn','leave','tt','topics','cal','notices'],
-  student:['home','learn','support','tt','exams','hw','att','req','topics','cal','notices'],
-  parent:['home','att','exams','support','learn','notices','tt','req','hw','topics','cal','privacy']};
+const TABS_BY_ROLE={admin:['attn','today','tt','att','leave','req','support','cal','ptm','topics','exams','learn','notices','people','data','settings','privacy','ttdev'],
+  teacher:['home','att','exams','support','ptm','learn','leave','tt','topics','cal','notices'],
+  student:['home','learn','support','tt','exams','hw','att','req','ptm','topics','cal','notices'],
+  parent:['home','att','exams','support','ptm','learn','notices','tt','req','hw','topics','cal','privacy']};
 const TAB_LABEL={admin:{learn:'Question bank',tt:'Timetable',exams:'Tests & marks',topics:'Topics covered',att:'Attendance',today:'Today',leave:'Faculty & leave'},teacher:{learn:'Questions & mocks',home:'My day',tt:'My timetable',leave:'My leave',topics:'Topics I covered',exams:'Exams & marks'},student:{support:'Ask a doubt',learn:'Practice',home:'Home',tt:'My timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught'},parent:{support:'Doubts',home:'Home',tt:'Timetable',exams:'Results & analysis',hw:'Homework tracker',topics:'What was taught',privacy:'Privacy & consent'}};
 const roleKind=()=>canEdit()?'admin':myT()?'teacher':myStudent()?'student':'parent';
 /* the Timetable maker (under development) and the institute workbook import are the Super Admin's only */
@@ -2675,14 +2676,14 @@ let SB=null,ME=null,SNAP={},STATS={},SAVE_T=null,SAVING=false,DIRTY=false;
 const LV_TABLES=[['settings','key'],['centres','id'],['teachers','id'],['teacher_off','teacher_id'],['batches','id'],['combos','id'],['students','id'],
   ['parents','id'],['parent_wards','parent_id,student_id'],['timetable','id'],['leaves','id'],['topics','key'],['exams','id'],
   ['marks','exam_id,student_id,subject'],['answer_keys','exam_id'],['responses','exam_id,student_id'],['hw_plans','student_id'],['questions','id'],['mocks','id'],['learn','student_id'],
-  ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id'],['doubts','id'],['risk_notes','student_id']];
-const LV_NEW=['requests','followups','consents','questions','mocks','learn','doubts','risk_notes'];   /* doubts, risk_notes: supabase/support_tables.sql */   /* practice tables: supabase/practice_tables.sql */   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
-const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily','questions','mocks','doubts','risk_notes'],student:['hw_plans','requests','learn','doubts'],parent:['requests','consents']};   /* admins: everything except the students' own trackers and parents' consent */
+  ['calendar','id'],['daily','id'],['attendance','id'],['notes','id'],['requests','id'],['followups','id'],['consents','parent_id'],['doubts','id'],['risk_notes','student_id'],['ptm_bookings','id']];
+const LV_NEW=['requests','followups','consents','questions','mocks','learn','doubts','risk_notes','ptm_bookings'];   /* doubts, risk_notes: supabase/support_tables.sql */   /* practice tables: supabase/practice_tables.sql */   /* added 2026-12-01: until the schema is re-run on the server they are read as empty */
+const LV_WRITE={teacher:['leaves','topics','marks','answer_keys','attendance','daily','questions','mocks','doubts','risk_notes','ptm_bookings'],student:['hw_plans','requests','learn','doubts','ptm_bookings'],parent:['requests','consents','ptm_bookings']};   /* admins: everything except the students' own trackers and parents' consent */
 const strip=(o,keys)=>{const c={...o};keys.forEach(k=>delete c[k]);return c;};
 const pkOf=(r,pk)=>pk.split(',').map(c=>r[c]).join('\u0001');
 const matchOf=(k,pk)=>{const cols=pk.split(','),v=k.split('\u0001');return Object.fromEntries(cols.map((c,i)=>[c,v[i]]));};
 function toRows(){const D=DATA,o={};
-  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]],['cpt',D.cpt||CPT_DEF]].map(([key,value])=>({key,value}));
+  o.settings=[['days',D.days],['periods',D.periods],['travel',D.travel||{}],['colors',D.colors||{}],['subs',D.subs||{}],['rules',R],['locks',[...LOCKS]],['cpt',D.cpt||CPT_DEF],['monthly',D.monthly||{}]].map(([key,value])=>({key,value}));
   o.centres=D.centres.map(c=>({id:c.id,data:strip(c,['id'])}));
   o.teachers=D.teachers.map(t=>({id:t.id,data:strip(t,['id','off','offWhy'])}));
   o.teacher_off=D.teachers.map(t=>({teacher_id:t.id,off:t.off||[],off_why:t.offWhy||{}}));
@@ -2706,6 +2707,7 @@ function toRows(){const D=DATA,o={};
   const cOf=sid=>(D.batches.find(b=>b.id===(D.students.find(s=>s.id===sid)||{}).batch)||{}).centre||null;
   o.requests=(D.reqs||[]).map(r=>({id:r.id,student_id:r.sid,centre:cOf(r.sid),status:r.status,data:strip(r,['id','sid','status'])}));
   o.doubts=(D.doubts||[]).map(d=>({id:d.id,student_id:d.sid,batch:d.batch,subject:d.sub,status:d.status,data:strip(d,['id','sid','batch','sub','status'])}));
+  o.ptm_bookings=(D.ptmb||[]).map(b=>({id:b.id,ptm_id:b.ptm,student_id:b.sid,slot:b.slot,data:strip(b,['id','ptm','sid','slot'])}));
   o.risk_notes=Object.entries(D.risk||{}).map(([s,v])=>({student_id:s,centre:cOf(s),data:v}));
   o.followups=Object.entries(D.follow||{}).map(([id,v])=>({id,centre:v.centre||null,data:v}));
   o.consents=Object.entries(D.consent||{}).map(([p,v])=>({parent_id:p,data:v}));
@@ -2715,7 +2717,7 @@ function toRows(){const D=DATA,o={};
   return o;}
 function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value])),off=Object.fromEntries(T.teacher_off.map(r=>[r.teacher_id,r])),wards={};
   T.parent_wards.forEach(r=>(wards[r.parent_id]=wards[r.parent_id]||[]).push(r.student_id));
-  const D={cpt:S.cpt||null,days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
+  const D={cpt:S.cpt||null,monthly:S.monthly||{},days:S.days||DEMO.days,periods:S.periods||DEMO.periods,travel:S.travel||{},colors:S.colors||{},subs:S.subs||{},
     centres:T.centres.map(r=>({id:r.id,...r.data})),
     teachers:T.teachers.map(r=>({id:r.id,...r.data,off:off[r.id]?off[r.id].off:[],offWhy:off[r.id]?off[r.id].off_why:{}})),
     batches:T.batches.map(r=>({id:r.id,...r.data,centre:r.centre})),combos:T.combos.map(r=>({id:r.id,...r.data})),
@@ -2730,7 +2732,8 @@ function fromRows(T){const S=Object.fromEntries(T.settings.map(r=>[r.key,r.value
     consent:Object.fromEntries((T.consents||[]).map(r=>[r.parent_id,r.data])),
     qbank:(T.questions||[]).map(r=>({...r.data,id:r.id,cls:r.cls,sub:r.subject})),mocks:(T.mocks||[]).map(r=>({...r.data,id:r.id,batches:r.batches||[]})),
     learn:Object.fromEntries((T.learn||[]).map(r=>[r.student_id,r.data])),
-    doubts:(T.doubts||[]).map(r=>({...r.data,id:r.id,sid:r.student_id,batch:r.batch,sub:r.subject,status:r.status})),risk:Object.fromEntries((T.risk_notes||[]).map(r=>[r.student_id,r.data]))};
+    doubts:(T.doubts||[]).map(r=>({...r.data,id:r.id,sid:r.student_id,batch:r.batch,sub:r.subject,status:r.status})),risk:Object.fromEntries((T.risk_notes||[]).map(r=>[r.student_id,r.data])),
+    ptmb:(T.ptm_bookings||[]).map(r=>({...r.data,id:r.id,ptm:r.ptm_id,sid:r.student_id,slot:r.slot}))};
   T.marks.forEach(r=>{const e=D.marks[r.exam_id]=D.marks[r.exam_id]||{},s=e[r.student_id]=e[r.student_id]||{};s[r.subject]=r.value==='AB'?'AB':+r.value;});
   T.responses.forEach(r=>{(D.resp[r.exam_id]=D.resp[r.exam_id]||{})[r.student_id]=r.data;});
   R={...DEF_R,...(S.rules||{})};LOCKS=new Set(S.locks||[]);
@@ -3028,7 +3031,7 @@ $('#ttTpl').onclick=()=>{const M=model(),st=SOL&&SOL.ok?SOL.st:null,q=v=>/[",\n]
 const isoAdd=(iso,k)=>{const d=new Date(iso+'T12:00');d.setDate(d.getDate()+k);return isoOf(d);};
 const wdOf=iso=>(new Date(iso+'T12:00').getDay()+6)%7;
 const weekDate=d=>addDays(d-todayIdx());   /* weekday d (Mon=0) of this week */
-const CAL_TYPES={holiday:{n:'Holiday',stop:true,who:'sa'},closed:{n:'Centre closed',stop:true},test:{n:'Test',stop:true},event:{n:'Event / seminar',stop:true},online:{n:'Online classes'},extra:{n:'Extra lecture'}};
+const CAL_TYPES={holiday:{n:'Holiday',stop:true,who:'sa'},closed:{n:'Centre closed',stop:true},test:{n:'Test',stop:true},event:{n:'Event / seminar',stop:true},online:{n:'Online classes'},extra:{n:'Extra lecture'},ptm:{n:'Parent meeting'}};
 const pIdx=n=>DATA.periods.findIndex(p=>p.n===n);
 const calOn=iso=>(DATA.cal||[]).filter(c=>c.from<=iso&&iso<=(c.to||c.from));
 const calHits=(c,bid,centre,p)=>(!c.centre||c.centre===centre)&&(!(c.batches||[]).length||c.batches.includes(bid))&&(!c.pFrom||(p>=pIdx(c.pFrom)&&p<=pIdx(c.pTo||c.pFrom)));
@@ -3137,7 +3140,7 @@ function renderCal(){const el=$('#calView'),ed=canEdit(),today=addDays(0),list=(
 function calFormHtml(){const f=CFORM=CFORM||newCal();if(adminCentre())f.centre=adminCentre();const per=v=>`<option value="">${f.type==='extra'?'pick':'whole day'}</option>`+DATA.periods.map(p=>`<option value="${p.n}" ${v===p.n?'selected':''}>${p.n} ${p.s}</option>`).join('');
   const bs=DATA.batches.filter(b=>!f.centre||b.centre===f.centre),xb=DATA.batches.find(b=>b.id===f.batches[0]);
   const subs=xb?[...new Set(xb.needs.map(n=>n[0]))]:[],tch=xb&&f.sub?DATA.teachers.filter(t=>t.subjects.includes(f.sub)&&t.centres.includes(xb.centre)):[];
-  const types=Object.entries(CAL_TYPES).filter(([k])=>k!=='holiday'||ROLE==='sa');
+  const types=Object.entries(CAL_TYPES).filter(([k])=>k!=='ptm'&&(k!=='holiday'||ROLE==='sa'));
   return`<div class="card"><h2>Add to the calendar</h2>
     <div class="row" style="margin-bottom:8px"><label>Type <select id="cfType">${types.map(([k,v])=>`<option value="${k}" ${f.type===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
       <label>${f.type==='extra'?'Date':'From'} <input type="date" id="cfFrom" value="${f.from}"></label>${f.type==='extra'?'':`<label>to <input type="date" id="cfTo" value="${f.to}"></label>`}
@@ -3818,6 +3821,7 @@ function buildQueue(){const Q=[],today=addDays(0),now=nowM(),add=x=>Q.push(x);if
   /* doubts waiting past the reply time; students needing support with no open follow-up */
   {const late=doubtsMine().filter(dLate);if(late.length)add({id:'dq'+late.map(d=>d.id).join('').slice(-40),sev:'warn',icon:'help',title:`${late.length} doubt(s) waiting over ${DOUBT_SLA} hours`,sub:[...new Set(late.map(d=>d.sub+' · '+bName(d.batch)))].slice(0,3).join('; '),acts:[['Open','#support']]});
    const nf=riskList().filter(x=>x.hi&&!(x.R.items||[]).some(i=>!i.done));if(nf.length)add({id:'rk'+nf.map(x=>x.s.id).join('.'),sev:'warn',icon:'users',title:`${nf.length} student(s) need support, no follow-up yet`,sub:nf.slice(0,3).map(x=>x.s.name).join(', ')+(nf.length>3?'…':''),acts:[['Open','#support']]});}
+  ptmsAll().filter(P=>{const d=dayDiff(P.from);return d>=0&&d<=3&&(!aqCentre()||!P.centre||P.centre===aqCentre());}).forEach(P=>{const n=ptmStudents(P).length,bk=ptmB().filter(b=>b.ptm===P.id).length;if(bk<n)add({id:'pt'+P.id+bk,sev:'',icon:'users',title:`${P.title||'PTM'} ${dayDiff(P.from)?'on '+fmtD(P.from):'today'}: ${bk} of ${n} booked`,sub:'Remind the parents who have not booked, or book for them',acts:[['Open','#ptm']]});});
   /* 7. marks missing */
   (DATA.exams||[]).filter(e=>!e.published&&e.date<today&&(!aqCentre()||e.batches.some(b=>(DATA.batches.find(x=>x.id===b)||{}).centre===aqCentre()))).forEach(e=>{const r=examResults(e),due=resultDue(e);if(dayDiff(due)<=0)add({id:'rb'+e.id+due,sev:dayDiff(due)<0?'bad':'warn',icon:'chart',title:`${e.name}: result ${dayDiff(due)<0?'overdue':'due today'}`,sub:`Result by ${fmtD(due)} · ${flowState(e,r).next}`,acts:[['Open','#exams']]});if(r.missing)add({id:'mk'+e.id+r.missing,sev:'warn',icon:'edit',title:`${e.name}: ${r.missing} mark(s) missing`,sub:`Held ${fmtD(e.date)} · publish once every mark is in`,acts:[['Open','#exams']]});});
   /* 8. low attendance */
@@ -4155,7 +4159,7 @@ function leagueHtml(L,sid){const rows=[...boardRows(L,sid)].sort((a,b)=>b.score-
     <p class="note">${TIERS.map(t=>`${t[2]} ${t[0]} ${t[1]}+`).join(' · ')}</p></div>`;}
 function mocksFor(sid){const S=DATA.students.find(x=>x.id===sid);return(DATA.mocks||[]).filter(m=>(m.batches||[]).includes(S.batch));}
 function renderLearn(){setLook();const el=$('#learnView');if(!el)return;const k=roleKind();
-  if(k==='admin'||k==='teacher')return renderBank(el);
+  if(k==='admin'||k==='teacher'){renderBank(el);el.insertAdjacentHTML('beforeend',mcStaffHtml());bindMcStaff();return;}
   const sid=learnSid(),S=DATA.students.find(x=>x.id===sid);if(!S){el.innerHTML='<div class="card"><p class="muted">No student linked.</p></div>';return;}
   const ro=k==='parent',L=learnOf(sid),cls=clsOfSid(sid),pool=allQ().filter(q=>q.cls===cls),look=LOOK_OF(cls);
   if(LQZ&&!ro){el.innerHTML=quizHtml();bindQuiz();return;}
@@ -4174,8 +4178,8 @@ function renderLearn(){setLook();const el=$('#learnView');if(!el)return;const k=
       ${ro?'':'<button class="btn" id="lDrill">Start a 10-minute drill</button>'}`:'<p class="muted">No weak spots yet. Keep practising: topics you get wrong will show here.</p>'}</div>`;
   const mockC=ms.length?`<div class="card"><h2 style="margin:0 0 6px">📝 Mock tests</h2><table class="list">${ms.map(m=>{const r=L.mocks[m.id];return`<tr><td><b>${esc(m.name)}</b><br><span class="note">${esc(m.sub)} · ${m.qids.length} questions · ${m.min} min</span></td><td style="text-align:right">${r?`<b>${r.sc}/${r.n}</b> <button class="btn ghost sm" data-mrep="${m.id}">Report</button>`:ro?'<span class="note">not taken</span>':`<button class="btn sm" data-mock="${m.id}">Start</button>`}</td></tr>`;}).join('')}</table></div>`:'';
   const order=look==='play'?[res,hero,questHtml(sid,L,cls,ro),weakC,mockC,leagueHtml(L,sid)]:look==='focus'?[res,hero,mockC,weakC,leagueHtml(L,sid),questHtml(sid,L,cls,ro)]:[res,hero,leagueHtml(L,sid),mockC,weakC,questHtml(sid,L,cls,ro)];
-  el.innerHTML=(wardSelHtml()?`<div>${wardSelHtml()}</div>`:'')+order.join('');LRES=null;PMSG='';
-  bindWard(renderLearn);if(ro)return;
+  order.splice(2,0,mcHtml(sid,L,ro));el.innerHTML=(wardSelHtml()?`<div>${wardSelHtml()}</div>`:'')+order.join('');LRES=null;PMSG='';
+  bindWard(renderLearn);if(ro)return;bindMc(sid,L);
   if($('#lWarm'))$('#lWarm').onclick=()=>startQuiz('warm',pickQs(sid,pool,5,sid+addDays(0)));
   $('#lAv').onclick=()=>$('#lAvPick').hidden=!$('#lAvPick').hidden;
   document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{L.av=b.dataset.av;save();renderLearn();});
@@ -4375,11 +4379,129 @@ function bindRisk(){const R=()=>DATA.risk||(DATA.risk={}),rec=sid=>R()[sid]||(R(
     $('#rkSave').onclick=()=>{const f=RK.f;f.act=$('#rkAct').value;f.note=$('#rkNote').value.trim();f.due=$('#rkDue').value||addDays(3);
       rec(f.sid).items.push({id:'F'+Date.now().toString(36),act:f.act,note:f.note,due:f.due,by:roleName(),at:nowStr(),done:false});RK.f=null;re('Follow-up added.');};}}
 
+/* ======================= Parent meetings (PTM) and the monthly study challenge (brief 2.6, 2.7, 3 "PTM & counselling", 6.3, workflows G and I) =======================
+   PTM: an admin plans it (date, time window, minutes per slot, desks in parallel, centre, batches) - stored as a calendar entry of type 'ptm'.
+   Parents (or the student) book one slot per student; no double booking (desk-level, checked again by a unique index on the server).
+   Staff see the appointment list with each student's progress pack and record notes and action items; actions also become follow-ups under Doubts & support.
+   Monthly challenge: theme, tip and challenge per month (settings 'monthly', defaults from the calendar workbook); students tick off each day in their practice record. */
+let PT={msg:'',f:null,open:null,taken:{},note:{}};
+const ptmsAll=()=>(DATA.cal||[]).filter(c=>c.type==='ptm').sort((a,b)=>a.from.localeCompare(b.from)||(a.tFrom||'').localeCompare(b.tFrom||''));
+const ptmB=()=>DATA.ptmb||(DATA.ptmb=[]);
+function ptmSlots(P){const out=[],st=mins(P.tFrom||'10:00'),en=mins(P.tTo||'13:00'),sl=+P.slot||10,dk=Math.max(1,+P.desks||1);for(let m=st;m+sl<=en;m+=sl)for(let d=1;d<=dk;d++)out.push(hm(m)+'#'+d);return out;}
+const slotT=s=>{const [t,d]=String(s).split('#');return t+(d&&d!=='1'?` · desk ${d}`:'');};
+const ptmStudents=P=>activeStudents().filter(s=>(!P.centre||bCentre(s.batch)===P.centre)&&(!(P.batches||[]).length||P.batches.includes(s.batch)));
+function ptmScope(){const k=roleKind(),L=ptmsAll();if(k==='admin'){const c=adminCentre();return L.filter(P=>!c||!P.centre||P.centre===c);}
+  if(k==='teacher'){const bs=new Set(teacherSubs(myT()).map(x=>x.b));return L.filter(P=>ptmStudents(P).some(s=>bs.has(s.batch)));}
+  const S=stuById(curWard());return S?L.filter(P=>ptmStudents(P).some(s=>s.id===S.id)):[];}
+/* slots already booked: in the app from the bookings it can see; on the server parents see only their own, so the free/taken list comes from ptm_taken() */
+function ptmTaken(P){const own=ptmB().filter(b=>b.ptm===P.id).map(b=>b.slot);if(!LIVE||canEdit()||myT())return new Set(own);
+  if(!PT.taken[P.id]){PT.taken[P.id]=new Set(own);SB.rpc('ptm_taken',{p:P.id}).then(({data})=>{if(data){PT.taken[P.id]=new Set([...own,...data.map(r=>r.slot||r)]);if(CURTAB==='ptm')renderPtm();}});}
+  return new Set([...PT.taken[P.id],...own]);}
+/* the student progress pack: attendance, recent results, open doubts, concerns and follow-ups */
+function progressPack(sid){const S=stuById(sid);if(!S)return'';const A=attn30(),o=A.bySt.get(sid)||{ab:0,na:0},n=(A.size[S.batch]||0)-o.na,ap=n>0?Math.round(100*(n-o.ab)/n):null;
+  const marksOk=roleKind()!=='parent'||visOn('Marks'),rs=marksOk?learnerResults(sid).filter(x=>!x.me.ab&&!x.me.missing).slice(-3):[],last=rs.at(-1);
+  const subs=last?last.e.subjects.map(([s,m])=>{const v=last.me.m[s],av=last.res.sub[s]?last.res.sub[s].avg:0;return isFinite(+v)?{s,p:Math.round(100*v/m),a:Math.round(100*av/m)}:null;}).filter(Boolean):[];
+  const strong=subs.filter(x=>x.p>=x.a+5).map(x=>x.s),weak=subs.filter(x=>x.p<x.a-5||x.p<40).map(x=>x.s),dq=doubtsAll().filter(d=>d.sid===sid),rk=riskOf(S),R=(DATA.risk||{})[sid]||{items:[]};
+  return`<div class="kpi" style="margin:6px 0"><div><b>${ap==null?'–':ap+'%'}</b><span>attendance, 30 days</span></div><div><b>${last?Math.round(last.me.pct)+'%':'–'}</b><span>${last?esc(last.e.name):'latest test'}</span></div><div><b>${dq.length}</b><span>doubts asked (${dq.filter(d=>d.status==='open').length} waiting)</span></div></div>
+    ${rs.length?`<p class="note">Recent tests: ${rs.map(x=>`${esc(x.e.name)} ${Math.round(x.me.pct)}%`).join(' → ')}</p>`:marksOk?'':'<p class="note">Marks are discussed at the meeting.</p>'}
+    ${subs.length?`<p class="note">Last test by subject (batch average): ${subs.map(x=>`${esc(x.s)} ${x.p}% (${x.a}%)`).join(', ')}</p>`:''}
+    ${strong.length?`<p class="note"><b>Strengths:</b> ${strong.map(esc).join(', ')}</p>`:''}${weak.length||rk.why.length?`<p class="note"><b>Concerns:</b> ${[...weak.map(s=>s+' below average'),...rk.why].map(esc).join('; ')}</p>`:''}
+    ${roleKind()==='admin'||roleKind()==='teacher'?(R.items||[]).filter(i=>!i.done).map(i=>`<p class="note">○ ${esc(i.act)}${i.note?': '+esc(i.note):''} · by ${fmtD(i.due)}</p>`).join(''):''}`;}
+function ptmFormHtml(){const f=PT.f,cen=adminCentre()||f.centre,bs=DATA.batches.filter(b=>!cen||b.centre===cen);
+  return`<div class="card"><h2>${f.id?'Edit parent meeting':'Plan a parent meeting'}</h2>
+    <div class="row" style="margin-bottom:8px"><input type="text" id="pfT" value="${esc(f.title)}" placeholder="Title, e.g. PTM after CPT 4" style="flex:1"><label>Date <input type="date" id="pfD" value="${f.from}"></label>
+      <label>From <input type="time" id="pfA" value="${f.tFrom}"></label><label>to <input type="time" id="pfB" value="${f.tTo}"></label>
+      <label>Minutes each <input type="number" id="pfS" value="${f.slot}" min="5" max="60" style="width:64px"></label><label>Desks at once <input type="number" id="pfK" value="${f.desks}" min="1" max="10" style="width:56px"></label>
+      ${adminCentre()?'':`<label>Centre <select id="pfC"><option value="">All centres</option>${DATA.centres.map(c=>`<option value="${c.id}" ${c.id===f.centre?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`}</div>
+    <div class="note">Batches (none ticked = every batch${cen?' of the centre':''})</div><div class="days" style="margin:4px 0 8px">${bs.map(b=>`<label><input type="checkbox" data-pfb="${b.id}" ${f.batches.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>
+    <div class="row"><button class="btn" id="pfSave">Save</button><button class="btn ghost" id="pfCancel">Cancel</button><span class="note" style="color:var(--bad)">${esc(f.msg||'')}</span></div></div>`;}
+function ptmStaffHtml(){const L=ptmScope(),admin=canEdit(),me=myT(),mineB=me?new Set(teacherSubs(me).map(x=>x.b)):null;
+  const up=L.filter(P=>dayDiff(P.from)>=-14);if(PT.open&&!L.some(P=>P.id===PT.open))PT.open=null;
+  const P=L.find(x=>x.id===PT.open);
+  const list=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Parent meetings</h2>${admin&&!PT.f?'<button class="btn" id="ptNew">+ Plan a parent meeting</button>':''}</div>
+    <p class="lnote">Parents book a slot in the app; each slot is taken once per desk. Open a meeting for the appointment list with every student's progress pack, then write the notes and action items.</p>
+    ${up.length?`<table class="list"><tr><th>When</th><th>Meeting</th><th>For</th><th>Booked</th><th></th></tr>${up.map(x=>{const st=ptmStudents(x),bk=ptmB().filter(b=>b.ptm===x.id);
+      return`<tr><td><b>${fmtD(x.from)}</b><br><span class="note">${x.tFrom}–${x.tTo} · ${x.slot} min${+x.desks>1?' · '+x.desks+' desks':''} · ${inDays(dayDiff(x.from))}</span></td><td>${esc(x.title||'PTM')}</td><td>${calWho(x)}</td><td>${bk.length} of ${st.length}<br><span class="note">${ptmSlots(x).length} slots</span></td>
+      <td style="white-space:nowrap"><button class="btn ${PT.open===x.id?'':'ghost'} sm" data-pto="${x.id}">${PT.open===x.id?'Close':'Open'}</button>${admin?` <button class="btn ghost sm" data-pte="${x.id}">Edit</button> <button class="btn ghost sm" data-ptd="${x.id}">Delete</button>`:''}</td></tr>`;}).join('')}</table>`:'<p class="muted">No parent meetings planned.</p>'}</div>`;
+  let det='';if(P){const bk=ptmB().filter(b=>b.ptm===P.id&&(!mineB||mineB.has((stuById(b.sid)||{}).batch))).sort((a,b)=>a.slot.localeCompare(b.slot)),st=ptmStudents(P).filter(s=>!mineB||mineB.has(s.batch)),nob=st.filter(s=>!ptmB().some(b=>b.ptm===P.id&&b.sid===s.id));
+    det=`<div class="card"><h2>${esc(P.title||'PTM')} · ${fmtD(P.from)}: appointments</h2>
+      ${bk.length?bk.map(b=>{const S=stuById(b.sid)||{},par=DATA.parents.filter(p=>p.wards.includes(b.sid));return`<details class="ptmb" ${PT.note[b.id]!=null?'open':''}><summary><b>${esc(slotT(b.slot))}</b> · ${esc(S.name||b.sid)} · ${esc(bName(S.batch))}${par.length?' · '+par.map(p=>esc(p.name)+(p.mobile?' '+esc(p.mobile):'')).join(', '):''} ${b.met?'<span class="tag t-ok">met</span>':''}${(b.acts||[]).length?` <span class="tag t-info">${b.acts.length} action(s)</span>`:''}</summary>
+        <div style="padding:6px 0 10px">${progressPack(b.sid)}
+        <textarea data-ptn="${b.id}" rows="3" style="width:100%;min-height:0;height:72px" placeholder="Discussion notes">${esc(PT.note[b.id]!=null?PT.note[b.id]:b.notes||'')}</textarea>
+        <div class="row" style="margin-top:6px"><input type="text" data-pta="${b.id}" placeholder="Action item, e.g. Join Saturday Maths extra class" style="flex:1;min-width:200px"><select data-ptw="${b.id}"><option>Teacher</option><option>Parent</option><option>Student</option><option>Centre</option></select><input type="date" data-ptdue="${b.id}" value="${addDays(7)}"><button class="btn sm" data-pts="${b.id}">Save notes${''}</button></div>
+        ${(b.acts||[]).map(a=>`<p class="note">• ${esc(a.who)}: ${esc(a.t)} · by ${fmtD(a.due)}</p>`).join('')}</div></details>`;}).join(''):'<p class="muted">No bookings yet.</p>'}
+      ${nob.length?`<p class="note" style="margin-top:8px"><b>Not booked (${nob.length}):</b> ${nob.slice(0,40).map(s=>esc(s.name)).join(', ')}${nob.length>40?'…':''}</p>`:''}
+      ${admin&&nob.length?`<div class="row"><select id="ptBkS">${nob.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(bName(s.batch))}</option>`).join('')}</select><select id="ptBkT">${ptmSlots(P).filter(x=>!ptmTaken(P).has(x)).map(x=>`<option value="${x}">${esc(slotT(x))}</option>`).join('')}</select><button class="btn ghost sm" id="ptBk">Book for a parent (phone call)</button></div>`:''}</div>`;}
+  return(admin&&PT.f?ptmFormHtml():'')+list+det;}
+function ptmParentHtml(){const S=stuById(curWard());if(!S)return'<div class="card"><p class="muted">No student linked.</p></div>';const L=ptmScope().filter(P=>dayDiff(P.from)>=-30),ro=roleKind()==='student'&&false;
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Parent meetings: ${esc(S.name)}</h2>${wardSelHtml()}</div>
+    ${L.length?'':'<p class="muted">No parent meeting planned right now. You will see it here when the centre plans one.</p>'}</div>
+    ${L.map(P=>{const mine=ptmB().find(b=>b.ptm===P.id&&b.sid===S.id),past=dayDiff(P.from)<0,tk=ptmTaken(P),times=[...new Set(ptmSlots(P).map(x=>x.split('#')[0]))];
+      const free=t=>ptmSlots(P).filter(x=>x.startsWith(t+'#')).find(x=>!tk.has(x));
+      return`<div class="card"><h2 style="margin:0 0 4px">${esc(P.title||'PTM')}</h2><p class="muted">${fmtD(P.from)} · ${P.tFrom}–${P.tTo} · ${esc(cName(P.centre)||'')} · ${inDays(dayDiff(P.from))}</p>
+        ${mine?`<p class="bar ok" style="margin:8px 0">Booked: <b>${esc(slotT(mine.slot))}</b>${past?'':` <button class="btn ghost sm" data-ptx="${mine.id}">Cancel booking</button>`}</p>`:past?'<p class="note">This meeting is over.</p>':'<p class="note">Pick a time:</p>'}
+        ${!mine&&!past?`<div class="row" style="gap:6px">${times.map(t=>{const f=free(t);return`<button class="btn ${f?'ghost':''} sm" ${f?`data-ptbk="${P.id}|${f}"`:'disabled style="opacity:.4"'}>${t}</button>`;}).join('')}</div>`:''}
+        ${mine&&(mine.notes||(mine.acts||[]).length)?`<div style="margin-top:8px"><b>Meeting notes</b><p style="white-space:pre-wrap;margin:4px 0">${esc(mine.notes||'')}</p>${(mine.acts||[]).map(a=>`<p class="note">• ${esc(a.who)}: ${esc(a.t)} · by ${fmtD(a.due)}</p>`).join('')}</div>`:''}
+        <details style="margin-top:8px"><summary>Progress pack</summary>${progressPack(S.id)}</details></div>`;}).join('')}`;}
+function renderPtm(){const el=$('#ptmView');if(!el)return;const k=roleKind();el.innerHTML=(k==='admin'||k==='teacher'?ptmStaffHtml():ptmParentHtml())+(PT.msg?`<p class="note">${esc(PT.msg)}</p>`:'');PT.msg='';bindPtm();}
+function bindPtm(){const k=roleKind(),re=m=>{PT.msg=m||'';save();renderPtm();};if(k==='parent'||k==='student')bindWard(renderPtm);
+  if($('#ptNew'))$('#ptNew').onclick=()=>{PT.f={id:null,title:'Parent–teacher meeting',from:addDays(7),tFrom:'10:00',tTo:'13:00',slot:10,desks:2,centre:adminCentre()||'',batches:[],msg:''};renderPtm();};
+  document.querySelectorAll('[data-pte]').forEach(b=>b.onclick=()=>{const P=DATA.cal.find(c=>c.id===b.dataset.pte);PT.f={...P,batches:[...(P.batches||[])],msg:''};renderPtm();});
+  document.querySelectorAll('[data-ptd]').forEach(b=>b.onclick=()=>{const id=b.dataset.ptd,n=ptmB().filter(x=>x.ptm===id).length;if(!confirm(`Delete this parent meeting${n?` and its ${n} booking(s)`:''}?`))return;
+    DATA.cal=DATA.cal.filter(c=>c.id!==id);DATA.ptmb=ptmB().filter(x=>x.ptm!==id);re('Deleted.');});
+  document.querySelectorAll('[data-pto]').forEach(b=>b.onclick=()=>{PT.open=PT.open===b.dataset.pto?null:b.dataset.pto;renderPtm();});
+  document.querySelectorAll('[data-ptn]').forEach(t=>t.oninput=()=>PT.note[t.dataset.ptn]=t.value);
+  document.querySelectorAll('[data-pts]').forEach(b=>b.onclick=()=>{const id=b.dataset.pts,B=ptmB().find(x=>x.id===id),q=s=>document.querySelector(`[data-${s}="${id}"]`);
+    B.notes=(PT.note[id]!=null?PT.note[id]:B.notes||'').trim();B.met=true;B.metBy=roleName();B.metAt=nowStr();const t=q('pta').value.trim();
+    if(t){const a={t,who:q('ptw').value,due:q('ptdue').value||addDays(7),by:roleName()};(B.acts=B.acts||[]).push(a);
+      if(a.who==='Teacher'||a.who==='Centre'){const R=DATA.risk||(DATA.risk={}),r=R[B.sid]||(R[B.sid]={items:[]});r.items.push({id:'F'+Date.now().toString(36),act:'PTM action',note:t,due:a.due,by:roleName(),at:nowStr(),done:false});}}
+    delete PT.note[id];re('Notes saved'+(t?'; the action is tracked under Doubts & support.':'.'));});
+  if($('#ptBk'))$('#ptBk').onclick=()=>{const sid=$('#ptBkS').value,sl=$('#ptBkT').value;if(!sl)return;ptmB().push({id:PT.open+'|'+sid,ptm:PT.open,sid,slot:sl,by:roleName(),at:nowStr()});re('Booked.');};
+  document.querySelectorAll('[data-ptbk]').forEach(b=>b.onclick=()=>{const [pid,sl]=b.dataset.ptbk.split('|'),S=stuById(curWard());if(ptmB().some(x=>x.ptm===pid&&x.sid===S.id))return;
+    ptmB().push({id:pid+'|'+S.id,ptm:pid,sid:S.id,slot:sl,by:roleName(),at:nowStr()});if(PT.taken[pid])PT.taken[pid].add(sl);re('Booked for '+slotT(sl)+'.');});
+  document.querySelectorAll('[data-ptx]').forEach(b=>b.onclick=()=>{const B=ptmB().find(x=>x.id===b.dataset.ptx);DATA.ptmb=ptmB().filter(x=>x!==B);if(PT.taken[B.ptm])PT.taken[B.ptm].delete(B.slot);re('Booking cancelled.');});
+  if(PT.f&&$('#pfSave')){const f=PT.f;$('#pfCancel').onclick=()=>{PT.f=null;renderPtm();};
+    document.querySelectorAll('[data-pfb]').forEach(i=>i.onchange=()=>{f.batches=i.checked?[...f.batches,i.dataset.pfb]:f.batches.filter(x=>x!==i.dataset.pfb);});
+    if($('#pfC'))$('#pfC').onchange=()=>{f.centre=$('#pfC').value;f.batches=[];f.title=$('#pfT').value;renderPtm();};
+    $('#pfSave').onclick=()=>{Object.assign(f,{title:$('#pfT').value.trim(),from:$('#pfD').value,tFrom:$('#pfA').value,tTo:$('#pfB').value,slot:+$('#pfS').value,desks:+$('#pfK').value});const err=m=>{f.msg=m;renderPtm();};
+      if(!f.from)return err('Pick a date.');if(!f.tFrom||!f.tTo||mins(f.tTo)<=mins(f.tFrom))return err('The end time must be after the start time.');
+      if(!(f.slot>=5&&f.slot<=60))return err('Minutes each: 5 to 60.');if(!(f.desks>=1&&f.desks<=10))return err('Desks: 1 to 10.');
+      if(mins(f.tTo)-mins(f.tFrom)<f.slot)return err('The time window is shorter than one slot.');
+      const rec={type:'ptm',title:f.title||'Parent–teacher meeting',from:f.from,to:f.from,tFrom:f.tFrom,tTo:f.tTo,slot:f.slot,desks:f.desks,centre:adminCentre()||f.centre||'',batches:[...f.batches],pFrom:'',pTo:''};
+      DATA.cal=DATA.cal||[];if(f.id){const P=DATA.cal.find(c=>c.id===f.id);Object.assign(P,rec);const ok=new Set(ptmSlots(P)),lost=ptmB().filter(b=>b.ptm===P.id&&!ok.has(b.slot));if(lost.length&&!confirm(`${lost.length} booking(s) no longer fit the new times and will be removed. Go ahead?`))return;DATA.ptmb=ptmB().filter(b=>!lost.includes(b));}
+      else DATA.cal.push({id:'K'+Date.now().toString(36),...rec,by:roleName(),at:new Date().toISOString()});
+      const n=ptmStudents(rec).length,s=ptmSlots(rec).length;PT.f=null;re(`Saved: ${s} slots for ${n} students.${s<n?` Not enough slots for everyone: add desks or time.`:''} Parents can book now.`);};}}
+
+/* monthly study challenge */
+const MONTHLY_DEF={4:['Goal setting','Write 3 goals for this year and put them where you study.','Set your goals and fill your CPT planner.'],5:['Active recall','Close the book and say what you just read before you check.','Do one recall-based MCQ set every day.'],
+  6:['Smart study','Write down the questions you have during class; ask them before you leave.','Ask at least one question in every class.'],7:['Critical thinking','Ask "why?" twice about every new rule you learn.','Solve one Sudoku or crossword a day.'],
+  8:['Revision habits','Revise today\'s class the same evening: 15 minutes is enough.','15 minutes of revision every day.'],9:['Exam preparation','Time yourself on numericals; note where you slow down.','One timed set of numericals every day.'],
+  10:['Focus & flow','Phone in another room; 25 minutes of work, 5 minutes break.','Do your homework in Pomodoros and count them.'],11:['Time management','Plan tomorrow tonight: three things that matter most.','Track how you spend your time every day.'],
+  12:['Career clarity','Notice which subjects make time fly: that is a clue.','Write one strength a day and a job that uses it.'],1:['Board exam mindset','Every mistake in a mock is a mark you can still win.','One full-length mock a week with error analysis.'],
+  2:['Final sprint','Start with your weakest chapter while you are fresh.','Revise one weak chapter every day.'],3:['Reflect & grow','Compare this year\'s first and last tests: see how far you came.','Rate each subject and set next year\'s target.']};
+const monthKey=()=>addDays(0).slice(0,7);
+function monthCh(m){m=m||monthKey();const own=(DATA.monthly||{})[m],d=MONTHLY_DEF[+m.slice(5,7)]||['Study well','Small steps every day.','Study 30 minutes every day.'];return own||{theme:d[0],tip:d[1],ch:d[2],target:20};}
+function mcHtml(sid,L,ro){const C=monthCh(),m=monthKey(),mc=L.mc&&L.mc.m===m?L.mc:{m,days:[]},done=mc.days.includes(addDays(0)),n=mc.days.length,t=+C.target||20;
+  return`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📅 ${esc(new Date(m+'-15').toLocaleString('en-IN',{month:'long'}))} challenge: ${esc(C.theme)}</h2><span class="tag ${n>=t?'t-ok':'t-info'}">${n} / ${t} days</span></div>
+    <p class="lnote" style="margin:6px 0"><b>Tip:</b> ${esc(C.tip)}</p><p style="margin:4px 0 8px"><b>Challenge:</b> ${esc(C.ch)}</p><div class="progress"><i style="width:${Math.min(100,Math.round(100*n/t))}%"></i></div>
+    ${ro?'':`<button class="btn ${done?'ghost':''}" id="mcDo" style="margin-top:8px" ${done?'disabled':''}>${done?'✓ Done today':'I did it today'}</button>`}</div>`;}
+function bindMc(sid,L){if(!$('#mcDo'))return;$('#mcDo').onclick=()=>{const m=monthKey();if(!L.mc||L.mc.m!==m)L.mc={m,days:[]};if(!L.mc.days.includes(addDays(0)))L.mc.days.push(addDays(0));save();renderLearn();};}
+function mcStaffHtml(){const m=monthKey(),C=monthCh(m),bs=myBatchesForBank(),admin=canEdit(),t=+C.target||20;
+  const rows=bs.map(b=>{const st=activeStudents().filter(s=>s.batch===b.id),ds=st.map(s=>{const x=((DATA.learn||{})[s.id]||{}).mc;return x&&x.m===m?x.days.length:0;});
+    return`<tr><td>${esc(b.name)}</td><td>${ds.filter(x=>x>0).length} of ${st.length}</td><td>${ds.filter(x=>x>=t).length}</td><td>${st.length?(ds.reduce((a,x)=>a+x,0)/st.length).toFixed(1):'–'}</td></tr>`;}).join('');
+  return`<div class="card" id="mcCard"><h2>Monthly study challenge · ${esc(new Date(m+'-15').toLocaleString('en-IN',{month:'long',year:'numeric'}))}</h2>
+    ${admin?`<div class="row" style="margin-bottom:6px"><label style="flex:1">Theme <input type="text" id="mcT" value="${esc(C.theme)}" style="width:100%"></label><label>Target days <input type="number" id="mcN" value="${t}" min="1" max="31" style="width:64px"></label></div>
+      <label class="note">Tip <input type="text" id="mcTip" value="${esc(C.tip)}" style="width:100%"></label><label class="note">Challenge <input type="text" id="mcCh" value="${esc(C.ch)}" style="width:100%"></label>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="mcSave">Save for this month</button><span class="note" id="mcMsg"></span></div>`:`<p><b>${esc(C.theme)}</b> · ${esc(C.ch)}</p>`}
+    ${rows?`<table class="list" style="margin-top:10px"><tr><th>Batch</th><th>Taking part</th><th>Reached ${t} days</th><th>Average days</th></tr>${rows}</table>`:''}</div>`;}
+function bindMcStaff(){if(!$('#mcSave'))return;$('#mcSave').onclick=()=>{const th=$('#mcT').value.trim(),ch=$('#mcCh').value.trim(),n=+$('#mcN').value;if(!th||!ch||!(n>=1&&n<=31)){$('#mcMsg').textContent='Fill the theme and challenge; target 1–31 days.';return;}
+  DATA.monthly=DATA.monthly||{};DATA.monthly[monthKey()]={theme:th,tip:$('#mcTip').value.trim(),ch,target:n};save();renderLearn();};}
+
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
 const TAB_RENDER={learn:()=>renderLearn(),data:()=>{renderAdd();renderImport();},ttdev:()=>{renderData();renderRules();},people:()=>{renderPeople();renderLogins();},leave:()=>renderLeave(),topics:()=>renderTopics(),hw:()=>renderHW(),settings:()=>renderSettings(),
   home:()=>renderHome(),exams:()=>renderExams(),today:()=>renderToday(),cal:()=>renderCal(),att:()=>renderAtt(),notices:()=>renderNotices(),
-  support:()=>renderSupport(),attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
+  ptm:()=>renderPtm(),support:()=>renderSupport(),attn:()=>renderAttn(),req:()=>renderReq(),privacy:()=>renderPrivacy()};
 function showTab(t){CURTAB=t;setLook();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));markMore();closeSheet();
   document.querySelectorAll('main > section[id^="tab-"]').forEach(s=>s.hidden=s.id!=='tab-'+t);
   if(TAB_RENDER[t])TAB_RENDER[t]();window.scrollTo(0,0);}

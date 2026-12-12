@@ -62,3 +62,55 @@ create trigger doubts_guard before update on public.doubts for each row execute 
 create policy staff on public.risk_notes for all
   using      (student_id in (select public.my_admin_students()) or ((select public.my_role()) = 'teacher' and student_id in (select public.my_teacher_students())))
   with check (student_id in (select public.my_admin_students()) or ((select public.my_role()) = 'teacher' and student_id in (select public.my_teacher_students())));
+
+-- ======================= Parent meetings: slot bookings =======================
+-- the meeting itself is a calendar entry of type 'ptm' (admins write the calendar); a booking is one student's slot.
+-- No double booking: one slot per meeting (slot = time#desk) and one booking per student per meeting.
+create table if not exists public.ptm_bookings (id text primary key, ptm_id text not null, student_id text not null references public.students(id) on delete cascade,
+                                                slot text not null, data jsonb not null default '{}');
+create unique index if not exists ptm_bookings_slot_uq    on public.ptm_bookings(ptm_id, slot);
+create unique index if not exists ptm_bookings_student_uq on public.ptm_bookings(ptm_id, student_id);
+alter table public.ptm_bookings enable row level security;
+alter table public.ptm_bookings force row level security;
+revoke all on public.ptm_bookings from anon;
+grant select, insert, update, delete on public.ptm_bookings to authenticated;
+
+drop policy if exists see           on public.ptm_bookings;
+drop policy if exists family_books  on public.ptm_bookings;
+drop policy if exists family_moves  on public.ptm_bookings;
+drop policy if exists family_cancel on public.ptm_bookings;
+drop policy if exists staff         on public.ptm_bookings;
+
+create policy see on public.ptm_bookings for select using (student_id in (select public.my_students())
+  or student_id in (select public.my_admin_students()) or ((select public.my_role()) = 'teacher' and student_id in (select public.my_teacher_students())));
+create policy family_books on public.ptm_bookings for insert with check ((select public.my_role()) in ('student','parent') and student_id in (select public.my_students())
+  and exists (select 1 from public.calendar c where c.id = ptm_id and c.data->>'type' = 'ptm'));
+create policy family_moves on public.ptm_bookings for update using ((select public.my_role()) in ('student','parent') and student_id in (select public.my_students()))
+  with check ((select public.my_role()) in ('student','parent') and student_id in (select public.my_students()));
+create policy family_cancel on public.ptm_bookings for delete using ((select public.my_role()) in ('student','parent') and student_id in (select public.my_students()));
+create policy staff on public.ptm_bookings for all
+  using      (student_id in (select public.my_admin_students()) or ((select public.my_role()) = 'teacher' and student_id in (select public.my_teacher_students())))
+  with check (student_id in (select public.my_admin_students()) or ((select public.my_role()) = 'teacher' and student_id in (select public.my_teacher_students())));
+
+-- parents and students book a slot but cannot write the meeting notes or action items, or move a booking to another meeting or student
+create or replace function public.ptm_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.my_role() in ('student','parent') then
+    if tg_op = 'UPDATE' and (new.ptm_id <> old.ptm_id or new.student_id <> old.student_id) then
+      raise exception 'a booking keeps its meeting and student';
+    end if;
+    new.data := (new.data - array['notes','acts','met','metBy','metAt'])
+      || case when tg_op = 'UPDATE' then jsonb_strip_nulls(jsonb_build_object('notes', old.data->'notes', 'acts', old.data->'acts',
+           'met', old.data->'met', 'metBy', old.data->'metBy', 'metAt', old.data->'metAt')) else '{}'::jsonb end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists ptm_guard on public.ptm_bookings;
+create trigger ptm_guard before insert or update on public.ptm_bookings for each row execute function public.ptm_guard();
+
+-- which slots of a meeting are taken (no names), so a parent sees the free times
+create or replace function public.ptm_taken(p text) returns table(slot text)
+language sql stable security definer set search_path = public as $$
+  select b.slot from public.ptm_bookings b where b.ptm_id = p and (select public.my_role()) is not null $$;
+revoke all on function public.ptm_taken(text) from public, anon;
+grant execute on function public.ptm_taken(text) to authenticated;
