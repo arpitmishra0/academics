@@ -3604,7 +3604,9 @@ function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students
       if(kind==='students')v.cls=col.cls!=null?r[col.cls]:'';out[kind].push(v);where[kind].push(`${sn} row ${hi+2+i}`);});});
   /* names → IDs */
   const cByAny=new Map();DATA.centres.forEach(c=>{cByAny.set(EZ_KEY(c.id),c.id);cByAny.set(EZ_KEY(c.name),c.id);});
-  const cen=v=>wbList(v).map(x=>cByAny.get(EZ_KEY(x))||x.toUpperCase()).join(', ');
+  /* Super Admin: a centre written by name that the app does not have yet (e.g. "Makarpura") is made (shown before adding) */
+  const newC=[],mkC=x=>{let id=x.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'CEN';const b=id;let k=1;while(cByAny.has(EZ_KEY(id))||newC.some(c=>c.id===id))id=b+(++k);newC.push({id,name:x.trim()});cByAny.set(EZ_KEY(id),id);cByAny.set(EZ_KEY(x),id);return id;};
+  const cen=v=>wbList(v).map(x=>cByAny.get(EZ_KEY(x))||(ROLE==='sa'&&/[a-z]/.test(x)&&x.trim().length>3?mkC(x):x.toUpperCase())).join(', ');
   const tBy=new Map();DATA.teachers.forEach(t=>{tBy.set(EZ_KEY(t.id),t.id);tBy.set(EZ_KEY(t.name),t.id);});
   let tn=Math.max(100,...DATA.teachers.map(t=>/^T\d+$/.test(t.id)?+t.id.slice(1):0));
   out.teachers.forEach(v=>{let id=wbTxt(v[0]).toUpperCase();if(!id)id=tBy.get(EZ_KEY(v[1]))||('T'+(++tn));v[0]=id;tBy.set(EZ_KEY(id),id);tBy.set(EZ_KEY(v[1]),id);v[4]=cen(v[4]);});
@@ -3628,11 +3630,11 @@ function easyCanon(wb){const X=XLSX,out={teachers:[],batches:[],plan:[],students
     v[2]=wbTxt(v[2])?bid(v[2]):'';if(!wbTxt(v[0])){const s=byNB.get(EZ_KEY(v[1])+'|'+v[2]);if(s&&s.roll)v[0]=s.roll;}});
   const nwb=X.utils.book_new();
   Object.entries(out).forEach(([k,rows])=>{if(!rows.length)return;X.utils.book_append_sheet(nwb,X.utils.aoa_to_sheet([['(easy format)'],WB_HEAD[k],...rows]),WB_SHEETS[k]);});
-  return{wb:nwb,where,notes};}
+  return{wb:nwb,where,notes,newC};}
 /* problems point at the person's own sheet and row */
-function easyRead(wb){const c=easyCanon(wb),res=readAddWorkbook(c.wb),fix=m=>m.replace(/^(Teachers|Batches|Weekly plan|Students) row (\d+):/,(a,sh,n)=>{const k={Teachers:'teachers',Batches:'batches','Weekly plan':'plan',Students:'students'}[sh],w=c.where[k][+n-3];return w?w+':':a;});
+function easyRead(wb){const c=easyCanon(wb),n0=DATA.centres.length;DATA.centres.push(...c.newC.map(x=>({...x,city:'',rooms:0,roomList:[]})));let res;try{res=readAddWorkbook(c.wb);}finally{DATA.centres.splice(n0);}res.out.centres=c.newC;const fix=m=>m.replace(/^(Teachers|Batches|Weekly plan|Students) row (\d+):/,(a,sh,n)=>{const k={Teachers:'teachers',Batches:'batches','Weekly plan':'plan',Students:'students'}[sh],w=c.where[k][+n-3];return w?w+':':a;});
   res.err=res.err.map(fix);res.warn=[...c.notes,...res.warn.map(fix)];return res;}
-function applyAdd(o){const n={t:0,tu:0,b:0,bu:0,s:0,su:0};
+function applyAdd(o){const n={t:0,tu:0,b:0,bu:0,s:0,su:0};(o.centres||[]).forEach(c=>{if(!DATA.centres.some(x=>x.id===c.id))DATA.centres.push({id:c.id,name:c.name,city:'',rooms:0,roomList:[]});});
   o.teachers.forEach(t=>{const {_old,...rec}=t,x=DATA.teachers.find(y=>y.id===t.id);if(x){Object.assign(x,rec);n.tu++;}else{DATA.teachers.push({...rec,off:[],offWhy:{}});n.t++;}});
   o.batches.forEach(b=>{const {_old,...rec}=b,x=DATA.batches.find(y=>y.id===b.id);if(x){Object.assign(x,rec);n.bu++;}else{DATA.batches.push(rec);n.b++;}});
   o.plan.forEach(([bid,s,c,t])=>{const b=DATA.batches.find(y=>y.id===bid),i=b.needs.findIndex(x=>x[0]===s);if(i>=0)b.needs[i]=[s,c,t];else b.needs.push([s,c,t]);});
@@ -3665,7 +3667,7 @@ async function addTemplate(){const X=await loadXlsx(),wb=X.utils.book_new(),mine
   X.writeFile(wb,'upload_template.xlsx');}
 function renderAdd(){const el=$('#addCard');if(!el)return;if(!canEdit()){el.hidden=true;return;}el.hidden=false;
   let box='';if(ADD){const {out:o,err,warn}=ADD,k=(a,l)=>`<div><b>${a}</b><span>${l}</span></div>`,nw=a=>a.filter(x=>!x._old&&!x.old).length;
-    box=`<div style="margin-top:10px"><b>${esc(ADD.name)}</b><div class="kpi">${k(nw(o.teachers),'new teachers')}${k(o.teachers.length-nw(o.teachers),'teachers updated')}${k(nw(o.batches),'new batches')}${k(o.batches.length-nw(o.batches),'batches updated')}${k(o.plan.length,'weekly plan rows')}${k(nw(o.students),'new students')}${k(o.students.length-nw(o.students),'students updated')}</div>
+    box=`<div style="margin-top:10px"><b>${esc(ADD.name)}</b><div class="kpi">${(o.centres||[]).length?k(o.centres.length,'new centres: '+o.centres.map(c=>c.name+' ('+c.id+')').join(', ')):''}${k(nw(o.teachers),'new teachers')}${k(o.teachers.length-nw(o.teachers),'teachers updated')}${k(nw(o.batches),'new batches')}${k(o.batches.length-nw(o.batches),'batches updated')}${k(o.plan.length,'weekly plan rows')}${k(nw(o.students),'new students')}${k(o.students.length-nw(o.students),'students updated')}</div>
       ${err.length?`<div class="bar bad" style="margin-top:8px"><b>${err.length} problem(s) to fix in the sheet first:</b><ul>${err.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${err.length>60?`<li>… and ${err.length-60} more</li>`:''}</ul></div>`:''}
       ${warn.length?`<div class="bar warn" style="margin-top:8px"><b>${warn.length} warning(s):</b><ul>${warn.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${warn.length>40?`<li>… and ${warn.length-40} more</li>`:''}</ul></div>`:''}
       <div class="row" style="margin-top:8px">${err.length?'':'<button class="btn" id="addGo">Add to the app</button>'}<button class="btn ghost" id="addNo">${err.length?'Close':'Cancel'}</button></div></div>`;}
