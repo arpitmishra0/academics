@@ -551,6 +551,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
     <div class="card"><h2>How each teacher travels</h2><p class="muted">Public transport adds the extra minutes above to every trip between centres.</p><div id="transportList"></div></div>
     <div class="card"><h2>Subject colours</h2><p class="muted">Used on every board, card and phone screen. Each subject needs its own colour, dark enough for white text.</p><div id="colourList"></div></div>
   </div>
+  <div class="card" id="ycalCard" hidden style="margin-top:16px"></div>
   <div class="card" id="coordCard" hidden style="margin-top:16px"></div>
   <div class="card" id="auditCard" hidden style="margin-top:16px"></div>
 </section>
@@ -2093,7 +2094,8 @@ const CPT_DEF=[
   {id:'P5',name:'CPT 9–10 objective (Regular)',cls:'9-10',board:'',level:'Regular',kind:'Objective',mins:180,parts:P_OBJ},
   {id:'P6',name:'CPT 9–10 objective (Advance)',cls:'9-10',board:'',level:'Advance',kind:'Objective',mins:180,parts:P_OBJ},
   {id:'P7',name:'CPT 9–10 subjective (Maths + Science)',cls:'9-10',board:'',level:'',kind:'Subjective',mins:180,parts:[['Maths',45,''],['Physics',15,''],['Chemistry',15,''],['Biology',15,'']]},
-  {id:'P8',name:'CPT 9–10 subjective (English + SS)',cls:'9-10',board:'',level:'',kind:'Subjective',mins:150,parts:[['English',40,''],['Social Science',40,'']]}];
+  {id:'P8',name:'CPT 9–10 subjective (English + SS)',cls:'9-10',board:'',level:'',kind:'Subjective',mins:150,parts:[['English',40,''],['Social Science',40,'']]},
+  {id:'P9',name:'CPT 6–8 objective (Maths + Science)',cls:'6-8',board:'',level:'',kind:'Objective',mins:60,parts:[['Maths',30,'30 MCQ'],['Physics',10,'10 MCQ'],['Chemistry',10,'10 MCQ'],['Biology',10,'10 MCQ']]}];
 const cpts=()=>DATA.cpt&&DATA.cpt.length?DATA.cpt:CPT_DEF;
 /* '6-8' covers 6, 7 and 8; '8' only 8; empty = any class */
 const clsIn=(spec,c)=>{spec=String(spec||'').trim();if(!spec)return true;const n=+c;if(!isFinite(n))return String(c)===spec;
@@ -4768,7 +4770,7 @@ function auditHtml(){if(ROLE!=='sa')return'';if(!LIVE)return`<h2>Change history<
       <div class="tw" style="max-height:420px;overflow:auto"><table class="list"><tr><th>When</th><th>Who</th><th>What</th><th>Change</th></tr>${sh.map(r=>`<tr><td style="white-space:nowrap">${esc(new Date(r.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(r.login||'system')}</td><td>${esc(r.tbl)} · ${esc(r.action.toLowerCase())}<br><span class="note">${esc(r.row_key||'')}</span></td><td class="note">${esc(diff(r))}</td></tr>`).join('')}</table></div>`:''}`;}
 function bindAudit(){if(!$('#auLoad'))return;$('#auLoad').onclick=async()=>{AUD.busy=true;AUD.err='';renderPlanSettings();const {data,error}=await SB.from('audit_log').select('*').order('id',{ascending:false}).limit(300);AUD.busy=false;if(error)AUD.err=error.message;else AUD.rows=data;renderPlanSettings();};
   if($('#auT'))$('#auT').onchange=()=>{AUD.tbl=$('#auT').value;renderPlanSettings();};if($('#auW'))$('#auW').onchange=()=>{AUD.who=$('#auW').value;renderPlanSettings();};}
-function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();}
+function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();ycRender();}
 
 /* development only: test admission enquiries and Olympiad series (ids TST-Q…, TST-O…), added and removed with one button; real data is not touched */
 function testEOHas(){return(DATA.enq||[]).some(e=>String(e.id).startsWith('TST-Q'))||(DATA.olymp||[]).some(o=>String(o.id).startsWith('TST-O'));}
@@ -4795,6 +4797,109 @@ function testEOMake(){const cen=adminCentre()||(DATA.centres.find(c=>!c.test)||D
   save();return{q:plan.length,o1:Object.keys(E).filter(k=>k.startsWith('TST-O1')).length,o2:Object.keys(E).filter(k=>k.startsWith('TST-O2')).length};}
 function testEORemove(){DATA.enq=(DATA.enq||[]).filter(e=>!String(e.id).startsWith('TST-Q'));DATA.olymp=(DATA.olymp||[]).filter(o=>!String(o.id).startsWith('TST-O'));
   Object.keys(DATA.olent||{}).filter(k=>k.startsWith('TST-O')).forEach(k=>delete DATA.olent[k]);save();}
+
+/* year calendar import (Super Admin): the institute's calendar workbook (Holidays & Key Dates, CPT sheets per board,
+   Calendar month grids, Monthly Study Guide, Academic Activity) → calendar days, parent meetings, CPT tests and the monthly challenge.
+   Nothing changes until "Add to app"; items already in the app are skipped, so the same file can be loaded again. */
+let YC=null;
+const YC_MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const ycTitle=s=>{s=String(s||'').trim();return s&&s===s.toUpperCase()?s.charAt(0)+s.slice(1).toLowerCase():s;};
+function ycDays(v,y0){if(typeof v==='number'){const d=cellIso(v);return d?[d]:[];}const s=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return[s.slice(0,10)];
+  return[...s.matchAll(/(\d{1,2})(?:st|nd|rd|th)?\s*([a-z]{3,9})\.?(?:\s*,?\s*(\d{4}))?/gi)].map(m=>{const mo=YC_MON.indexOf(m[2].slice(0,3).toLowerCase());if(mo<0||+m[1]<1||+m[1]>31)return'';
+    const y=m[3]?+m[3]:(mo<3?y0+1:y0);return`${y}-${String(mo+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`;}).filter(Boolean);}
+const ycAoa=(wb,n)=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
+const ycHasLang=t=>t.parts.some(p=>/english|social/i.test(p[0]));
+const YC_P9={id:'P9',name:'CPT 6–8 objective (Maths + Science)',cls:'6-8',board:'',level:'',kind:'Objective',mins:60,parts:[['Maths',30,'30 MCQ'],['Physics',10,'10 MCQ'],['Chemistry',10,'10 MCQ'],['Biology',10,'10 MCQ']]};
+const ycTpls=()=>{const L=cpts();return L.some(t=>t.kind==='Objective'&&t.cls==='6-8')?L:[...L,YC_P9];};
+function readYearCal(wb,opt){const err=[],skip=[],cal=[],exams=[],monthly={},nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),today=addDays(0);
+  let y0=0;wb.SheetNames.some(n=>ycAoa(wb,n).slice(0,4).some(r=>r.some(c=>{const m=String(c).match(/(20\d\d)\s*[-–]\s*\d{2}(?![-\d])/);if(m)y0=+m[1];return!!m;})));if(!y0)y0=+String(DATA.batches.map(b=>b.year).find(Boolean)||'2026').slice(0,4);
+  const year=`${y0}-${String(y0+1).slice(2)}`,bAll=DATA.batches.filter(b=>(b.year||'2026-27')===year),
+    bOf=(bo,cl)=>bAll.filter(b=>(!bo||b.board===bo)&&(!cl||clsIn(cl,b.cls))),addCal=(type,from,to,title,batches,src)=>{
+      if(cal.some(c=>c.type===type&&c.from<=from&&(c.to||c.from)>=to&&(!c.batches.length||batches.every(b=>c.batches.includes(b)))))return;cal.push({type,from,to,title,batches,src});};
+  /* holiday list, parent meetings, KHOJ and other key dates */
+  wb.SheetNames.filter(n=>/holiday|key ?date/i.test(n)).forEach(n=>{let sec='';ycAoa(wb,n).forEach((r,i)=>{const a=String(r[0]).trim();
+    if(a&&!/^\d+$/.test(a)&&a!=='#'&&!String(r[1]).trim()){sec=a;return;}if(!/^\d+$/.test(a))return;
+    const ds=ycDays(r[1],y0),desc=String(r[3]||r[2]||'').trim();if(!ds.length){err.push(`${n} row ${i+1}: date "${r[1]}" not understood`);return;}
+    const from=ds[0],to=ds[ds.length-1];if(to<from){err.push(`${n} row ${i+1}: end before start`);return;}
+    if(/parent|ptm/i.test(sec))addCal('ptm',from,from,desc.replace(/\s*:.*$/,'')||'Parent–teacher meeting',[],'Key dates');
+    else if(/holiday/i.test(sec))addCal('holiday',from,to,desc||'Holiday',[],'Key dates');
+    else addCal(/test|exam|khoj/i.test(sec+desc)?'test':'event',from,to,desc||ycTitle(sec),[],'Key dates');});});
+  /* month grids: coloured days for holidays, no-class days and board exams that the list does not have */
+  wb.SheetNames.filter(n=>/^calendar/i.test(n)).forEach(n=>{const ws=wb.Sheets[n];if(!ws['!ref'])return;const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})],
+      rgb=c=>c&&c.s&&c.s.patternType==='solid'&&c.s.fgColor&&c.s.fgColor.rgb?String(c.s.fgColor.rgb).slice(-6).toUpperCase():'',kind={};
+    for(let r=0;r<=Math.min(R.e.r,12);r++)for(let c=0;c<=R.e.c;c++){const x=cell(r,c),t=String(x&&x.v||'').toLowerCase(),k=rgb(x);if(!k)continue;
+      if(/^holiday$|no class|vacation|break/.test(t))kind[k]='holiday';else if(/board exam/.test(t))kind[k]='board';}
+    let mo=-1,yr=0;for(let r=0;r<=R.e.r;r++){const h=String((cell(r,0)||{}).v||'').trim().match(/^([A-Za-z]+)\s+(20\d\d)$/);
+      if(h&&YC_MON.indexOf(h[1].slice(0,3).toLowerCase())>=0){mo=YC_MON.indexOf(h[1].slice(0,3).toLowerCase());yr=+h[2];continue;}if(mo<0)continue;
+      for(let c=0;c<=R.e.c;c++){const d=cell(r,c),e=cell(r+1,c);const dn=d&&/^\s*\d{1,2}\s*$/.test(String(d.v))?+d.v:0;if(dn<1||dn>31||!e||e.v==null||String(e.v).trim()==='')continue;
+        const k=kind[rgb(e)];if(!k)continue;const iso=`${yr}-${String(mo+1).padStart(2,'0')}-${String(dn).padStart(2,'0')}`,lines=String(e.v).split(/\n/).map(s=>s.trim()).filter(Boolean),
+          t=lines.filter(l=>!/^no classes$|^\(.*\)$/i.test(l)).join(' ').replace(/\s*–\s*holiday$/i,'').replace(/\s+/g,' ').trim();
+        if(k==='holiday')addCal('holiday',iso,iso,ycTitle(lines.filter(l=>!/^no classes$|^\(.*\)$/i.test(l))[0]||'').replace(/\s*–\s*holiday$/i,'')||'Holiday',[],'Month grid');
+        else{const bo=(t.match(/\b(CBSE|GSEB)\b/i)||[])[1],cl=(t.match(/class\s*(\d+)/i)||[])[1],bs=bOf(bo&&bo.toUpperCase(),cl);if((bo||cl)&&!bs.length){skip.push(`${fmtD(iso)} ${t}: no matching batch`);continue;}addCal('test',iso,iso,t,bs.map(b=>b.id),'Month grid');}}}});
+  /* CPT sheets: one per board, a section per class group */
+  wb.SheetNames.filter(n=>/cpt/i.test(n)).forEach(n=>{const bo=/gseb/i.test(n)?'GSEB':/cbse/i.test(n)?'CBSE':'',aoa=ycAoa(wb,n);let grp='',col=null;
+    aoa.forEach((r,i)=>{const a=String(r[0]).trim(),g=a.match(/class\s*([\d,&\s]+)/i);
+      if(g&&!String(r[1]).trim()){const ns=(g[1].match(/\d+/g)||[]).map(Number);grp=ns.length?Math.min(...ns)+'-'+Math.max(...ns):'';col=null;return;}
+      if(r.some(c=>nk(c)==='cptno')){col={};r.forEach((c,j)=>{const k=nk(c);if(k==='cptno')col.no=j;else if(k==='date')col.date=j;else if(k==='testtype')col.tt=j;else if(k==='subjects')col.sub=j;});return;}
+      if(!col||!grp)return;const no=String(r[col.no]||'').trim();if(!/cpt/i.test(no))return;const date=ycDays(r[col.date],y0)[0],where=`${n} row ${i+1}`;
+      if(!date){err.push(`${where}: date "${r[col.date]}" not understood`);return;}if(date<today&&!opt.past){skip.push(`${no} ${bo} ${grp} (${fmtD(date)}, already held)`);return;}
+      const tt=String(r[col.tt]||'').toLowerCase(),sub=String(r[col.sub]||'').toLowerCase(),lang=/english|\bss\b|social/.test(sub),both=/subjective/.test(tt)&&/objective/.test(tt);
+      const needs=both?[{kind:'Subjective',suf:' (Subjective)'},{kind:'Objective',suf:' (Objective)'}]:[{kind:/objective/.test(tt)?'Objective':'Subjective',suf:''}];
+      const bs=bOf(bo,grp);if(!bs.length){skip.push(`${no} ${bo} class ${grp}: no batch for ${year}`);return;}
+      let start=opt.from||'09:00';needs.forEach(nd=>{const by={};let miss=[];
+        bs.forEach(b=>{const c=ycTpls().filter(t=>t.kind===nd.kind&&tplFits(t,b)&&ycHasLang(t)===lang&&(lang||t.parts.some(p=>p[0]==='Maths'))),t=c.find(t=>t.cls===grp)||c[0];
+          if(!t)miss.push(b.name);else(by[t.id]=by[t.id]||{t,b:[]}).b.push(b.id);});
+        if(miss.length)err.push(`${where}: no ${nd.kind.toLowerCase()} paper template for ${miss.join(', ')} (add one under Tests & marks)`);let end=start;
+        Object.values(by).forEach(({t,b})=>{let parts=t.parts.map(p=>[...p]);if(nd.kind==='Objective'&&!/\bmat\b/.test(sub))parts=parts.filter(p=>p[0]!=='MAT');
+          const to=hm(Math.min(mins(start)+ +t.mins,23*60+59));if(mins(to)>mins(end))end=to;
+          exams.push({name:no.toUpperCase().replace(/\s+/g,'')+nd.suf,type:'CPT',mode:nd.kind==='Objective'?'OMR':'Written',date,from:start,to,batches:b,subjects:parts.map(p=>[p[0],+p[1]]),syl:'',
+            tpl:t.id,kind:t.kind,detail:Object.fromEntries(parts.filter(p=>p[2]).map(p=>[p[0],p[2]])),resultBy:nextWed(date),src:'Year calendar',_b:bo,_g:grp});});
+        start=hm(Math.min(mins(end)+15,23*60));});});});
+  /* monthly study guide */
+  wb.SheetNames.filter(n=>/study guide/i.test(n)).forEach(n=>{let col=null;ycAoa(wb,n).forEach(r=>{if(r.some(c=>nk(c)==='studytheme')){col={};r.forEach((c,j)=>{const k=nk(c);
+      if(k==='month')col.m=j;else if(k==='studytheme')col.th=j;else if(/tip/.test(k))col.tip=j;else if(/challenge/.test(k))col.ch=j;});return;}if(!col)return;
+    const d=ycDays('1 '+String(r[col.m]).trim(),y0)[0],th=String(r[col.th]||'').trim();if(!d||!th)return;monthly[d.slice(0,7)]={theme:ycTitle(th),tip:String(r[col.tip]||'').trim(),ch:String(r[col.ch]||'').trim()};});});
+  /* academic activities: only rows with a day ("25th Oct - Picnic - Science City - 9,10") become calendar events */
+  wb.SheetNames.filter(n=>/activit/i.test(n)).forEach(n=>ycAoa(wb,n).forEach(r=>{const m=String(r[0]).trim(),t=String(r[1]||'').replace(/\s+/g,' ').trim();if(!/20\d\d/.test(m)||!t)return;
+    const dm=t.match(/^(\d{1,2}(?:st|nd|rd|th)?\s*[a-z]{3,9})\s*[-–]\s*(.+)$/i),ds=dm?ycDays(dm[1]+' '+(m.match(/20\d\d/)||[''])[0],y0):[];
+    if(!ds.length){skip.push(`${m}: ${ycTitle(t)} (no day given: add it in the calendar)`);return;}
+    const cm=dm[2].match(/[-–]\s*([\d,\s]+)$/),cls=cm?cm[1].split(/\s*,\s*/).filter(Boolean):[],title=dm[2].replace(/[-–]\s*[\d,\s]+$/,'').replace(/\s*[-–]\s*$/,'').trim();
+    const eb=bAll.filter(b=>cls.includes(String(b.cls))).map(b=>b.id);if(cls.length&&!eb.length){skip.push(`${m}: ${title} (no class ${cls.join(', ')} batch)`);return;}addCal('event',ds[0],ds[0],title,eb,'Academic activity');}));
+  const exC=DATA.cal||[],exE=DATA.exams||[];
+  cal.forEach(c=>c.have=exC.some(x=>x.type===c.type&&x.from===c.from&&(x.to||x.from)===c.to&&String(x.title||'').toLowerCase()===c.title.toLowerCase()));
+  exams.forEach(e=>e.have=exE.some(x=>x.name.toLowerCase()===e.name.toLowerCase()&&x.date===e.date&&x.batches.some(b=>e.batches.includes(b))));
+  if(!cal.length&&!exams.length&&!Object.keys(monthly).length)err.push('Nothing found. Sheets expected: Holidays & Key Dates, CPT …, Calendar …, Monthly Study Guide.');
+  return{year,cal,exams,monthly,err,skip:[...new Set(skip)]};}
+function ycHtml(){if(ROLE!=='sa')return'';const R=YC&&YC.res,o=(YC&&YC.opt)||{from:'09:00',past:false},bn=id=>(DATA.batches.find(b=>b.id===id)||{}).name||id,
+    bl=a=>a.length?a.length>3?`${a.length} batches`:a.map(bn).join(', '):'All batches',row=(on,txt,have)=>`<li${have?' class="muted"':''}>${txt}${have?' · already in the app':''}</li>`,
+    sec=(id,label,list)=>`<details style="margin-top:8px"><summary><label><input type="checkbox" id="${id}" ${YC.on[id]===false?'':'checked'}> <b>${label}</b></label> <span class="note">${list.filter(x=>!x.have).length} new${list.some(x=>x.have)?`, ${list.filter(x=>x.have).length} already there`:''}</span></summary><ul style="margin:6px 0 0 18px">${list.map(x=>x.html).join('')}</ul></details>`;
+  let h=`<h2>Import the year calendar</h2><p class="lnote">Upload the institute calendar workbook (Holidays &amp; Key Dates, CPT sheets for CBSE and GSEB, Calendar month grids, Monthly Study Guide, Academic Activity). You see everything before it is added; items already in the app are skipped.</p>
+    <div class="row"><label>CPT start time <input type="time" id="ycFrom" value="${esc(o.from)}"></label><label><input type="checkbox" id="ycPast" ${o.past?'checked':''}> Also add tests already held</label><label class="btn">Choose calendar file<input type="file" id="ycFile" accept=".xlsx,.xls" hidden></label></div>`;
+  if(YC&&YC.msg)h+=`<p class="note" style="margin-top:8px">${esc(YC.msg)}</p>`;
+  if(R){const C=t=>R.cal.filter(c=>c.type===t).map(c=>({have:c.have,html:row(1,`${fmtD(c.from)}${c.to!==c.from?' – '+fmtD(c.to):''}: ${esc(c.title)} <span class="note">${esc(bl(c.batches))}</span>`,c.have)})),
+      E=R.exams.map(e=>({have:e.have,html:row(1,`${fmtD(e.date)} ${e.from}–${e.to}: <b>${esc(e.name)}</b> ${esc(e._b)} ${esc(e._g)} · ${e.subjects.map(s=>esc(s[0])+' '+s[1]).join(', ')} <span class="note">${esc(bl(e.batches))}</span>`,e.have)})),
+      M=Object.entries(R.monthly).sort().map(([k,v])=>({have:false,html:row(1,`${esc(k)}: <b>${esc(v.theme)}</b>: ${esc(v.ch)}`)}));
+    h+=`<p style="margin-top:10px"><b>Year ${esc(R.year)}</b></p>${sec('ycHol','Holidays and no-class days',C('holiday'))}${sec('ycPtm','Parent meetings (10:00–13:00, 10-minute slots, 2 desks: change them in Parent meetings)',C('ptm'))}
+      ${sec('ycTest','KHOJ and board exam days',C('test'))}${sec('ycEv','Events',C('event'))}${sec('ycCpt','CPT tests',E)}${sec('ycMon','Monthly study challenge',M)}
+      ${R.skip.length?`<details style="margin-top:8px"><summary class="note">${R.skip.length} not added</summary><ul class="note" style="margin:6px 0 0 18px">${R.skip.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`:''}
+      ${R.err.length?`<div class="note" style="margin-top:8px;color:var(--bad,#b42318)"><b>${R.err.length} problem(s)</b><ul style="margin:4px 0 0 18px">${R.err.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
+      <div class="row" style="margin-top:10px"><button class="btn" id="ycAdd">Add to app</button><button class="btn ghost" id="ycCancel">Cancel</button></div>`;}
+  return h;}
+function ycRender(){const a=$('#ycalCard');if(!a)return;a.hidden=ROLE!=='sa';if(a.hidden)return;a.innerHTML=ycHtml();bindYc();}
+function bindYc(){if(!$('#ycFile'))return;YC=YC||{on:{}};YC.on=YC.on||{};const opt=()=>({from:$('#ycFrom').value||'09:00',past:$('#ycPast').checked});
+  const load=async()=>{if(!YC.wb)return;try{YC.res=readYearCal(YC.wb,YC.opt);YC.msg='';}catch(e){YC.res=null;YC.msg=e.message;}ycRender();};
+  $('#ycFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const X=await loadXlsx();YC.wb=X.read(await f.arrayBuffer(),{type:'array',cellStyles:true});YC.opt=opt();YC.on={};await load();}catch(e){YC.msg=e.message;ycRender();}};
+  $('#ycFrom').onchange=$('#ycPast').onchange=()=>{YC.opt=opt();load();};
+  ['ycHol','ycPtm','ycTest','ycEv','ycCpt','ycMon'].forEach(id=>{if($('#'+id))$('#'+id).onchange=e=>{YC.on[id]=e.target.checked;};});
+  if($('#ycCancel'))$('#ycCancel').onclick=()=>{YC={on:{}};ycRender();};
+  if($('#ycAdd'))$('#ycAdd').onclick=()=>{const R=YC.res,on=id=>YC.on[id]!==false,T={holiday:'ycHol',ptm:'ycPtm',test:'ycTest',event:'ycEv'},now=new Date().toISOString();let nc=0,ne=0,nm=0,k=0;
+    DATA.cal=DATA.cal||[];R.cal.filter(c=>!c.have&&on(T[c.type])).forEach(c=>{DATA.cal.push({id:'K'+Date.now().toString(36)+(k++).toString(36),type:c.type,from:c.from,to:c.to,centre:'',batches:[...c.batches],pFrom:'',pTo:'',title:c.title,
+      ...(c.type==='ptm'?{tFrom:'10:00',tTo:'13:00',slot:10,desks:2}:{}),by:roleName(),at:now});nc++;});
+    if(on('ycCpt')){DATA.exams=DATA.exams||[];R.exams.filter(e=>!e.have).forEach(e=>{const {have,_b,_g,...rec}=e;
+      if(rec.tpl===YC_P9.id&&!cpts().some(t=>t.id===YC_P9.id)){DATA.cpt=DATA.cpt&&DATA.cpt.length?DATA.cpt:CPT_DEF.map(t=>({...t,parts:t.parts.map(p=>[...p])}));if(!DATA.cpt.some(t=>t.id===YC_P9.id))DATA.cpt.push({...YC_P9,parts:YC_P9.parts.map(p=>[...p])});}
+      DATA.exams.push({id:'E'+(Math.max(0,...DATA.exams.map(x=>+String(x.id).slice(1)||0))+1),...rec,published:false});ne++;});}
+    if(on('ycMon')){DATA.monthly=DATA.monthly||{};Object.entries(R.monthly).forEach(([m,v])=>{DATA.monthly[m]={...v,target:(DATA.monthly[m]||{}).target||20};nm++;});}
+    save();YC={on:{},msg:`Added ${nc} calendar day(s), ${ne} CPT test(s) and ${nm} month(s) of the study challenge.`};ycRender();};}
 
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
