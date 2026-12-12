@@ -168,6 +168,7 @@ _Last updated: 12 Dec 2026_
 
 | Date | Change |
 |---|---|
+| 12 Dec 2026 | Supabase address and key taken out of the code: placeholders in index.html, filled in at deploy by tools/inject-config.sh from the SUPABASE_URL and SUPABASE_KEY secrets (GitHub Actions secrets for Pages, Vercel environment variables via vercel.json); a deploy without them stops instead of going out |
 | 12 Dec 2026 | Centres renamed to the branch names: Manjalpur (MAN) → Makarpura, Vasna (VAS) → Akshar Pavilion; the live database is updated the next time the Super Admin signs in. The clean-up tool no longer removes the four real centres |
 | 12 Dec 2026 | Settings > Remove demo and test data (Super Admin): removes the built-in sample records (matched by id and name) and all test data with their marks, attendance, calendar days and notices; sample centres only when empty; real data stays. Shows the list first |
 | 12 Dec 2026 | Data > Import a result workbook (Super Admin): reads the CPT result file (sheets 6, 7, 8-CBSE, 8-ADV, 9-GSEB …): branches → centres (pick or create), batches (level and board from the sheets), students by roll number, and every CPT with marks as a published test with its marks; marks above the maximum are listed and left out; no-mark students of a batch that took the test are absent. Preview first; loading the file again changes nothing |

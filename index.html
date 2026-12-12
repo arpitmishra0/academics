@@ -576,8 +576,11 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
    Empty = demo mode: dummy data kept only on this device.
    Filled = live mode: sign-in and data on the institute's server. Put ONLY the project URL and the publishable
    (anon) key here, never the secret key. loginDomain must match LOGIN_EMAIL_DOMAIN in backend/admin/.env. */
+/* the server address and key are not kept in the code: the deploy fills them in from secrets (tools/inject-config.sh,
+   GitHub: Settings › Secrets › Actions; Vercel: Settings › Environment Variables; both SUPABASE_URL and SUPABASE_KEY).
+   Opened without them (e.g. the file on a PC) the app runs on demo data in the browser. */
 const CONFIG={supabaseUrl:'__SUPABASE_URL__',supabaseKey:'__SUPABASE_KEY__',loginDomain:'students.example.com'};
-const LIVE=!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey);
+const LIVE=!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey&&!/^__/.test(CONFIG.supabaseUrl)&&!/^__/.test(CONFIG.supabaseKey));
 /* ======================= demo data (dummy names) ======================= */
 const DEMO={
   days:['Mon','Tue','Wed','Thu','Fri','Sat'],
