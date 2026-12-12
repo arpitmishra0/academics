@@ -1,6 +1,6 @@
 # IIT ASHRAM brief: build progress
 
-How the app compares with the plan in *IIT ASHRAM – Institute Working Structure & Application Requirements, v1.0 (12 Dec 2026)*.
+How the app compares with the plan in [PLAN.md](PLAN.md) (*IIT ASHRAM – Institute Working Structure & Application Requirements, v1.0, 12 Dec 2026*).
 This file is updated with every change made against the brief.
 
 **Key:** ✅ done · 🟡 partly done · ⬜ not started · ❓ needs an institute decision (brief section 13) · 🔜 being built now
