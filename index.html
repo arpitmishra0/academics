@@ -491,7 +491,7 @@ body[data-look="focus"] .fun,body[data-look="focus"] .sci{display:none}
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Students</h2>
-      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button><button class="btn ghost" id="stTest" title="Development only: add or remove 5,000 dummy students">Test data</button><button class="btn ghost" id="stTest610" title="Development only: 20 test students in each of classes 6 to 10">Classes 6–10 test students</button></div></div>
+      <div class="row"><select id="stBatch"></select><input type="text" id="stSearch" placeholder="Search name, roll or mobile"><button class="btn" id="stNew">+ Add student</button><button class="btn ghost" id="stBulk">Paste a list</button><button class="btn ghost" id="stTest" title="Development only: add or remove 5,000 dummy students">Test data</button><button class="btn ghost" id="stTest610" title="Development only: 20 test students in each of classes 6 to 10">Classes 6–10 test students</button><button class="btn ghost" id="stTestEO" title="Development only: test admission enquiries and Olympiad series">Test enquiries &amp; Olympiad</button></div></div>
     <div id="studentForm"></div>
     <div class="tw" id="studentList"></div>
   </div>
@@ -1699,7 +1699,7 @@ function peopleChanged(msg){SOL=null;LOCKS.clear();save();renderRoles();renderDa
 
 function renderPeople(){
   const ed=canEdit();renderUsers();
-  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test===true)?'Remove test data':'Test data';$('#stTest610').hidden=!ed;$('#stTest610').textContent=test610Full()?'Remove classes 6–10 test data':DATA.batches.some(b=>b.test==='610')?'Add test teachers for classes 6–10':'Classes 6–10 test students & teachers';
+  $('#bNew').hidden=!ed;$('#stNew').hidden=!ed;$('#stBulk').hidden=!ed;$('#stTest').hidden=!ed;$('#stTest').textContent=DATA.students.some(s=>s.test===true)?'Remove test data':'Test data';$('#stTest610').hidden=!ed;$('#stTestEO').hidden=!ed;$('#stTestEO').textContent=testEOHas()?'Remove test enquiries & Olympiad':'Test enquiries & Olympiad';$('#stTest610').textContent=test610Full()?'Remove classes 6–10 test data':DATA.batches.some(b=>b.test==='610')?'Add test teachers for classes 6–10':'Classes 6–10 test students & teachers';
   $('#batchList').innerHTML=`<table class="list"><tr><th>Batch</th><th>Class · course</th><th>Centre</th><th>Time window</th><th>Students</th><th>Weekly lectures</th><th></th></tr>${DATA.batches.map(b=>{const n=enrolled(b.id),tot=b.needs.reduce((a,x)=>a+(+x[1]||0),0);
     return`<tr><td><b>${esc(b.name)}</b><br><span class="note">${esc(b.id)}</span></td><td>${esc(b.cls||'–')} · ${esc(b.course||'–')}${b.board||b.level?`<br><span class="note">${esc([b.board,b.level].filter(Boolean).join(' · '))}${b.year?' · '+esc(b.year):''}</span>`:''}</td><td>${esc(cName(b.centre))}</td><td>${b.periods.join(' ')}<br><span class="note">${esc(dayPatName(b.days))}</span></td>
       <td>${n} enrolled<br><span class="note">room for ${b.strength}${n>b.strength?' – <b style="color:var(--bad)">more students than planned</b>':''}</span></td>
@@ -1919,6 +1919,9 @@ function test610Make(){const cen=adminCentre()||(DATA.centres.find(c=>!c.test)||
 function test610Remove(){const t=x=>x&&String(x.id||'').startsWith('TST-K');['batches','students','parents','teachers'].forEach(k=>DATA[k]=(DATA[k]||[]).filter(x=>!t(x)));
   Object.keys(DATA.learn||{}).forEach(k=>{if(k.startsWith('TST-K'))delete DATA.learn[k];});(DATA.mocks||[]).forEach(m=>m.batches=(m.batches||[]).filter(b=>!b.startsWith('TST-K')));save();}
 const test610Full=()=>DATA.batches.some(b=>b.test==='610')&&DATA.teachers.some(t=>t.id==='TST-KT8');
+$('#stTestEO').onclick=()=>{if(testEOHas()){if(!confirm('Remove the test enquiries and test Olympiad series (with their enrolments)? Real data is not touched.'))return;testEORemove();}
+  else{if(!confirm('Add 12 test admission enquiries and 2 test Olympiad series (IMO for classes 6–10 with sessions running; NSO for 8–10 already held, with results) with enrolments of the test students?'+(LIVE?' They are saved on the server; remove them later with this same button.':'')))return;const n=testEOMake();toast(`Added ${n.q} enquiries; IMO: ${n.o1} students, NSO: ${n.o2} students.`);}
+  renderPeople();renderEnq();};
 $('#stTest610').onclick=()=>{const has=test610Full();
   if(has){if(!confirm('Remove the classes 6–10 test batches, their 100 students and parents, and the test teachers? Real data is not touched.'))return;test610Remove();}
   else{if(!confirm((DATA.batches.some(b=>b.test==='610')?'Add the 8 test teachers (Maths, Physics, Chemistry, Biology, MAT, English, Social Science) and update the class 6–10 test batches to the brief\'s plan (CBSE, MWF / TTS, 12 / 15 lectures)?':'Add 5 test batches (classes 6, 7, 8, 9 and 10) with 20 students each, a parent for each student, and 8 test teachers who teach them (CBSE; classes 6–8 MWF 12 lectures, 9–10 TTS 15 lectures)?')+(LIVE?' They are saved on the server; remove them later with this same button.':'')))return;test610Make();}
@@ -4766,6 +4769,32 @@ function auditHtml(){if(ROLE!=='sa')return'';if(!LIVE)return`<h2>Change history<
 function bindAudit(){if(!$('#auLoad'))return;$('#auLoad').onclick=async()=>{AUD.busy=true;AUD.err='';renderPlanSettings();const {data,error}=await SB.from('audit_log').select('*').order('id',{ascending:false}).limit(300);AUD.busy=false;if(error)AUD.err=error.message;else AUD.rows=data;renderPlanSettings();};
   if($('#auT'))$('#auT').onchange=()=>{AUD.tbl=$('#auT').value;renderPlanSettings();};if($('#auW'))$('#auW').onchange=()=>{AUD.who=$('#auW').value;renderPlanSettings();};}
 function renderPlanSettings(){const a=$('#coordCard'),b=$('#auditCard');if(!a||!b)return;const on=ROLE==='sa';a.hidden=b.hidden=!on;if(!on)return;a.innerHTML=coordHtml();b.innerHTML=auditHtml();bindCoord();bindAudit();}
+
+/* development only: test admission enquiries and Olympiad series (ids TST-Q…, TST-O…), added and removed with one button; real data is not touched */
+function testEOHas(){return(DATA.enq||[]).some(e=>String(e.id).startsWith('TST-Q'))||(DATA.olymp||[]).some(o=>String(o.id).startsWith('TST-O'));}
+function testEOMake(){const cen=adminCentre()||(DATA.centres.find(c=>!c.test)||DATA.centres[0]).id;let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+  const F=['Aarav','Diya','Kabir','Ishaan','Myra','Vihaan','Saanvi','Reyansh','Anaya','Dhruv','Kiara','Yash'],L=['Patel','Shah','Mehta','Desai','Joshi','Trivedi','Pandya','Bhatt','Vyas','Parmar'],SCH=['Navrachana School','Delhi Public School','Kendriya Vidyalaya','Bright Day School','Tree House High'];
+  const plan=[['New',0,0],['New',1,0],['Contacted',-1,1],['Contacted',2,1],['Visited',0,2],['Visited',3,3],['Test taken',-2,3],['Test taken',1,4],['Not joining',null,1],['New',-3,0],['Contacted',5,2],['Visited',-1,4]];
+  DATA.enq=(DATA.enq||[]).filter(e=>!String(e.id).startsWith('TST-Q'));
+  plan.forEach(([st,nx,nd],i)=>{const fn=F[i],ln=pick(L),cls=String(6+i%5),docs={};ENQ_DOCS.slice(0,nd).forEach(d=>docs[d]=true);
+    const notes=[{t:'Enquiry via '+ENQ_SRC[i%ENQ_SRC.length],at:fmtD(addDays(-10+i%5)),by:'Centre Admin'}];if(st!=='New')notes.push({t:st==='Not joining'?'Status: Not joining (joined another institute)':'Status: '+st,at:fmtD(addDays(-3)),by:'Centre Admin'});
+    DATA.enq.push({id:'TST-Q'+String(i+1).padStart(2,'0'),name:`${fn} ${ln} (test)`,cls,board:i%4===3?'GSEB':'CBSE',school:pick(SCH),parent:`${pick(['Meena','Rakesh','Sunita','Amit','Kavita','Nilesh'])} ${ln}`,mobile:String(9300000000+i*7),
+      src:ENQ_SRC[i%ENQ_SRC.length],centre:cen,next:nx==null?'':addDays(nx),status:st,docs,notes,at:new Date(Date.now()-(10-i%5)*864e5).toISOString(),test:true});});
+  /* Olympiad: IMO for classes 6–10 (open, sessions running); NSO for 8–10 (already held, with results) */
+  DATA.olymp=(DATA.olymp||[]).filter(o=>!String(o.id).startsWith('TST-O'));
+  const O1={id:'TST-O1',name:'IMO 2026-27 (test)',kind:'IMO (Maths)',cls:'6-10',level:'',minPct:0,regBy:addDays(10),date:addDays(45),centre:cen,
+      sessions:[{date:addDays(-14),topic:'IMO mock 1'},{date:addDays(-7),topic:'Logical reasoning'},{date:addDays(7),topic:'IMO mock 2'},{date:addDays(21),topic:'IMO mock 3'}]},
+    O2={id:'TST-O2',name:'NSO 2026-27 (test)',kind:'NSO / ISO (Science)',cls:'8-10',level:'',minPct:0,regBy:addDays(-30),date:addDays(-5),centre:cen,
+      sessions:[{date:addDays(-28),topic:'Physics practice'},{date:addDays(-21),topic:'Chemistry + Biology practice'},{date:addDays(-12),topic:'NSO full mock'}]};
+  DATA.olymp.push(O1,O2);const E=DATA.olent=DATA.olent||{};Object.keys(E).filter(k=>k.startsWith('TST-O')).forEach(k=>delete E[k]);
+  const st=c=>{const t=activeStudents().filter(s=>String(s.id).startsWith('TST-K')&&clsIn(c,(DATA.batches.find(b=>b.id===s.batch)||{}).cls));return t.length?t:olStudents({cls:c,level:''});};
+  st('6-10').forEach((s,i)=>{if(i%5===4)return;if(i%7===3){E['TST-O1|'+s.id]={st:'requested',by:s.name,at:fmtD(addDays(-1))};return;}
+    E['TST-O1|'+s.id]={st:'enrolled',att:{0:rnd()>.2,1:rnd()>.3},by:'Centre Admin',at:fmtD(addDays(-15))};});
+  const medal=p=>p>=90?'Gold':p>=80?'Silver':p>=70?'Bronze':p>=55?'Merit':'Participation';
+  st('8-10').filter((s,i)=>i%3!==2).forEach((s,i)=>{const sc=Math.round(48+rnd()*50);E['TST-O2|'+s.id]={st:'enrolled',att:{0:rnd()>.15,1:rnd()>.2,2:rnd()>.1},score:String(sc),rank:String(Math.round(5+(100-sc)*40+rnd()*30)),medal:medal(sc),by:'Centre Admin',at:fmtD(addDays(-2))};});
+  save();return{q:plan.length,o1:Object.keys(E).filter(k=>k.startsWith('TST-O1')).length,o2:Object.keys(E).filter(k=>k.startsWith('TST-O2')).length};}
+function testEORemove(){DATA.enq=(DATA.enq||[]).filter(e=>!String(e.id).startsWith('TST-Q'));DATA.olymp=(DATA.olymp||[]).filter(o=>!String(o.id).startsWith('TST-O'));
+  Object.keys(DATA.olent||{}).filter(k=>k.startsWith('TST-O')).forEach(k=>delete DATA.olent[k]);save();}
 
 /* tabs + start */
 /* what each tab draws when it is opened (a new feature adds one line here) */
